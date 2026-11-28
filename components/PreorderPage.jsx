@@ -243,7 +243,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
             error={errorOf('name')} ok={okOf('name')} maxLength={120} autoComplete="name" enterKeyHint="next" />
           <Field id="elo-email" label="E-mail cím" icon={ICONS.mail} type="email" inputMode="email" value={values.email} onChange={set('email')} onBlur={leave('email')}
             error={errorOf('email')} ok={okOf('email')} autoComplete="email" autoCapitalize="none" enterKeyHint="next" />
-          <Field id="elo-phone" label="Telefonszám" icon={ICONS.phone} hint="Pl. +36 30 123 4567 – ezen hívunk, ha megérkezett." type="tel" inputMode="tel"
+          <Field id="elo-phone" label="Telefonszám" icon={ICONS.phone} type="tel" inputMode="tel"
             value={values.phone} onChange={set('phone')} onBlur={leave('phone')} error={errorOf('phone')} ok={okOf('phone')} maxLength={25} autoComplete="tel" enterKeyHint="done" />
           {/* Robotcsapda: a látogatók nem látják */}
           <input type="text" name="website" value={values.website} onChange={set('website')} tabIndex={-1} autoComplete="off" aria-hidden="true" className={s.trap} />
