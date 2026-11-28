@@ -315,6 +315,32 @@ a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-
 }
 /* telefonon a nagy poszt alatt csak három (a többi a boltok Facebook-oldalán, a gombok felül) */
 @media (max-width: 600px) { .socialGrid > .social:nth-child(n+4) { display: none; } }
+/* A posztok belépése (a Motion komponens csak a képernyőn kívüli kártyákat rejti el, és a képernyőre érve .shown-t ad;
+   az egy sorban lévők balról jobbra, --rd késleltetéssel indulnak): a kártya felúszik, a profilkép kipattan, a név és a
+   szöveg egymás után felemelkedik, a képek redőnyként nyílnak és a helyükre zsugorodnak (a nagy posztnál oldalról),
+   végül a link. Csak transform, opacity és clip-path; az animációk a végén nem maradnak rajta (a rámutatás működik). */
+@media (prefers-reduced-motion: no-preference) {
+  .page .social[data-reveal].pending { opacity: 0; transform: translateY(40px); }
+  .page .social[data-reveal].shown { transition: opacity 500ms var(--ease-out) var(--rd, 0ms), transform 1000ms var(--ease-expo) var(--rd, 0ms), background-color 200ms ease; }
+  .page .social.shown .socialAvatar { animation: postPop 650ms var(--ease-out) calc(var(--rd, 0ms) + 140ms) backwards; }
+  .page .social.shown .socialWho { animation: postRise 700ms var(--ease-expo) calc(var(--rd, 0ms) + 200ms) backwards; }
+  .page .social.shown .socialText { animation: postRise 800ms var(--ease-expo) calc(var(--rd, 0ms) + 280ms) backwards; }
+  .page .social.shown .socialPics { animation: postShutter 1100ms var(--ease-expo) calc(var(--rd, 0ms) + 180ms) backwards; }
+  .page .social.shown .socialPic img { animation: postSettle 1600ms var(--ease-soft) calc(var(--rd, 0ms) + 220ms) backwards; }
+  .page .social.shown .socialPic:nth-child(2) img { animation-delay: calc(var(--rd, 0ms) + 300ms); }
+  .page .social.shown .socialPic:nth-child(n+3) img { animation-delay: calc(var(--rd, 0ms) + 380ms); }
+  .page .social.shown .socialGo { animation: postRise 600ms var(--ease-out) calc(var(--rd, 0ms) + 520ms) backwards; }
+  /* a Facebook-gombok is egymás után */
+  .page .fbLinks [data-reveal].shown { transition-delay: var(--rd, 0ms); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+  .page .socialBig.shown .socialPics { animation-name: postShutterSide; animation-duration: 1200ms; }
+}
+@keyframes postRise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes postPop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes postShutter { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes postShutterSide { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes postSettle { from { transform: scale(1.14); } }
 @media (prefers-reduced-motion: reduce) {
   .fbLink, .fbLinkGo, .socialPic img, a.socialGo span { transition: none; }
   .fbLink:hover .fbLinkGo, .social:hover .socialPic img, .social:hover a.socialGo span, .fbLink:active { transform: none; }

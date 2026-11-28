@@ -19,11 +19,20 @@ export default function Motion() {
       cancelAnimationFrame(revealFrame);
       revealFrame = requestAnimationFrame(() => {
         const limit = innerHeight * 0.92;
+        const now = [];
         pending = pending.filter(el => {
           if (el.getBoundingClientRect().top > limit) return true;
+          now.push(el);
+          return false;
+        });
+        // az egy sorban egyszerre megjelenők (pl. a kártyák) balról jobbra, 90 ms különbséggel indulnak (--rd; a CSS dönti
+        // el, használja-e); a sor: közel azonos teteje van
+        const boxes = now.map(el => el.getBoundingClientRect());
+        now.forEach((el, i) => {
+          const rank = boxes.filter((b, j) => j !== i && Math.abs(b.top - boxes[i].top) < 60 && b.left < boxes[i].left).length;
+          el.style.setProperty('--rd', `${Math.min(rank, 4) * 90}ms`);
           el.classList.add(s.shown);
           el.classList.remove(s.pending);
-          return false;
         });
       });
     };

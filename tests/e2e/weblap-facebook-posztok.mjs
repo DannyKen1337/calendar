@@ -33,8 +33,15 @@ const b = await browser();
 try {
   const p = await page(b, null, 1280, 900);
   await p.goto(`${BASE}/`, { waitUntil: 'networkidle2', timeout: 240000 });
+  // belépés: a képernyőn kívüli kártya rejtve vár; a képernyőre érve felúszik, a képe redőnyként nyílik, utána minden látszik
+  const pending = await p.$eval('[data-nagy]', el => getComputedStyle(el).opacity === '0');
   await p.$eval('#hirek', el => el.scrollIntoView({ block: 'start' }));
-  await wait(800);
+  await wait(250);
+  const mid = await p.$eval('[data-nagy]', el => ({ anims: el.getAnimations({ subtree: true }).map(a => a.animationName || a.transitionProperty).filter(Boolean), clip: getComputedStyle(el.querySelector('[data-db]')).clipPath }));
+  ok(pending && mid.anims.some(n => n.endsWith('postShutterSide')) && mid.anims.some(n => n.endsWith('postRise')) && mid.clip !== 'none', `a poszt a képernyőre érve animálva jelenik meg (${mid.anims.map(n => n.split('__').pop()).join(', ')})`);
+  await wait(2200);
+  const done = await p.$eval('[data-nagy]', el => ({ op: getComputedStyle(el).opacity, left: el.getAnimations({ subtree: true }).length, img: getComputedStyle(el.querySelector('[data-db] img')).transform }));
+  ok(done.op === '1' && done.left === 0 && done.img === 'none', `a végén minden a helyén, nem marad rajta animáció (${JSON.stringify(done)})`);
   const cards = await p.$$eval('#hirek [data-poszt="facebook"]', els => els.map(el => ({
     who: el.querySelector('b')?.textContent,
     text: el.textContent,
@@ -58,6 +65,15 @@ try {
   await wait(400);
   await p.screenshot({ path: `${SHOTS}weblap-facebook-posztok.jpg`, quality: 60 });
   console.log('  böngészőhibák:', p.errs.join(' | ') || 'nincs');
+
+  // csökkentett mozgásnál nincs belépő animáció, minden rögtön látszik
+  const r = await page(b, null, 1280, 900);
+  await r.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await r.goto(`${BASE}/`, { waitUntil: 'networkidle2', timeout: 240000 });
+  await r.$eval('#hirek', el => el.scrollIntoView({ block: 'start' }));
+  await wait(150);
+  const still = await r.$eval('[data-nagy]', el => ({ op: getComputedStyle(el).opacity, anims: el.getAnimations({ subtree: true }).length }));
+  ok(still.op === '1' && still.anims === 0, `csökkentett mozgásnál rögtön látszik, animáció nélkül (${JSON.stringify(still)})`);
 } finally {
   await b.close(); server.close(); summary();
 }
