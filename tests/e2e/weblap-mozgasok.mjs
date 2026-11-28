@@ -10,8 +10,11 @@ const bp = (offsetMin) => {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Budapest', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(Date.now() + offsetMin * 60000)).map(x => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 };
+// a „most zajló” esemény fél órája kezdődött, de legkorábban ma éjfélkor (a program a mai naptól mutat: éjfél után a
+// tegnap 23:45-kor kezdődött esemény már nem látszana)
+const sinceMidnight = (() => { const [h, m] = bp(0).slice(11).split(':').map(Number); return h * 60 + m; })();
 await db.collection('tournaments').insertMany([
-  { name: 'Pokémon klubnap', date: bp(-30), category: 'Pokémon TCG', store: 'debrecen', max_players: 16, current_players: 13, is_open: true, createdAt: new Date() },
+  { name: 'Pokémon klubnap', date: bp(-Math.min(30, sinceMidnight)), category: 'Pokémon TCG', store: 'debrecen', max_players: 16, current_players: 13, is_open: true, createdAt: new Date() },
   { name: 'Magic Szerda', date: bp(90), category: 'Magic: The Gathering', store: 'debrecen', max_players: 8, current_players: 2, is_open: true, createdAt: new Date() },
   { name: 'Fantasista Fight Night', date: bp(26 * 60), category: 'One Piece Card Game', store: 'debrecen', max_players: 16, current_players: 16, is_open: true, createdAt: new Date() },
   { name: 'Pokémon BO1 verseny', date: bp(50 * 60), category: 'Pokémon TCG', store: 'miskolc', max_players: 24, current_players: 6, is_open: true, createdAt: new Date() },
