@@ -6,10 +6,12 @@
 //   FB_PAGE_ID         egyetlen Facebook-oldal azonosítója (ha nincs META_PAGES)
 //   IG_USER_ID         az oldalhoz kapcsolt Instagram üzleti / alkotói fiók azonosítója
 // Ha valamelyik hiányzik, az a forrás egyszerűen kimarad (a kézzel kirakott hírek akkor is látszanak).
+// Az oldal profilképe is innen jön (a kártya fejlécében, a bolt betűje helyett).
 // A lekérést a szerver 15 percig gyorsítótárazza; a képek URL-jei a Metánál pár nap után lejárnak, ezért nem mentjük el őket.
 import 'server-only';
 
-const GRAPH = `https://graph.facebook.com/${process.env.META_GRAPH_VERSION || 'v23.0'}`;
+// a tesztekhez a Graph API címe helyi hamis szerverre cserélhető (élesben nem)
+const GRAPH = (process.env.NODE_ENV !== 'production' && process.env.META_GRAPH_TEST_BASE) || `https://graph.facebook.com/${process.env.META_GRAPH_VERSION || 'v23.0'}`;
 const REVALIDATE = 900;
 
 async function graph(path, params, token = process.env.META_ACCESS_TOKEN) {
@@ -46,14 +48,19 @@ function facebookPages() {
 export async function getFacebookPosts(limit = 12) {
   const lists = await Promise.all(facebookPages().map(async (page) => {
     // attachments: a több képes (album) posztok összes képe (images); egy képnél csak a full_picture
-    const data = await graph(`${page.id}/posts`, { fields: 'id,message,created_time,permalink_url,full_picture,attachments{media,subattachments.limit(10){media}}', limit: String(limit) }, page.token);
+    const [data, picture] = await Promise.all([
+      graph(`${page.id}/posts`, { fields: 'id,message,created_time,permalink_url,full_picture,attachments{media,subattachments.limit(10){media}}', limit: String(limit) }, page.token),
+      // a profilkép (redirect=0: a kép címe JSON-ben); az alapértelmezett sziluettet nem használjuk
+      graph(`${page.id}/picture`, { redirect: '0', width: '96', height: '96' }, page.token),
+    ]);
+    const avatar = picture && !Array.isArray(picture) && picture.url && !picture.is_silhouette ? picture.url : null;
     return (data || [])
       .filter(p => p.message || p.full_picture)
       .map(p => {
         const att = p.attachments?.data?.[0];
         const subs = (att?.subattachments?.data || []).map(a => a.media?.image?.src).filter(Boolean);
         const images = subs.length ? subs : p.full_picture ? [p.full_picture] : [];
-        return { source: 'facebook', store: page.store, id: p.id, text: p.message || '', image: images[0] || null, images, url: p.permalink_url, date: new Date(p.created_time).toISOString() };
+        return { source: 'facebook', store: page.store, avatar, id: p.id, text: p.message || '', image: images[0] || null, images, url: p.permalink_url, date: new Date(p.created_time).toISOString() };
       });
   }));
   return lists.flat();

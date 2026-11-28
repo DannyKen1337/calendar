@@ -1,0 +1,55 @@
+// Weboldal, Hírek: a boltok Facebook-posztjai a Meta Graph API-ból (META_PAGES), a mi kártyáinkon (SocialPost): a bolt
+// neve, a poszt szövege és képei, és az oldal profilképe a fejlécben (a bolt betűje helyett; ha a Facebook csak az
+// alapértelmezett sziluettet adja, marad a betű). Hamis Graph API szerverrel (META_GRAPH_TEST_BASE, a run.mjs adja).
+import http from 'node:http';
+import { browser, page, ok, summary, wait, SHOTS, BASE } from './lib.mjs';
+
+const PIC = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#2b6"/></svg>');
+const IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#836"/></svg>');
+const now = new Date().toISOString().replace(/\.\d+Z$/, '+0000');
+const POSTS = {
+  'oldal-deb': [{ id: 'deb_1', message: 'Black Friday a Tavernben!', created_time: now, permalink_url: 'https://www.facebook.com/taverndebrecen/posts/1', full_picture: IMG }],
+  'oldal-misk': [{ id: 'misk_1', message: 'Restock Miskolcon', created_time: now, permalink_url: 'https://www.facebook.com/tavernmiskolc/posts/1', full_picture: IMG }],
+};
+const calls = [];
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x');
+  const [, id, edge] = u.pathname.split('/');
+  calls.push({ id, edge, token: u.searchParams.get('access_token') });
+  const send = (json) => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(json));
+  if (edge === 'posts') return send({ data: POSTS[id] || [] });
+  // a debreceni oldalnak saját profilképe van, a miskolcinak csak a Facebook sziluettje
+  if (edge === 'picture') return send({ data: id === 'oldal-deb' ? { url: PIC, is_silhouette: false, width: 96, height: 96 } : { url: PIC, is_silhouette: true } });
+  send({ data: [] });
+});
+await new Promise(r => server.listen(25873, '127.0.0.1', r));
+
+const b = await browser();
+try {
+  const p = await page(b, null, 1280, 900);
+  await p.goto(`${BASE}/`, { waitUntil: 'networkidle2', timeout: 240000 });
+  await p.$eval('#hirek', el => el.scrollIntoView({ block: 'start' }));
+  await wait(800);
+  const cards = await p.$$eval('#hirek [data-poszt="facebook"]', els => els.map(el => ({
+    who: el.querySelector('b')?.textContent,
+    text: el.textContent,
+    avatar: el.querySelector('[data-profilkep]')?.getAttribute('src') || null,
+    loaded: (() => { const i = el.querySelector('[data-profilkep]'); return !!i && i.complete && i.naturalWidth > 0; })(),
+    pics: el.querySelectorAll('img:not([data-profilkep])').length,
+  })));
+  const deb = cards.find(c => c.who === 'Tavern Debrecen');
+  const misk = cards.find(c => c.who === 'Tavern Miskolc');
+  ok(cards.length === 2 && /Black Friday/.test(deb?.text || '') && /Restock/.test(misk?.text || ''), `a két bolt posztja a saját nevével (${cards.map(c => c.who).join(', ')})`);
+  ok(deb?.avatar?.startsWith('data:image/svg') && deb.loaded, 'a debreceni kártyán az oldal profilképe');
+  ok(misk && !misk.avatar && /^M/.test(misk.text.trim()), 'sziluettnél marad a bolt betűje');
+  ok(deb?.pics === 1 && misk?.pics === 1, 'a poszt képe is megvan');
+  ok(calls.some(c => c.id === 'oldal-deb' && c.edge === 'picture' && c.token === 'deb-token') && calls.some(c => c.id === 'oldal-misk' && c.edge === 'posts' && c.token === 'misk-token'), 'minden oldal a saját tokenjével kérdez');
+  const box = await p.$eval('#hirek [data-profilkep]', i => { const r = i.getBoundingClientRect(); const a = i.parentElement.getBoundingClientRect(); return { w: r.width, h: r.height, aw: a.width, ah: a.height, radius: getComputedStyle(i.parentElement).borderRadius }; });
+  ok(Math.round(box.w) === Math.round(box.aw) && Math.round(box.h) === Math.round(box.ah) && box.radius === '50%', `a profilkép kitölti a kerek helyet (${Math.round(box.w)}×${Math.round(box.h)})`);
+  await p.$eval('#hirek [data-poszt]', el => el.scrollIntoView({ block: 'center' }));
+  await wait(400);
+  await p.screenshot({ path: `${SHOTS}weblap-facebook-posztok.jpg`, quality: 60 });
+  console.log('  böngészőhibák:', p.errs.join(' | ') || 'nincs');
+} finally {
+  await b.close(); server.close(); summary();
+}

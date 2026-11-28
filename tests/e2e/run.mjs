@@ -13,6 +13,8 @@ const ROUNDS = [
   { fake: false, tests: ['weblap-jog', 'weblap-ligak', 'weblap-elorendeles', 'weblap-asztalfoglalas', 'weblap-fooldal', 'weblap-boltok-sav', 'weblap-mozgasok', 'weblap-kepbetoltes', 'weblap-felulet', 'naptar-havi', 'naptar-oldalak', 'naptar-esemeny', 'urlapok', 'admin', 'admin-kozossegi', 'admin-uzenetek', 'admin-levelek', 'admin-push', 'admin-jatekosok', 'checkin-pipa', 'admin-jatek-ikon', 'telefon-ablakok', 'ligak-tobb', 'liga-riftbound', 'naptar-booster', 'esemeny-kep', 'elorendeles-boltok', 'elorendeles-osszecsukas', 'kerdes-animacio', 'admin-udvozlo', 'email-ellenorzes', 'regi-cimek', 'biztonsag', 'belepes-feloldas', 'csp'] },
   { fake: true, tests: ['weblap-javitasok', 'weblap-galeria', 'weblap-kepek'] },
   // rejtett admin: a szerver a titkos belépő címmel (ADMIN_PATH) fut
+  // a boltok Facebook-posztjai a hamis Graph API-ból (a tesztfájl indítja a 25873-as porton)
+  { fake: false, env: { META_GRAPH_TEST_BASE: 'http://127.0.0.1:25873', META_PAGES: JSON.stringify([{ store: 'debrecen', id: 'oldal-deb', token: 'deb-token' }, { store: 'miskolc', id: 'oldal-misk', token: 'misk-token' }]) }, tests: ['weblap-facebook-posztok'] },
   { fake: false, env: { ADMIN_PATH: '/kapu-teszt-2026' }, tests: ['admin-kapu', 'regi-vercel-cim'] },
   // bekapcsolt gyorsítótárral (lib/publicCache.js; fejlesztéskor egyébként ki van kapcsolva)
   { fake: false, env: { PUBLIC_CACHE: '1', CRON_SECRET: 'e2e-cron-titok' }, tests: ['gyorsitotar'] },

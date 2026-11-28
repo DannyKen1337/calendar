@@ -95,7 +95,7 @@ export default async function HomePage({ content, feed, previewBar = null, base 
   const storeOf = (id) => stores.find(st => st.id === id);
   const socialFeed = feed.filter(p => p.source === 'facebook' || p.source === 'instagram');
   const social = socialFeed
-    .map(p => ({ key: p.key, source: p.source, who: storeName(p.store) || storeName('debrecen'), date: p.date, text: p.text || '', images: p.images || (p.image ? [p.image] : []), url: p.url || storeOf(p.store)?.facebook || null }));
+    .map(p => ({ key: p.key, source: p.source, who: storeName(p.store) || storeName('debrecen'), avatar: p.avatar || null, date: p.date, text: p.text || '', images: p.images || (p.image ? [p.image] : []), url: p.url || storeOf(p.store)?.facebook || null }));
   const posts = feed.filter(p => p.source === 'manual').map(p => ({
     key: p.key,
     store: p.store || null,
