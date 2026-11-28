@@ -73,7 +73,7 @@ try {
   const fb = await p.$$eval('[data-facebook-linkek] a', els => els.map(a => ({ text: a.textContent, href: a.href })));
   ok(posts === 0 && !/Minta/.test(await p.$eval('#hirek', el => el.innerText)), 'nincsenek minta posztok');
   ok(fb.length === 3 && fb.every(l => /facebook\.com/.test(l.href)) && /Tavern Debrecen/.test(fb[0].text), `a három bolt Facebook-linkje (${fb.map(l => l.text).join(', ')})`);
-  await p.$eval('[data-kozossegi]', el => el.scrollIntoView({ block: 'start' }));
+  await p.$eval('[data-facebook-linkek]', el => el.scrollIntoView({ block: 'start' }));
   await wait(600);
   await p.screenshot({ path: `${SHOTS}fooldal-hirek.jpg`, quality: 60, fullPage: false });
 
@@ -145,7 +145,7 @@ try {
   const phCta = await ph.$eval('[data-teljes-naptar]', a => { const r = a.getBoundingClientRect(); return { h: r.height, w: r.width }; });
   ok(await ph.$eval('[data-osszes-liga]', a => a.getBoundingClientRect().width >= 360), 'telefonon „Az összes liga” is teljes szélességű');
   ok(phCta.h >= 64 && phCta.w >= 360, `telefonon a teljes naptár gomb teljes szélességű (${Math.round(phCta.w)}×${Math.round(phCta.h)})`);
-  await ph.$eval('[data-kozossegi]', el => el.scrollIntoView({ block: 'start' }));
+  await ph.$eval('[data-facebook-linkek]', el => el.scrollIntoView({ block: 'start' }));
   await wait(500);
   await ph.screenshot({ path: `${SHOTS}fooldal-hirek-telefon.jpg`, quality: 60 });
   await ph.$eval('[data-teljes-naptar]', el => el.scrollIntoView({ block: 'center' }));

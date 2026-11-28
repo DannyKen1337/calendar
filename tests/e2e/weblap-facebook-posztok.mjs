@@ -1,6 +1,7 @@
 // Weboldal, Hírek: a boltok Facebook-posztjai a Meta Graph API-ból (META_PAGES), a mi kártyáinkon (SocialPost): a bolt
 // neve, a poszt szövege és képei, és az oldal profilképe a fejlécben (a bolt betűje helyett; ha a Facebook csak az
-// alapértelmezett sziluettet adja, marad a betű). Hamis Graph API szerverrel (META_GRAPH_TEST_BASE, a run.mjs adja).
+// alapértelmezett sziluettet adja, marad a betű). A boltok egymás posztjainak megosztása csak egyszer jelenik meg (az
+// eredeti marad). A Facebook-oldalak gombjai a blokk tetején. Hamis Graph API szerverrel (META_GRAPH_TEST_BASE, a run.mjs adja).
 import http from 'node:http';
 import { browser, page, ok, summary, wait, SHOTS, BASE } from './lib.mjs';
 
@@ -8,8 +9,12 @@ const PIC = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://
 const IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#836"/></svg>');
 const now = new Date().toISOString().replace(/\.\d+Z$/, '+0000');
 const POSTS = {
-  'oldal-deb': [{ id: 'deb_1', message: 'Black Friday a Tavernben!', created_time: now, permalink_url: 'https://www.facebook.com/taverndebrecen/posts/1', full_picture: IMG }],
-  'oldal-misk': [{ id: 'misk_1', message: 'Restock Miskolcon', created_time: now, permalink_url: 'https://www.facebook.com/tavernmiskolc/posts/1', full_picture: IMG }],
+  'oldal-deb': [{ id: 'oldal-deb_1001', message: 'Black Friday a Tavernben!', created_time: now, permalink_url: 'https://www.facebook.com/taverndebrecen/posts/1', full_picture: IMG }],
+  'oldal-misk': [
+    { id: 'oldal-misk_2001', message: 'Restock Miskolcon', created_time: now, permalink_url: 'https://www.facebook.com/tavernmiskolc/posts/1', full_picture: IMG },
+    // a debreceni poszt megosztása (a Facebook a megosztásnál más előtaggal adja meg az eredetit)
+    { id: 'oldal-misk_2002', message: 'Black Friday a Tavernben!', parent_id: '28942209968814549_1001', created_time: now, permalink_url: 'https://www.facebook.com/tavernmiskolc/posts/2', full_picture: IMG },
+  ],
 };
 const calls = [];
 const server = http.createServer((req, res) => {
@@ -40,6 +45,9 @@ try {
   const deb = cards.find(c => c.who === 'Tavern Debrecen');
   const misk = cards.find(c => c.who === 'Tavern Miskolc');
   ok(cards.length === 2 && /Black Friday/.test(deb?.text || '') && /Restock/.test(misk?.text || ''), `a két bolt posztja a saját nevével (${cards.map(c => c.who).join(', ')})`);
+  ok(cards.filter(c => /Black Friday/.test(c.text)).length === 1 && /Black Friday/.test(deb?.text || ''), 'a megosztott poszt csak egyszer, az eredeti bolt nevével');
+  const order = await p.evaluate(() => { const l = document.querySelector('[data-facebook-linkek]'); const g = document.querySelector('#hirek [data-poszt]'); return { before: !!(l.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING), n: l.querySelectorAll('a').length, h: Math.min(...[...l.querySelectorAll('a')].map(a => a.getBoundingClientRect().height)) }; });
+  ok(order.before && order.n === 3 && order.h >= 44, `a három Facebook-gomb a posztok fölött, legalább 44 px (${order.n} db, ${Math.round(order.h)} px)`);
   ok(deb?.avatar?.startsWith('data:image/svg') && deb.loaded, 'a debreceni kártyán az oldal profilképe');
   ok(misk && !misk.avatar && /^M/.test(misk.text.trim()), 'sziluettnél marad a bolt betűje');
   ok(deb?.pics === 1 && misk?.pics === 1, 'a poszt képe is megvan');

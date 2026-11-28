@@ -240,40 +240,85 @@
 .news .picker button { color: var(--muted); }
 .news .picker button:hover, .news .picker button[aria-pressed="true"] { color: var(--ink); }
 .newsEmpty { margin-top: 2rem; font-size: var(--step-lead); line-height: 1.35; max-width: 52ch; }
-.newsLinks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
-/* A behúzott Facebook- / Instagram-posztok (SocialPost): a közösségi oldalak megszokott kártyája, oszlopokba rendezve */
-.socialBlock { margin-top: clamp(3rem, 6vw, 5rem); }
-/* üres Hírek (még nincs kirakott hír és behúzott poszt): rövid szakasz, nem üres sáv */
+/* --- Hírek a boltokból: a boltok Facebook-oldalai és a behúzott posztok (SocialPost) ---
+   Felül a három bolt nagy gombja (a bolt profilképe, rajta a Facebook-jel), alatta a legfrissebb poszt nagyban (gépen a
+   kép balra, a szöveg jobbra), a többi három oszlopban. Körvonal és árnyék nélkül: a kártya egy tónussal világosabb a
+   háttérnél; az egész kártya kattintható (a link ::after-je), rámutatásra világosabb lesz és a kép kicsit nagyít. */
 .news[data-ures] { padding-block: calc(var(--section) * 0.55); }
-.news[data-ures] .socialBlock { margin-top: 0; }
-.news[data-ures] .newsLinks { margin-top: 1.25rem !important; }
 .newsNote { flex-basis: 100%; max-width: 46ch; margin: 0 !important; color: var(--ink); font-size: var(--step-lead); }
-.socialTitle { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: var(--step-lead); letter-spacing: 0.02em; color: var(--muted); margin-bottom: 1.5rem !important; }
-.socialGrid { columns: 3 320px; column-gap: 1rem; }
-.social { break-inside: avoid; display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1rem; padding: 1rem; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.news .fbLinks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: clamp(1.75rem, 3.5vw, 2.75rem) 0 0; padding: 0; list-style: none; }
+.fbLink { display: flex; align-items: center; gap: 1rem; min-height: 76px; padding: 0.9rem 1.25rem 0.9rem 0.9rem; border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; transition: background-color 200ms ease, transform 200ms var(--ease-out); }
+.fbLink:hover { background: var(--raised); }
+.fbLink:active { transform: scale(0.985); }
+.fbLink:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.fbLinkPic { position: relative; flex: none; width: 52px; height: 52px; }
+.fbLinkPic > svg { width: 52px; height: 52px; }
+.fbLinkAvatar.socialAvatar { width: 52px; height: 52px; font-size: 1.5rem; }
+.fbLinkBadge { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; transition: background-color 200ms ease; }
+.fbLink:hover .fbLinkBadge { background: var(--raised); }
+.fbLinkBadge svg { width: 18px; height: 18px; }
+.fbLinkText { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; margin-right: auto; }
+.fbLinkText b { font-family: var(--display); font-weight: 700; font-size: clamp(1.05rem, 0.95rem + 0.35vw, 1.25rem); line-height: 1.2; }
+.fbLinkText small { color: var(--muted); font-size: var(--step-small); }
+.fbLinkGo { flex: none; color: var(--gold); font-size: 1.35rem; transition: transform 220ms var(--ease-out); }
+.fbLink:hover .fbLinkGo { transform: translate(3px, -3px); }
+
+.socialBlock { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.socialTitle { font-family: var(--display); font-weight: 700; font-size: var(--step-lead); color: var(--ink); margin-bottom: 1.5rem !important; }
+.socialGrid { columns: 3 300px; column-gap: 1rem; margin-top: 1rem; }
+.social { position: relative; break-inside: avoid; display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem; padding: 1.1rem; border-radius: 16px; background: var(--surface); transition: background-color 200ms ease; }
+.social:hover { background: var(--raised); }
+.social:has(.socialGo:focus-visible) { outline: 3px solid var(--gold); outline-offset: 3px; }
 .socialHead { display: flex; align-items: center; gap: 0.75rem; }
-.socialAvatar { position: relative; overflow: hidden; flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-family: var(--display); font-weight: 700; font-size: 1.25rem; }
+.socialAvatar { position: relative; overflow: hidden; flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-family: var(--display); font-weight: 700; font-size: 1.25rem; }
 .socialAvatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .socialWho { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
 .socialWho b { font-weight: 700; font-size: 1rem; }
-.socialWho small { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--muted); font-size: 0.8125rem; }
+.socialWho small { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--muted); font-size: var(--step-small); }
 .socialIcon { display: inline-grid; width: 16px; height: 16px; }
 .socialIcon svg { width: 16px; height: 16px; }
 .social[data-poszt="facebook"] .socialIcon { color: #4b8bff; }
 .social[data-poszt="instagram"] .socialIcon { color: #e1306c; }
-.socialText { white-space: pre-line; font-size: 0.9875rem; line-height: 1.5; overflow-wrap: anywhere; }
-.socialLong { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
-.socialMore { align-self: flex-start; margin-top: -0.5rem; color: var(--gold) !important; font-weight: 700; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
-.socialPics { display: grid; gap: 3px; border-radius: 10px; overflow: hidden; margin: 0 -0.25rem; }
+.socialText { white-space: pre-line; font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.socialPics { display: grid; gap: 3px; border-radius: 10px; overflow: hidden; }
 .socialPics[data-db="2"], .socialPics[data-db="4"] { grid-template-columns: 1fr 1fr; }
 .socialPics[data-db="3"] { grid-template-columns: 1fr 1fr; }
 .socialPics[data-db="3"] .socialPic:first-child { grid-column: 1 / -1; }
-.socialPic { position: relative; display: block; aspect-ratio: 1; background: var(--raised); }
+.socialPic { position: relative; display: block; overflow: hidden; aspect-ratio: 1; background: var(--raised); }
 .socialPics[data-db="1"] .socialPic, .socialPics[data-db="3"] .socialPic:first-child { aspect-ratio: 4 / 3; }
-.socialPic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.socialPic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-soft); }
+.social:hover .socialPic img { transform: scale(1.04); }
 .socialPlus { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15, 15, 15, 0.6); color: #fff; font-family: var(--display); font-weight: 700; font-size: 2.25rem; }
-.socialGo { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; color: var(--muted) !important; font-size: 0.875rem; font-weight: 600; text-decoration: none; }
-a.socialGo:hover { color: var(--ink) !important; }
+.socialGo { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; margin-top: auto; color: var(--gold) !important; font-size: var(--step-small); font-weight: 700; text-decoration: none; }
+a.socialGo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-out); }
+.social:hover a.socialGo span { transform: translate(2px, -2px); }
+/* a legfrissebb poszt: gépen a kép balra (7 rész), a szöveg jobbra (5 rész) */
+.socialBig { display: grid; grid-template-columns: 7fr 5fr; grid-template-rows: auto 1fr auto; grid-template-areas: "pics head" "pics text" "pics go"; column-gap: clamp(1.25rem, 3vw, 2.5rem); row-gap: 1rem; padding: clamp(0.9rem, 1.5vw, 1.25rem); margin-bottom: 1rem; }
+.socialBig .socialHead { grid-area: head; padding-top: 0.5rem; }
+.socialBig .socialText { grid-area: text; font-size: var(--step-body); line-height: 1.55; -webkit-line-clamp: 11; align-self: start; }
+.socialBig .socialPics { grid-area: pics; align-self: stretch; }
+/* a nagy poszt képei: egy nagy balra, kettő jobbra egymás alatt; együtt 3:2 */
+.socialBig .socialPics { aspect-ratio: 3 / 2; grid-template-rows: 1fr 1fr; }
+.socialBig .socialPics[data-db="1"] { grid-template-rows: 1fr; }
+.socialBig .socialPics[data-db="2"] { grid-template-rows: 1fr; }
+.socialBig .socialPics[data-db="3"] { grid-template-columns: 2fr 1fr; }
+.socialBig .socialPics[data-db="3"] .socialPic:first-child { grid-column: 1; grid-row: 1 / span 2; }
+.socialBig .socialPics .socialPic, .socialBig .socialPics[data-db="1"] .socialPic, .socialBig .socialPics[data-db="3"] .socialPic:first-child { aspect-ratio: auto; }
+.socialBig .socialGo { grid-area: go; }
+.socialBig:not(:has(.socialPics)) { grid-template-columns: 1fr; grid-template-areas: "head" "text" "go"; }
+@media (max-width: 900px) {
+  .news .fbLinks { grid-template-columns: 1fr; }
+  .socialBig { grid-template-columns: 1fr; grid-template-areas: "head" "text" "pics" "go"; }
+  .socialBig .socialHead { padding-top: 0; }
+  .socialBig .socialText { -webkit-line-clamp: 6; }
+}
+/* telefonon a nagy poszt alatt csak három (a többi a boltok Facebook-oldalán, a gombok felül) */
+@media (max-width: 600px) { .socialGrid > .social:nth-child(n+4) { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fbLink, .fbLinkGo, .socialPic img, a.socialGo span { transition: none; }
+  .fbLink:hover .fbLinkGo, .social:hover .socialPic img, .social:hover a.socialGo span, .fbLink:active { transform: none; }
+}
 .posts { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 1.25rem; margin-top: 3rem; }
 .newsPost { display: grid; text-decoration: none; transition: background-color 180ms ease; }
 .newsPost .ph { overflow: hidden; background: var(--surface); }

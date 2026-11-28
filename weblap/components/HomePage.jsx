@@ -17,7 +17,7 @@ import { visibleAlbums } from '@/weblap/lib/albums';
 import { getHomeData } from '@/weblap/lib/home';
 import { postHeading, postDate, postHref, SOURCE_NAMES } from '@/weblap/lib/posts';
 import { moodAt } from '@/weblap/lib/moods';
-import SocialPost from '@/weblap/components/SocialPost';
+import SocialPost, { StoreAvatar } from '@/weblap/components/SocialPost';
 import AlbumsLink from '@/weblap/components/AlbumsLink';
 import { CALENDAR_URL, LEAGUES_URL, PREORDER_URL, TABLE_BOOKING_URL, addDays, dayOf, timeOf, weekdayOf, gameShort, eventUrl } from '@/weblap/lib/calendar';
 import { getGameConfig, DEFAULT_GAME_LOGO } from '@/lib/gameConfig';
@@ -27,6 +27,7 @@ import PreorderContact from '@/components/PreorderContact';
 import s from '@/weblap/fooldal.module.css';
 
 const SHORT_DAYS = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
+const FB_ICON = <svg className={s.fbLinkIcon} viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877f2" /><path fill="#fff" d="M13.4 19.5v-6.1h2.1l.3-2.5h-2.4V9.4c0-.7.2-1.2 1.2-1.2h1.3V6c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.7v2.5h2.1v6.1h2.6z" /></svg>;
 // A boltok saját logója a programban (ha van)
 const STORE_LOGOS = { jatekceh: '/photos/jatekceh-logo.png' };
 const ARROW = <span className={s.round} aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M1 5h7M5 2l3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg></span>;
@@ -96,6 +97,8 @@ export default async function HomePage({ content, feed, previewBar = null, base 
   const socialFeed = feed.filter(p => p.source === 'facebook' || p.source === 'instagram');
   const social = socialFeed
     .map(p => ({ key: p.key, source: p.source, who: storeName(p.store) || storeName('debrecen'), avatar: p.avatar || null, date: p.date, text: p.text || '', images: p.images || (p.image ? [p.image] : []), url: p.url || storeOf(p.store)?.facebook || null }));
+  // a bolt profilképe (a Facebook-posztjaiból) a Facebook-gombjához
+  const avatarOf = (id) => socialFeed.find(p => p.store === id && p.avatar)?.avatar || null;
   const posts = feed.filter(p => p.source === 'manual').map(p => ({
     key: p.key,
     store: p.store || null,
@@ -213,23 +216,40 @@ export default async function HomePage({ content, feed, previewBar = null, base 
             <h2 id="hirek-cim" className={s.disp} data-reveal>{news.title}</h2>
             {posts.length === 0 && social.length === 0 && <p className={s.newsNote}>A friss híreket, versenyeredményeket és fotókat a boltok Facebook-oldalán találod.</p>}
           </div>
+          {/* a boltok Facebook-oldalai a blokk tetején, nagy gombokként, a bolt profilképével (a felhasználó kérése) */}
+          <ul className={s.fbLinks} data-facebook-linkek>
+            {facebookPages.map(st => (
+              <li key={st.id} data-reveal>
+                <a className={s.fbLink} href={st.facebook} target="_blank" rel="noopener noreferrer" aria-label={`${st.name} a Facebookon (új lapon)`}>
+                  <span className={s.fbLinkPic}>
+                    {avatarOf(st.id) ? <StoreAvatar who={st.name} avatar={avatarOf(st.id)} className={s.fbLinkAvatar} /> : FB_ICON}
+                    {avatarOf(st.id) && <span className={s.fbLinkBadge}>{FB_ICON}</span>}
+                  </span>
+                  <span className={s.fbLinkText}><b>{st.name}</b><small>Kövesd a Facebookon</small></span>
+                  <span className={s.fbLinkGo} aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
           {posts.length > 0 && (
             <>
               <NewsList posts={posts} stores={postStores} allLabel={news.allStores} />
               <Link className={`${s.textlink} ${s.newsAll}`} href={withBase(`${base}/hirek`)}>{news.allLink}</Link>
             </>
           )}
-          <div className={s.socialBlock} data-kozossegi>
-            {social.length > 0 && (
-              <>
-                <h3 className={s.socialTitle}>A boltok oldalairól</h3>
+          {social.length > 0 && (
+            <div className={s.socialBlock} data-kozossegi>
+              {/* ha vannak kirakott hírek is, a posztok saját címet kapnak */}
+              {posts.length > 0 && <h3 className={s.socialTitle}>A boltok Facebook-oldalairól</h3>}
+              {/* a legfrissebb nagyban, a többi alatta oszlopokban */}
+              <SocialPost post={social[0]} big />
+              {social.length > 1 && (
                 <div className={s.socialGrid}>
-                  {social.map(p => <SocialPost key={p.key} post={p} />)}
+                  {social.slice(1, 7).map(p => <SocialPost key={p.key} post={p} />)}
                 </div>
-              </>
-            )}
-            <p className={s.newsLinks} data-facebook-linkek>{facebookPages.map(st => <a key={st.id} className={s.textlink} href={st.facebook} target="_blank" rel="noopener noreferrer">{st.name} ↗</a>)}</p>
-          </div>
+              )}
+            </div>
+          )}
         </section>
 
         {gallery.pictures.length > 0 && (
