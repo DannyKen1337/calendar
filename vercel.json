@@ -3,6 +3,10 @@
   "ignoreCommand": "[ -n \"$VERCEL_GIT_COMMIT_REF\" ] && [ \"$VERCEL_GIT_COMMIT_REF\" != \"master\" ]",
   "crons": [
     {
+      "path": "/api/cron/backup",
+      "schedule": "30 1 * * *"
+    },
+    {
       "path": "/api/cron/cleanup",
       "schedule": "0 3 * * 1"
     },

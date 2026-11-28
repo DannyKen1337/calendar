@@ -2,7 +2,7 @@
 
 A heti takarítás (hétfőnként) a régi adatokat törli. Ha a Google Drive-mentés be van állítva, **a törlés előtt** a Drive-odra menti az összeset, amit törölni fog: események a jelentkezőkkel, lejárt előrendelések, inaktív ligajátékosok, régi asztalfoglalások, egy évnél régebbi levelek, üzenetszálak és naplóbejegyzések. Ha a mentés nem sikerül, a takarítás **nem töröl semmit**, és a Rendszer oldalon látszik a hiba.
 
-A mentések a Drive-odon a **„Tavern naptár – mentések”** mappába kerülnek. Ezt a program maga hozza létre. Egy fájl egy takarítás: `tavern-takaritas-ÉÉÉÉ-HH-NN.json`. A Rendszer oldal „Mentés most a Google Drive-ra” gombjával a teljes adatbázis is bármikor elmenthető ide. Jelszavak és titkos kulcsok nincsenek benne.
+A mentések a Drive-odon a **„Tavern naptár – mentések”** mappába kerülnek. Ezt a program maga hozza létre. Egy fájl egy takarítás: `tavern-takaritas-ÉÉÉÉ-HH-NN.json`. **Napi mentés:** minden éjjel (01:30 UTC) a teljes adatbázis is ide kerül (`tavern-napi-mentes-ÉÉÉÉ-HH-NN.json`); a legutóbbi 30 napi mentés marad, a régebbieket a program törli (a takarítás és a kézi mentés fájljaihoz nem nyúl). A futás és a hiba a Rendszer oldalon, a „Napi mentés” sorban látszik. A Rendszer oldal „Mentés most a Google Drive-ra” gombjával a teljes adatbázis is bármikor elmenthető ide. Jelszavak és titkos kulcsok nincsenek benne.
 
 A program csak a saját maga által létrehozott fájlokhoz fér hozzá („drive.file” jog). A Drive többi részét nem látja.
 
