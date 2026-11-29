@@ -679,7 +679,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Az Adatkezelő üzemelteti mindhárom boltot: a Tavern Debrecent (4024 Debrecen, Kossuth utca 7., Gambrinus köz), a JátékCéhet (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolcot (3525 Miskolc, Nagy Imre utca 17.)."
+    "text": "Az Adatkezelő üzemelteti mindhárom boltot, a Tavern Debrecent (4024 Debrecen, Kossuth utca 7., Gambrinus köz), a JátékCéhet (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolcot (3525 Miskolc, Nagy Imre utca 17.)."
    },
    {
     "t": "p",

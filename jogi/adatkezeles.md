@@ -13,7 +13,7 @@ E-mail cím: taverndebrecen@gmail.com
 Weboldal: https://www.tavern.hu
 Az Adatkezelő adatvédelmi tisztviselőt nem jelölt ki.
 
-Az Adatkezelő üzemelteti mindhárom boltot: a Tavern Debrecent (4024 Debrecen, Kossuth utca 7., Gambrinus köz), a JátékCéhet (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolcot (3525 Miskolc, Nagy Imre utca 17.).
+Az Adatkezelő üzemelteti mindhárom boltot, a Tavern Debrecent (4024 Debrecen, Kossuth utca 7., Gambrinus köz), a JátékCéhet (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolcot (3525 Miskolc, Nagy Imre utca 17.).
 
 Az adatkezeléssel kapcsolatos kérdéseit és kérelmeit a taverndebrecen@gmail.com címre küldheti.
 
