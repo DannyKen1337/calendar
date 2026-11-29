@@ -3,6 +3,11 @@ import { useState } from 'react';
 import { STORE_NAMES } from '@/lib/permissions';
 import { storeHoursOn, TABLE_NOTE_MAX, TABLE_MAX_PEOPLE } from '@/lib/tableBookings';
 import s from './TableBookingPage.module.css';
+// az adatkezelési tájékoztató (a weboldalon: /adatkezeles; NEXT_PUBLIC_PRIVACY_URL felülírhatja)
+const PRIVACY_URL = process.env.NEXT_PUBLIC_PRIVACY_URL || '/adatkezeles';
+// a kis jogi linkek is legalább 44 px magasan koppinthatók (a szöveg sorában)
+const TAP = { display: 'inline-flex', alignItems: 'center', minHeight: 44 };
+
 
 const EMPTY = { name: '', email: '', phone: '', date: '', from: '', to: '', maxPeople: '', note: '', website: '' };
 
@@ -132,7 +137,7 @@ export default function TableBookingPage({ maintenance = false, initialStore = '
           </button>
           <p className={s.privacy}>
             Az adataidat csak a bolt munkatársai látják, és kizárólag a foglalás intézéséhez használjuk. Az időpont után legfeljebb két hónappal töröljük őket.
-            {process.env.NEXT_PUBLIC_PRIVACY_URL && <> <a href={process.env.NEXT_PUBLIC_PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató</a></>}
+            {' '}<a style={TAP} href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató</a>
           </p>
         </form>
       </div>

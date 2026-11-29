@@ -23,6 +23,18 @@ await db.collection('audit_logs').insertMany([{ adminName: 'x', action: 'RÉGI N
 const prod = (await db.collection('preorder_products').insertOne({ name: 'Lejárt doboz', category: 'Pokémon TCG', isOpen: false, closedAt: ago(7), perPersonLimit: 0 })).insertedId;
 await db.collection('preorders').insertOne({ productId: String(prod), name: 'Elő Ede', email: 'ede@pelda.hu', phone: '+36 30 999 9999', quantity: 1, date: ago(8) });
 
+// játékos-nyilvántartás és feketelista: 1 év (az utolsó részvétel, illetve a letiltás után)
+await db.collection('players').insertMany([
+  { category: 'Pokémon TCG', name: 'Régi Játékos', email: 'regi.jatekos@pelda.hu', lastSeen: ago(13), createdAt: ago(20) },
+  { category: 'Pokémon TCG', name: 'Friss Játékos', lastSeen: ago(1), createdAt: ago(20) },
+  { category: 'Pokémon TCG', name: 'Kézi Régi', createdAt: ago(14) },
+]);
+await db.collection('blacklist').insertMany([
+  { email: 'regi.tiltas@pelda.hu', reason: 'teszt', date: ago(13) },
+  { email: 'friss.tiltas@pelda.hu', reason: 'teszt', date: ago(1) },
+  { email: 'datum.nelkul@pelda.hu', reason: 'régi, dátum nélkül' },
+]);
+
 const cron = () => fetch(`${BASE}/api/cron/cleanup`, { headers: { Authorization: 'Bearer e2e-cron-titok' } });
 const gd = await startGdrive();
 const b = await browser();
@@ -37,8 +49,15 @@ try {
 
   // 2. a mentés sikerül: előbb ment, utána töröl
   gd.state.mode = 'ok';
+  // a mappában egy 1 évnél régebbi és egy friss takarítási mentés (a régit törölni kell, a frisset nem)
+  const folderId = gd.state.folders[0]?.id;
+  const oldBackup = `tavern-takaritas-${day(ago(13))}.json`;
+  const recentBackup = `tavern-takaritas-${day(ago(2))}.json`;
+  gd.state.files.push({ id: 'regitak', name: oldBackup, parent: folderId, content: {} }, { id: 'frisstak', name: recentBackup, parent: folderId, content: {} });
   const r2 = await cron();
   const j2 = await r2.json();
+  ok(gd.state.deleted?.includes(oldBackup) && gd.state.files.some(f => f.name === recentBackup) && j2.prunedBackups === 1, `az 1 évnél régebbi takarítási mentés törlődött a Drive-ról, a friss megmaradt (${gd.state.deleted?.join(', ')})`);
+  gd.state.files = gd.state.files.filter(f => f.id !== 'frisstak');
   ok(r2.status === 200 && /^tavern-takaritas-\d{4}-\d{2}-\d{2}\.json$/.test(j2.backup?.name || ''), `mentés a Drive-ra (${j2.backup?.name})`);
   const f = gd.state.files[0];
   ok(gd.state.folders.length === 1 && gd.state.folders[0].name === 'Tavern naptár – mentések' && f?.parent === gd.state.folders[0].id, 'a program saját mappájába');
@@ -48,6 +67,10 @@ try {
   ok(!(await db.collection('tournaments').findOne({ _id: oldEv })) && !(await db.collection('registrations').findOne({ email: 'rudolf@pelda.hu' })) && !(await db.collection('preorders').findOne({ name: 'Elő Ede' })), 'mentés után a régi adatok törlődtek');
   ok(!(await db.collection('inbox_mails').findOne({ _id: '<regi@teszt>' })) && !!(await db.collection('inbox_mails').findOne({ _id: '<uj@teszt>' })) && (await db.collection('message_threads').countDocuments()) === 1 && !(await db.collection('audit_logs').findOne({ action: 'RÉGI NAPLÓ' })) && !!(await db.collection('audit_logs').findOne({ action: 'ÚJ NAPLÓ' })), '12 hónap: a régi levél, szál, napló törlődött, az új megmaradt');
   ok(!!(await db.collection('tournaments').findOne({ _id: newEv })), 'a friss esemény megmaradt');
+  const playersLeft = (await db.collection('players').find({}).toArray()).map(p => p.name);
+  ok(playersLeft.join() === 'Friss Játékos' && c.players?.length === 2 && c.players.some(p => p.email === 'regi.jatekos@pelda.hu'), `játékos-nyilvántartás: az 1 éve nem látott és a régi kézi tétel törlődött, előtte mentve (marad: ${playersLeft.join(', ')})`);
+  const bans = await db.collection('blacklist').find({}).toArray();
+  ok(bans.map(x => x.email).sort().join() === 'datum.nelkul@pelda.hu,friss.tiltas@pelda.hu' && c.blacklist?.length === 1 && !!bans.find(x => x.email === 'datum.nelkul@pelda.hu')?.date, `feketelista: az 1 évnél régebbi tiltás törlődött, a dátum nélküli mai dátumot kapott (marad: ${bans.map(x => x.email).join(', ')})`);
   ok(!!(await db.collection('audit_logs').findOne({ action: 'AUTOMATA TAKARÍTÁS', details: /Google Drive-ra: tavern-takaritas-/ })), 'a naplóban: mit törölt, és hova mentette');
 
   // 3. nincs mit törölni: nincs új mentés

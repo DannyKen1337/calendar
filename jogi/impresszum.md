@@ -7,7 +7,7 @@ A www.tavern.hu weboldal a Tavern Debrecen, a JátékCéh és a Tavern Miskolc k
 Név: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság
 Rövid név: Tavern DB Kft.
 Székhely: 4024 Debrecen, Vígkedvű Mihály utca 41.
-Cégjegyzékszám: [Kitöltendő: a cégjegyzékszám]
+Cégjegyzékszám: 09-09-028414
 Nyilvántartó kamara: Debreceni Kereskedelmi és Iparkamara
 Adószám: 25820070-2-09
 Közösségi adószám: HU25820070
@@ -22,16 +22,15 @@ Telefon: +36 70 543 0443
 - JátékCéh: 4024 Debrecen, Batthyány utca 1.
 - Tavern Miskolc: 3525 Miskolc, Nagy Imre utca 17., földszint 4.
 
-[Ellenőrizendő: a JátékCéh és a Tavern Miskolc üzemeltetője is a Tavern DB Kft.? Ha nem, az üzemeltető cég adatait itt fel kell tüntetni.]
+Mindhárom boltot a TAVERN DB Kft. üzemelteti.
 
 ## Tárhelyszolgáltató
 
 Név: Vercel Inc.
-Székhely: 440 N Barranca Ave #4133, Covina, CA 91723, Amerikai Egyesült Államok
+Székhely: 440 N Barranca Avenue #4133, Covina, CA 91723, Amerikai Egyesült Államok
 E-mail cím: privacy@vercel.com
 Weboldal: https://vercel.com
 
-[Ellenőrizendő: a Vercel Inc. adatai a vercel.com/legal oldalon.]
 
 ## Szerzői jogok
 

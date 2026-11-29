@@ -6,6 +6,12 @@ import { groupByGame, maxSelectable, formatPrice, storesText } from '@/lib/preor
 import { Field, Progress, ErrorSummary, SubmitButton, Success, ICONS } from '@/components/FormKit';
 import PreorderContact from '@/components/PreorderContact';
 import s from './PreorderPage.module.css';
+// a jogi oldalak (a weboldalon: /adatkezeles, /aszf; NEXT_PUBLIC_PRIVACY_URL / NEXT_PUBLIC_TERMS_URL felülírhatja)
+const PRIVACY_URL = process.env.NEXT_PUBLIC_PRIVACY_URL || '/adatkezeles';
+// a kis jogi linkek is legalább 44 px magasan koppinthatók (a szöveg sorában)
+const TAP = { display: 'inline-flex', alignItems: 'center', minHeight: 44 };
+const TERMS_URL = process.env.NEXT_PUBLIC_TERMS_URL || '/aszf';
+
 
 // Nyilvános előrendelő (feliratkozási) oldal. focusId: a megosztott linkben megadott termék (?termek=...),
 // ilyenkor csak az a termék látszik, előre kiválasztva. A felépítés a régi (1. mit kérsz, 2. elérhetőségek); az űrlap
@@ -38,7 +44,7 @@ function QuantityStepper({ value, onChange, label, max }) {
 const privacyText = (
   <>
     A nevedet, az e-mail címedet és a telefonszámodat csak a bolt munkatársai látják. Kizárólag az előrendelés intézéséhez (értesítés, átvétel) használjuk, harmadik félnek nem adjuk át, és az előrendelés lezárása után legfeljebb 6 hónappal automatikusan töröljük.
-    {process.env.NEXT_PUBLIC_PRIVACY_URL && <> <a href={process.env.NEXT_PUBLIC_PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató</a></>}
+    {' '}<a style={TAP} href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató</a> · Az előrendeléssel elfogadod az <a style={TAP} href={TERMS_URL} target="_blank" rel="noopener noreferrer">ÁSZF</a>-et.
   </>
 );
 

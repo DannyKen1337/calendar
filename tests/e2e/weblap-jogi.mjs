@@ -1,7 +1,12 @@
 // Weboldal, jogi oldalak: ÁSZF (/aszf), adatkezelési tájékoztató (/adatkezeles), impresszum (/impresszum) a tulajdonosok
 // szövegével, változatlanul (weblap/lib/legalTexts.js a jogi/*.txt-ből). Tartalomjegyzék (ÁSZF), kattintható e-mail és
 // webcímek, a főoldal és az aloldalak láblécében a három link, telefonon nincs vízszintes görgetés.
-import { browser, page, ok, summary, wait, SHOTS, BASE } from './lib.mjs';
+import fs from 'node:fs';
+import { openDb, browser, page, ok, summary, wait, SHOTS, BASE } from './lib.mjs';
+
+// egy előrendelhető termék, hogy az előrendelő űrlap kis jogi sora is ellenőrizhető legyen
+const { client, db } = await openDb();
+await db.collection('preorder_products').insertOne({ name: 'Jogi teszt doboz', category: 'Pokémon TCG', price: 19990, isOpen: true, createdAt: new Date() });
 
 const PAGES = [
   { path: '/aszf', title: 'Általános szerződési feltételek', text: 'Az árak forintban értendők, tartalmazzák a 27%-os ÁFÁ-t.', toc: true },
@@ -36,7 +41,16 @@ try {
   await p.goto(`${BASE}/aszf`, { waitUntil: 'networkidle2' });
   ok(await p.$$eval('[data-jogi] a[href="https://bekeltetes.hu"]', a => a.length) >= 1, 'a webcímek kattinthatók (bekeltetes.hu)');
   const extra = await p.evaluate(() => ({ notes: document.querySelectorAll('[data-jogi-jeloles]').length, lists: document.querySelectorAll('[data-jogi] ul li').length, minta: /Elállási nyilatkozat-minta/.test(document.body.innerText) && document.body.innerText.includes('Alulírott/ak kijelentem'), odr: /Online vitarendezési platform/.test(document.body.innerText) }));
-  ok(extra.notes >= 5 && extra.lists >= 10, `az átnézőnek szóló jelölések kiemelve (${extra.notes}), a felsorolások listaként (${extra.lists})`);
+  ok(extra.lists >= 10, `a felsorolások listaként (${extra.lists})`);
+  // az átnézőnek szóló jelölések ([Javaslat] / [Kitöltendő] / [Ellenőrizendő]) mind kiemelve, annyi, ahány a forrásban
+  for (const doc of ['aszf', 'adatkezeles', 'impresszum']) {
+    const src = fs.readFileSync(new URL(`../../jogi/${doc}.md`, import.meta.url), 'utf8');
+    const want = (src.match(/\[(Javaslat|Kitöltendő|Ellenőrizendő)(:[^\]]*)?\]/g) || []).length;
+    await p.goto(`${BASE}/${doc}`, { waitUntil: 'networkidle2' });
+    const got = await p.$$eval('[data-jogi-jeloles]', els => els.length);
+    ok(got === want, `/${doc}: az átnézőnek szóló jelölések kiemelve (${got} / ${want})`);
+  }
+  await p.goto(`${BASE}/aszf`, { waitUntil: 'networkidle2' });
   ok(extra.minta && !extra.odr, 'benne az elállási nyilatkozat-minta, a megszűnt online vitarendezési platform nincs');
   // tartalomjegyzékből a címhez ugrik
   const first = await p.$eval('[data-tartalom] a', a => a.getAttribute('href'));
@@ -48,6 +62,13 @@ try {
   await p.goto(`${BASE}/`, { waitUntil: 'networkidle2' });
   ok((await p.$$eval('footer [data-jogi-linkek] a', as => as.map(a => a.getAttribute('href')))).join(',') === '/aszf,/adatkezeles,/impresszum', 'a főoldal láblécében a három jogi link');
 
+  // az űrlapok kis jogi sora: felugró ablak és kötelező pipa nélkül, csak linkek
+  await p.goto(`${BASE}/elorendeles`, { waitUntil: 'networkidle2' });
+  const pre = await p.evaluate(() => ({ links: [...document.querySelectorAll('a')].map(a => a.getAttribute('href')), boxes: [...document.querySelectorAll('input[type=checkbox]')].filter(i => /aszf|adatkezel|elfogad/i.test(i.closest('label')?.textContent || '')).length }));
+  ok(pre.links.includes('/adatkezeles') && pre.links.includes('/aszf') && pre.boxes === 0, 'előrendelés: az adatkezelési és az ÁSZF link ott van, kötelező elfogadó pipa nincs');
+  await p.goto(`${BASE}/asztalfoglalas`, { waitUntil: 'networkidle2' });
+  ok(await p.$$eval('a[href="/adatkezeles"]', a => a.length) >= 1, 'asztalfoglalás: az adatkezelési link ott van');
+
   // telefonon
   const ph = await page(b, null, 402, 874);
   for (const pg of PAGES) {
@@ -58,5 +79,5 @@ try {
   await ph.screenshot({ path: `${SHOTS}jogi-aszf-telefon.jpg`, quality: 60 });
   console.log('  böngészőhibák:', [...p.errs, ...ph.errs].join(' | ') || 'nincs');
 } finally {
-  await b.close(); summary();
+  await b.close(); await client.close(); summary();
 }

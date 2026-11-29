@@ -6,6 +6,11 @@ import EmbedBridge from '@/components/EmbedBridge';
 import { Field, ErrorSummary, SubmitButton, Success, ICONS } from '@/components/FormKit';
 import s from './RegistrationPage.module.css';
 import EventImage from '@/components/EventImage';
+// az adatkezelési tájékoztató (a weboldalon: /adatkezeles; NEXT_PUBLIC_PRIVACY_URL felülírhatja)
+const PRIVACY_URL = process.env.NEXT_PUBLIC_PRIVACY_URL || '/adatkezeles';
+// a kis jogi linkek is legalább 44 px magasan koppinthatók (a szöveg sorában)
+const TAP = { display: 'inline-flex', alignItems: 'center', minHeight: 44 };
+
 
 // Külön, játékhoz tematikus jelentkezési oldal (/jelentkezes/[id]). A színeket a játék témája adja (lib/gameThemes.js),
 // az űrlap elemei a FormKitből jönnek: úszó címke, ellenőrzés a mező elhagyásakor, pipa a jó mezőn,
@@ -199,7 +204,7 @@ export default function RegistrationPage({ event, embed = false, maintenance = f
 
         <p className={s.privacy}>
           A felhasználóneved nyilvánosan megjelenik a jelentkezők között. A teljes nevedet és az e-mail címedet csak a szervezők látják, kizárólag az esemény szervezéséhez (jelentkezés, visszaigazolás, leiratkozás) használjuk, harmadik félnek nem adjuk át, és az esemény után legfeljebb 2 hónappal automatikusan töröljük. A helyszíni megjelenést (megjelent / nem jelent meg) a szervezők rögzíthetik; ezt az e-mail címedhez kötve legfeljebb 1 évig őrizzük, kizárólag a meg nem jelenések kezeléséhez.
-          {process.env.NEXT_PUBLIC_PRIVACY_URL && <> <a href={process.env.NEXT_PUBLIC_PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató</a></>}
+          {' '}<a style={TAP} href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató</a>
         </p>
       </form>
       {backLinks}

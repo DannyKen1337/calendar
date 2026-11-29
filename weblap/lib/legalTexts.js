@@ -13,11 +13,11 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Jelen dokumentum kizárólag elektronikus formában kerül megkötésre.\nHatályos: [Kitöltendő: a hatálybalépés napja]"
+    "text": "Jelen dokumentum kizárólag elektronikus formában kerül megkötésre.\nHatályos: 2026. november 29-től"
    },
    {
     "t": "p",
-    "text": "[Ellenőrizendő: ha a boltoknak külön webáruháza is van (kosaras rendeléssel, házhoz szállítással), arra a webáruház saját ÁSZF-je vonatkozik; ez a szöveg a www.tavern.hu weboldal szolgáltatásait írja le.]"
+    "text": "Ez az ÁSZF a www.tavern.hu weboldalon elérhető szolgáltatásokra vonatkozik."
    },
    {
     "t": "h2",
@@ -25,7 +25,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Név: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság\nSzékhely: 4024 Debrecen, Vígkedvű Mihály utca 41.\nCégjegyzékszám: [Kitöltendő: a cégjegyzékszám]\nE-mail cím: taverndebrecen@gmail.com\nTelefon: +36 70 543 0443\nNyilvántartó kamara: Debreceni Kereskedelmi és Iparkamara\nAdószám: 25820070-2-09\nKözösségi adószám: HU25820070\nBankszámlaszám: 10403428-50526753-82521005\nSzámlavezető bank: Kereskedelmi és Hitelbank Zrt."
+    "text": "Név: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság\nSzékhely: 4024 Debrecen, Vígkedvű Mihály utca 41.\nCégjegyzékszám: 09-09-028414\nE-mail cím: taverndebrecen@gmail.com\nTelefon: +36 70 543 0443\nNyilvántartó kamara: Debreceni Kereskedelmi és Iparkamara\nAdószám: 25820070-2-09\nKözösségi adószám: HU25820070\nBankszámlaszám: 10403428-50526753-82521005\nSzámlavezető bank: Kereskedelmi és Hitelbank Zrt."
    },
    {
     "t": "p",
@@ -41,11 +41,11 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "[Ellenőrizendő: a JátékCéh és a Tavern Miskolc üzemeltetője is a Tavern DB Kft.? Ha nem, az ott átvett termékeknél az ottani üzemeltető az Eladó.]"
+    "text": "Mindhárom boltot az Eladó üzemelteti."
    },
    {
     "t": "p",
-    "text": "Tárhelyszolgáltató neve: Vercel Inc.\nSzékhelye: 440 N Barranca Ave #4133, Covina, CA 91723, Amerikai Egyesült Államok\nE-mail címe: privacy@vercel.com"
+    "text": "Tárhelyszolgáltató neve: Vercel Inc.\nSzékhelye: 440 N Barranca Avenue #4133, Covina, CA 91723, Amerikai Egyesült Államok\nE-mail címe: privacy@vercel.com"
    },
    {
     "t": "h2",
@@ -135,10 +135,6 @@ export const LEGAL = {
     ]
    },
    {
-    "t": "p",
-    "text": "[Ellenőrizendő: az eredeti szövegben a szerzői jogi törvény „1997. évi LXXVI.”, az információs önrendelkezési jogi törvény „2011. évi CXX.” számmal szerepelt; a helyes szám 1999. évi LXXVI. és 2011. évi CXII. törvény.]"
-   },
-   {
     "t": "h2",
     "text": "Az ÁSZF hatálya, elfogadása"
    },
@@ -172,7 +168,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A boltokban tartott versenyekre és eseményekre a Weboldal naptárában, az esemény oldalán lehet jelentkezni a név, a felhasználónév (becenév) és az e-mail cím megadásával. A jelentkezésről visszaigazoló e-mail érkezik.\nHa az eseményre több jelentkező van, mint ahány hely, a további jelentkezők várólistára kerülnek, és hely felszabadulásakor a sorrend szerint kerülnek be.\nA jelentkezést a visszaigazoló e-mailben kapott linkkel bármikor le lehet mondani. Kérjük, ha mégsem tud részt venni, mondja le, hogy a helyét más kaphassa meg.\nA jelentkezés a Weboldalon ingyenes. [Ellenőrizendő: van-e nevezési díj, és ha igen, hol és mikor kell megfizetni (pl. a helyszínen, a verseny kezdete előtt).]\nA szervező a jelentkezést lezárhatja, az eseményt elhalaszthatja vagy lemondhatja; erről a jelentkezőket e-mailben értesíti."
+    "text": "A boltokban tartott versenyekre és eseményekre a Weboldal naptárában, az esemény oldalán lehet jelentkezni a név, a felhasználónév (becenév) és az e-mail cím megadásával. A jelentkezésről visszaigazoló e-mail érkezik.\nHa az eseményre több jelentkező van, mint ahány hely, a további jelentkezők várólistára kerülnek, és hely felszabadulásakor a sorrend szerint kerülnek be.\nA jelentkezést a visszaigazoló e-mailben kapott linkkel bármikor le lehet mondani. Kérjük, ha mégsem tud részt venni, mondja le, hogy a helyét más kaphassa meg.\nA jelentkezés a Weboldalon ingyenes. Ha az eseménynek nevezési díja van, azt az esemény leírása tartalmazza, és a helyszínen kell megfizetni.\nA szervező a jelentkezést lezárhatja, az eseményt elhalaszthatja vagy lemondhatja; erről a jelentkezőket e-mailben értesíti."
    },
    {
     "t": "h3",
@@ -180,7 +176,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Az előrendelés a Weboldal „Előrendelés” oldalán, a termék, a darabszám és az átvétel boltjának kiválasztásával, a név, az e-mail cím és a telefonszám megadásával adható le. Az előrendelésről visszaigazoló e-mail érkezik.\nAz előrendelés foglalás: a Weboldalon nem jár fizetési kötelezettséggel. A vételárat a termék átvételekor, a megjelölt boltban kell megfizetni, az adásvételi szerződés ekkor, a boltban jön létre. [Javaslat: ha az előrendelés a gyakorlatban kötelező vásárlásnak számít, ezt a pontot ennek megfelelően kell megfogalmazni.]\nEgy termékből személyenként legfeljebb a termék oldalán feltüntetett darabszám rendelhető elő, és csak a megjelölt készlet erejéig.\nAmikor a termék megérkezett, az Eladó e-mailben értesíti a Vevőt. Ha a termék nem vagy kisebb mennyiségben érkezik meg, mint amennyit előrendeltek, az Eladó erről is értesíti a Vevőt; ebben az esetben a nem teljesíthető előrendelés minden további kötelezettség nélkül megszűnik.\nA termék a megérkezésről szóló értesítéstől számított [Kitöltendő: hány napig] nap alatt vehető át; ezután az Eladó a foglalást törölheti."
+    "text": "Az előrendelés a Weboldal „Előrendelés” oldalán, a termék, a darabszám és az átvétel boltjának kiválasztásával, a név, az e-mail cím és a telefonszám megadásával adható le. Az előrendelésről visszaigazoló e-mail érkezik.\nAz előrendelés foglalás: a Weboldalon nem jár fizetési kötelezettséggel. A vételárat a termék átvételekor, a megjelölt boltban kell megfizetni, az adásvételi szerződés ekkor, a boltban jön létre.\nEgy termékből személyenként legfeljebb a termék oldalán feltüntetett darabszám rendelhető elő, és csak a megjelölt készlet erejéig.\nAmikor a termék megérkezett, az Eladó e-mailben értesíti a Vevőt. Ha a termék nem vagy kisebb mennyiségben érkezik meg, mint amennyit előrendeltek, az Eladó erről is értesíti a Vevőt; ebben az esetben a nem teljesíthető előrendelés minden további kötelezettség nélkül megszűnik.\nA termék az értesítésben megadott határidőn belül vehető át; ezután az Eladó a foglalást törölheti."
    },
    {
     "t": "h3",
@@ -204,7 +200,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Az árak forintban értendők, tartalmazzák a 27%-os ÁFÁ-t. Nem zárható ki annak a lehetősége, hogy üzletpolitikai okból az Eladó az árakat módosítsa. Az árak módosítása nem terjed ki a már megkötött szerződésekre. Előrendelésnél a termék végleges ára megjelenéskor eltérhet a Weboldalon feltüntetett várható ártól; erről az Eladó a megérkezésről szóló értesítésben tájékoztat, és a Vevő ekkor kötelezettség nélkül lemondhatja az előrendelést. [Javaslat] Amennyiben Eladó az árat hibásan tüntette fel, úgy az ÁSZF „Eljárás hibás ár esetén” pontja alapján jár el az Eladó."
+    "text": "Az árak forintban értendők, tartalmazzák a 27%-os ÁFÁ-t. Nem zárható ki annak a lehetősége, hogy üzletpolitikai okból az Eladó az árakat módosítsa. Az árak módosítása nem terjed ki a már megkötött szerződésekre. Előrendelésnél a termék végleges ára megjelenéskor eltérhet a Weboldalon feltüntetett várható ártól; erről az Eladó a megérkezésről szóló értesítésben tájékoztat, és a Vevő ekkor kötelezettség nélkül lemondhatja az előrendelést. Amennyiben Eladó az árat hibásan tüntette fel, úgy az ÁSZF „Eljárás hibás ár esetén” pontja alapján jár el az Eladó."
    },
    {
     "t": "h3",
@@ -416,7 +412,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "[Ellenőrizendő: a békéltető testületek elérhetőségei a bekeltetes.hu oldalon; az eredeti szöveg mind a 20 testületet felsorolta, itt a két illetékes maradt, a többi a bekeltetes.hu oldalon érhető el.]"
+    "text": "A többi békéltető testület elérhetősége a https://bekeltetes.hu oldalon található."
    },
    {
     "t": "h2",
@@ -448,7 +444,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Az elállási jog a Weboldalon online megvásárolt (a „Megveszem most” gombbal kifizetett) termékekre vonatkozik. A boltban, személyesen megkötött vásárlásra (így az előrendelt termék boltban történő megvásárlására) nem vonatkozik. [Javaslat]"
+    "text": "Az elállási jog a Weboldalon online megvásárolt (a „Megveszem most” gombbal kifizetett) termékekre vonatkozik. A boltban, személyesen megkötött vásárlásra (így az előrendelt termék boltban történő megvásárlására) nem vonatkozik."
    },
    {
     "t": "p",
@@ -542,10 +538,6 @@ export const LEGAL = {
     ]
    },
    {
-    "t": "p",
-    "text": "[Ellenőrizendő: lezárt (fóliázott) kártyacsomagra, boosterre vonatkozik-e kivétel. A jogszabály szerinti kivétel a hang- és képfelvételekre és a szoftverre szól; kártyacsomagra nem egyértelmű, ezért ne alkalmazzuk jogászi egyeztetés nélkül.]"
-   },
-   {
     "t": "h3",
     "text": "Elállási nyilatkozat-minta"
    },
@@ -587,7 +579,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Milyen egyéb feltétele van kellékszavatossági jogai érvényesítésének?\nA teljesítéstől számított egy éven belül a kellékszavatossági igénye érvényesítésének a hiba közlésén túl nincs egyéb feltétele, ha Ön igazolja, hogy a terméket az Eladó nyújtotta. A teljesítéstől számított egy év eltelte után azonban már Ön köteles bizonyítani, hogy az Ön által felismert hiba már a teljesítés időpontjában is megvolt.\n[Ellenőrizendő: az eredeti szöveg hat hónapot írt; a 373/2021. (VI. 30.) Korm. rendelet óta (2022. január 1.) új termékeknél ez egy év.]"
+    "text": "Milyen egyéb feltétele van kellékszavatossági jogai érvényesítésének?\nA teljesítéstől számított egy éven belül a kellékszavatossági igénye érvényesítésének a hiba közlésén túl nincs egyéb feltétele, ha Ön igazolja, hogy a terméket az Eladó nyújtotta. A teljesítéstől számított egy év eltelte után azonban már Ön köteles bizonyítani, hogy az Ön által felismert hiba már a teljesítés időpontjában is megvolt."
    },
    {
     "t": "p",
@@ -647,7 +639,18 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A jótállás időtartama a 151/2003. (IX. 22.) Korm. rendelet szerint az eladási ártól függ. [Ellenőrizendő: a jótállási időtartamok és szabályok a rendelet 2021-es módosítása óta; az eredeti szöveg 10 000–100 000 Ft között egy évet írt.]"
+    "text": "A jótállás időtartama a 151/2003. (IX. 22.) Korm. rendelet 2. § (1) bekezdése szerint:"
+   },
+   {
+    "t": "ul",
+    "items": [
+     "10 000 forintot elérő, de 250 000 forintot meg nem haladó eladási ár esetén két év,",
+     "250 000 forint eladási ár felett három év."
+    ]
+   },
+   {
+    "t": "p",
+    "text": "E határidők elmulasztása jogvesztéssel jár, azonban a fogyasztási cikk kijavítása esetén a jótállás időtartama meghosszabbodik a javításra átadás napjától kezdve azzal az idővel, amely alatt a Vevő a fogyasztási cikket a hiba miatt rendeltetésszerűen nem használhatta. A jótállási határidő a fogyasztási cikk Vevő részére történő átadásakor indul. 100 000 forint eladási árig az Eladó nem köteles jótállási jegyet kiállítani; a jótállási igény ilyenkor a vásárlást igazoló bizonylattal (számlával, nyugtával) érvényesíthető."
    },
    {
     "t": "p",
@@ -664,7 +667,7 @@ export const LEGAL = {
   "blocks": [
    {
     "t": "p",
-    "text": "Ez a tájékoztató a Tavern boltjaiban működő kamerarendszerre és a www.tavern.hu weboldalra vonatkozik: a nyilvános versenynaptárra, a versenyjelentkezésre, az előrendelésre, az online vásárlásra, az asztalfoglalásra, a kapcsolatfelvételre, a ligákra és a Galériára.\nHatályos: [Kitöltendő: a hatálybalépés napja]"
+    "text": "Ez a tájékoztató a Tavern boltjaiban működő kamerarendszerre és a www.tavern.hu weboldalra vonatkozik: a nyilvános versenynaptárra, a versenyjelentkezésre, az előrendelésre, az online vásárlásra, az asztalfoglalásra, a kapcsolatfelvételre, a ligákra és a Galériára.\nHatályos: 2026. november 29-től"
    },
    {
     "t": "h2",
@@ -672,11 +675,11 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Adatkezelő neve: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság (Tavern DB Kft.)\nSzékhely: 4024 Debrecen, Vígkedvű Mihály utca 41.\nCégjegyzékszám: [Kitöltendő: a cégjegyzékszám]\nAdószám: 25820070-2-09\nE-mail cím: taverndebrecen@gmail.com\nWeboldal: https://www.tavern.hu\nAz Adatkezelő adatvédelmi tisztviselőt nem jelölt ki."
+    "text": "Adatkezelő neve: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság (Tavern DB Kft.)\nSzékhely: 4024 Debrecen, Vígkedvű Mihály utca 41.\nCégjegyzékszám: 09-09-028414\nAdószám: 25820070-2-09\nE-mail cím: taverndebrecen@gmail.com\nWeboldal: https://www.tavern.hu\nAz Adatkezelő adatvédelmi tisztviselőt nem jelölt ki."
    },
    {
     "t": "p",
-    "text": "[Ellenőrizendő: a JátékCéh (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolc (3525 Miskolc, Nagy Imre utca 17.) üzemeltetője is a Tavern DB Kft.? Ha nem, a két bolt adatai közös vagy külön adatkezelőként itt szerepeljenek.]"
+    "text": "Az Adatkezelő üzemelteti mindhárom boltot: a Tavern Debrecent (4024 Debrecen, Kossuth utca 7., Gambrinus köz), a JátékCéhet (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolcot (3525 Miskolc, Nagy Imre utca 17.)."
    },
    {
     "t": "p",
@@ -792,7 +795,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "[Javaslat: 16 év alatti jelentkező, előrendelő vagy foglaló esetén a szülő vagy törvényes képviselő hozzájárulása szükséges. A versenyeken sok kiskorú játékos vesz részt (a Pokémon versenyszoftver a születési dátumot is rögzíti).]"
+    "text": "16 év alatti jelentkező, előrendelő vagy foglaló nevében a szülője vagy törvényes képviselője adja meg az adatokat, illetve járul hozzá a jelentkezéshez."
    },
    {
     "t": "h3",
@@ -800,7 +803,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Kezelt adatok: felhasználónév (becenév), teljes név, e-mail cím; a jelentkezés ideje és állapota (aktív, várólistás, lemondott); a megjelenés ténye (az eseményen való részvétel rögzítése). A szervező a helyszínen jelentkezőt kézzel is felvehet, ilyenkor e-mail cím nélkül is.\nCél: a jelentkezés nyilvántartása, a létszám és a várólista kezelése, a jelentkezés visszaigazolása e-mailben, a jelentkezés lemondásának lehetővé tétele, az esemény lebonyolítása.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont, a jelentkező kérésére, az eseményen való részvételhez szükséges. [Javaslat]\nIdőtartam: az esemény után 2 hónapig, utána automatikusan törlődik. A megjelenés ténye 1 évig marad meg (a ligák és a részvételi statisztika miatt).\nA jelentkezők neve nem nyilvános."
+    "text": "Kezelt adatok: felhasználónév (becenév), teljes név, e-mail cím; a jelentkezés ideje és állapota (aktív, várólistás, lemondott); a megjelenés ténye (az eseményen való részvétel rögzítése). A szervező a helyszínen jelentkezőt kézzel is felvehet, ilyenkor e-mail cím nélkül is.\nCél: a jelentkezés nyilvántartása, a létszám és a várólista kezelése, a jelentkezés visszaigazolása e-mailben, a jelentkezés lemondásának lehetővé tétele, az esemény lebonyolítása.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont, a jelentkező kérésére, az eseményen való részvételhez szükséges.\nIdőtartam: az esemény után 2 hónapig, utána automatikusan törlődik. A megjelenés ténye az e-mail címhez kötve 1 évig marad meg, a meg nem jelenések kezeléséhez és a ligákhoz.\nNyilvános: az esemény oldalán a jelentkezők felhasználóneve (ha nincs, a rövidített név, például „K. Levente”) látszik, hogy a játékosok lássák, kik jönnek. A teljes név és az e-mail cím nem nyilvános."
    },
    {
     "t": "h3",
@@ -808,7 +811,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A jelentkezésekből játékonként automatikusan bővülő nyilvántartás, amelyet csak az adott játék szervezői látnak.\nKezelt adatok: név, felhasználónév, e-mail cím, Pokémon Player ID, Riftbound idézőnév, megjegyzés, a részvételek száma, az első és az utolsó részvétel ideje.\nCél: a rendszeresen visszatérő játékosok nyilvántartása, a versenyek és a ligák szervezése.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a versenyek szervezéséhez. [Javaslat]\nIdőtartam: [Javaslat: az utolsó részvételtől számított 2 év; jelenleg nincs automatikus törlés, a weboldalon ezt be kell állítani.] A játékos kérésére a szervező bármikor törli."
+    "text": "A jelentkezésekből játékonként automatikusan bővülő nyilvántartás, amelyet csak az adott játék szervezői látnak.\nKezelt adatok: név, felhasználónév, e-mail cím, Pokémon Player ID, Riftbound idézőnév, megjegyzés, a részvételek száma, az első és az utolsó részvétel ideje.\nCél: a rendszeresen visszatérő játékosok nyilvántartása, a versenyek és a ligák szervezése.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a versenyek szervezéséhez.\nIdőtartam: az utolsó részvételtől (részvétel nélkül a felvételtől) számított 1 évig, utána automatikusan törlődik. A játékos kérésére a szervező bármikor törli."
    },
    {
     "t": "h3",
@@ -816,7 +819,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Kezelt adatok: a Pokémon versenyszoftver eredményfájljából teljes név, Pokémon Play! azonosító (POP ID) és születési dátum; a One Piece eredményfájlból Bandai tagsági szám és felhasználónév; a versenyeken szerzett pontok és eredmények.\nCél: a ligák pontszámítása és a ranglista közzététele.\nNyilvános: a ranglistán csak rövidített név (például „K. Levente”) és a pontszám jelenik meg. A teljes név, az azonosító és a születési dátum csak a szervezők számára látható.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a ligák működtetéséhez. [Javaslat]\nIdőtartam: a liga játékosa 12 hónap részvétel nélkül automatikusan törlődik."
+    "text": "Kezelt adatok: a Pokémon versenyszoftver eredményfájljából teljes név, Pokémon Play! azonosító (POP ID) és születési dátum; a One Piece eredményfájlból Bandai tagsági szám és felhasználónév; a versenyeken szerzett pontok és eredmények.\nCél: a ligák pontszámítása és a ranglista közzététele.\nNyilvános: a ranglistán csak rövidített név (például „K. Levente”) és a pontszám jelenik meg. A teljes név, az azonosító és a születési dátum csak a szervezők számára látható.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a ligák működtetéséhez.\nIdőtartam: a liga játékosa 12 hónap részvétel nélkül automatikusan törlődik."
    },
    {
     "t": "h3",
@@ -824,7 +827,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Kezelt adatok: név, e-mail cím, telefonszám, a rendelt termék és darabszám, az átvétel boltja, az átadás ténye.\nCél: az előrendelés nyilvántartása, visszaigazolása, értesítés a termék megérkezéséről, a termék átadása.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont, a megrendelő kérésére, az előrendelés teljesítéséhez szükséges. [Javaslat]\nIdőtartam: az előrendelés lezárása után 6 hónapig, utána automatikusan törlődik."
+    "text": "Kezelt adatok: név, e-mail cím, telefonszám, a rendelt termék és darabszám, az átvétel boltja, az átadás ténye.\nCél: az előrendelés nyilvántartása, visszaigazolása, értesítés a termék megérkezéséről, a termék átadása.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont, a megrendelő kérésére, az előrendelés teljesítéséhez szükséges.\nIdőtartam: az előrendelés lezárása után 6 hónapig, utána automatikusan törlődik."
    },
    {
     "t": "h3",
@@ -832,7 +835,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Ha a termék online is megvásárolható, a „Megveszem most” gombbal a Stripe fizetési oldalára kerül. A Stripe megkapja az Ön e-mail címét (előre kitöltve) és az előrendelés azonosítóját. A bankkártya adatait kizárólag a Stripe kezeli, a weboldal azokat nem látja és nem tárolja.\nKezelt adatok: az előrendelés adatai (4.4. pont), a fizetés ténye és összege.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont (a vásárlás teljesítése), a számlával kapcsolatos adatoknál c) pont (a számviteli törvény szerinti kötelezettség). [Javaslat]\nIdőtartam: a 4.4. pont szerint; a számlát és a számviteli bizonylatokat a számvitelről szóló 2000. évi C. törvény alapján 8 évig őrizzük. [Ellenőrizendő: ki állítja ki a számlát (a Stripe vagy a bolt számlázója), és hol őrzik.]"
+    "text": "Ha a termék online is megvásárolható, a „Megveszem most” gombbal a Stripe fizetési oldalára kerül. A Stripe megkapja az Ön e-mail címét (előre kitöltve) és az előrendelés azonosítóját. A bankkártya adatait kizárólag a Stripe kezeli, a weboldal azokat nem látja és nem tárolja.\nKezelt adatok: az előrendelés adatai (4.4. pont), a fizetés ténye és összege.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont (a vásárlás teljesítése), a számlával kapcsolatos adatoknál c) pont (a számviteli törvény szerinti kötelezettség).\nIdőtartam: a 4.4. pont szerint; a számlát és a számviteli bizonylatokat a számvitelről szóló 2000. évi C. törvény alapján 8 évig őrizzük. [Ellenőrizendő: ki állítja ki a számlát (a Stripe vagy a bolt számlázója), és hol őrzik.]"
    },
    {
     "t": "h3",
@@ -840,7 +843,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Kezelt adatok: név, e-mail cím, telefonszám, a bolt, a nap, az időpont, a várható létszám és a megjegyzés.\nCél: a foglalás elbírálása, visszaigazolása és a helyfoglalás nyilvántartása.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont, a foglaló kérésére. [Javaslat]\nIdőtartam: a foglalás napja után 2 hónapig, utána automatikusan törlődik. A naptárban a foglalás név nélkül, csak a lefoglalt helyek számával jelenik meg."
+    "text": "Kezelt adatok: név, e-mail cím, telefonszám, a bolt, a nap, az időpont, a várható létszám és a megjegyzés.\nCél: a foglalás elbírálása, visszaigazolása és a helyfoglalás nyilvántartása.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont, a foglaló kérésére.\nIdőtartam: a foglalás napja után 2 hónapig, utána automatikusan törlődik. A naptárban a foglalás név nélkül, csak a lefoglalt helyek számával jelenik meg."
    },
    {
     "t": "h3",
@@ -848,7 +851,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A weboldal „Írj nekünk” és „Kérdésed van?” űrlapján küldött üzenet e-mailben a boltok postafiókjába (tavern.naptar@gmail.com) érkezik; az e-mailben küldött levelek ugyanígy.\nKezelt adatok: név, e-mail cím, az üzenet tartalma, a levelezés adatai (feladó, címzett, időpont, tárgy).\nCél: a megkeresés megválaszolása.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a megkeresések megválaszolásához; ha a megkeresés szerződéshez kapcsolódik, b) pont. [Javaslat]\nIdőtartam: a leveleket a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek. A Gmail postafiókban a levelek [Javaslat: 12 hónapig maradnak meg; a Gmail-fiókban ezt kézzel vagy szabállyal kell biztosítani]."
+    "text": "A weboldal „Írj nekünk” és „Kérdésed van?” űrlapján küldött üzenet e-mailben a boltok postafiókjába (tavern.naptar@gmail.com) érkezik; az e-mailben küldött levelek ugyanígy.\nKezelt adatok: név, e-mail cím, az üzenet tartalma, a levelezés adatai (feladó, címzett, időpont, tárgy).\nCél: a megkeresés megválaszolása.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a megkeresések megválaszolásához; ha a megkeresés szerződéshez kapcsolódik, b) pont.\nIdőtartam: a leveleket a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek; a postafiókból is legfeljebb 12 hónap után töröljük őket."
    },
    {
     "t": "h3",
@@ -856,7 +859,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A szervezők a jelentkezőknek és az előrendelőknek a weboldal rendszerén keresztül írhatnak (például ha az esemény elmarad, vagy a termék megérkezett). A szervező az Ön e-mail címét ilyenkor sem látja, a levelet a rendszer küldi el.\nKezelt adatok: a levél címzettje, szövege, a válaszok.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont, az eseményhez vagy az előrendeléshez kapcsolódó tájékoztatás. [Javaslat]\nIdőtartam: az utolsó üzenet után 12 hónapig, utána automatikusan törlődik."
+    "text": "A szervezők a jelentkezőknek és az előrendelőknek a weboldal rendszerén keresztül írhatnak (például ha az esemény elmarad, vagy a termék megérkezett). A szervező az Ön e-mail címét ilyenkor sem látja, a levelet a rendszer küldi el.\nKezelt adatok: a levél címzettje, szövege, a válaszok.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont, az eseményhez vagy az előrendeléshez kapcsolódó tájékoztatás.\nIdőtartam: az utolsó üzenet után 12 hónapig, utána automatikusan törlődik."
    },
    {
     "t": "h3",
@@ -864,7 +867,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Hírlevelet nem küldünk. A jelentkezést visszaigazoló e-mailben egy csak Önnek szóló link van, amellyel a jelentkezését bármikor lemondhatja.\nTiltólista: ha valaki a jelentkezéssel visszaél, a tulajdonos az e-mail címét letilthatja, erről a címről ezután nem lehet jelentkezni.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a visszaélések megelőzéséhez. [Javaslat]\nIdőtartam: [Javaslat: a letiltástól számított 2 év; jelenleg nincs automatikus törlés, a weboldalon ezt be kell állítani.]"
+    "text": "Hírlevelet nem küldünk. A jelentkezést visszaigazoló e-mailben egy csak Önnek szóló link van, amellyel a jelentkezését bármikor lemondhatja.\nTiltólista: ha valaki a jelentkezéssel visszaél, a tulajdonos az e-mail címét letilthatja, erről a címről ezután nem lehet jelentkezni.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a visszaélések megelőzéséhez.\nIdőtartam: a letiltástól számított 1 évig, utána automatikusan törlődik."
    },
    {
     "t": "h3",
@@ -872,7 +875,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A Galériában a boltok eseményein készült fotók jelennek meg, amelyeken a résztvevők felismerhetők lehetnek.\nKezelt adatok: a fényképen szereplő személyek képmása.\nCél: a klub eseményeinek bemutatása.\nJogalap: [Javaslat: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához, érdekmérlegelési teszt alapján; az eseményeken jól látható tájékoztatással arról, hogy fotók készülnek.] [Ellenőrizendő: a Ptk. 2:48. § szerint a képmás nyilvánosságra hozatalához főszabályként az érintett hozzájárulása kell; tömegfelvételnél nem. A jogalapot jogásszal érdemes egyeztetni.]\nIdőtartam: amíg a szerkesztő le nem veszi. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon a taverndebrecen@gmail.com címre, és a fotót késedelem nélkül eltávolítjuk."
+    "text": "A Galériában a boltok eseményein készült fotók jelennek meg, amelyeken a résztvevők felismerhetők lehetnek.\nKezelt adatok: a fényképen szereplő személyek képmása.\nCél: a klub eseményeinek bemutatása.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához. Az eseményeken a fotózásról tájékoztatást adunk. Csoportképnél és a rendezvényről készült, a résztvevőket tömegben ábrázoló felvételnél (Ptk. 2:48. § (2) bekezdés) a felvételhez és közzétételéhez nem kell külön hozzájárulás; ha valaki egyedül vagy jól kivehetően szerepel egy fotón, és nem szeretné, hogy az megjelenjen, kérésére a fotót eltávolítjuk, és a fotózáskor is jelezheti ezt.\nIdőtartam: amíg a szerkesztő le nem veszi. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon a taverndebrecen@gmail.com címre, és a fotót késedelem nélkül eltávolítjuk."
    },
    {
     "t": "h3",
@@ -888,7 +891,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Kezelt adatok: a szervezők felhasználóneve, e-mail címe, teljes neve (ha megadta), jelszava (csak titkosított formában), jogosultságai, utolsó belépésének ideje; a telefonos értesítéshez (ha bekapcsolta) az eszköz értesítési címe. A rendszer naplózza, ki mit módosított (például eseményt, előrendelést, liga pontokat).\nCél: a szervezői felület működtetése, a módosítások utólagos ellenőrizhetősége.\nJogalap: GDPR 6. cikk (1) bekezdés b) és f) pont. [Javaslat]\nIdőtartam: a fiók megszüntetéséig; a napló bejegyzései 12 hónap után automatikusan törlődnek."
+    "text": "Kezelt adatok: a szervezők felhasználóneve, e-mail címe, teljes neve (ha megadta), jelszava (csak titkosított formában), jogosultságai, utolsó belépésének ideje; a telefonos értesítéshez (ha bekapcsolta) az eszköz értesítési címe. A rendszer naplózza, ki mit módosított (például eseményt, előrendelést, liga pontokat).\nCél: a szervezői felület működtetése, a módosítások utólagos ellenőrizhetősége.\nJogalap: GDPR 6. cikk (1) bekezdés b) és f) pont.\nIdőtartam: a fiók megszüntetéséig; a napló bejegyzései 12 hónap után automatikusan törlődnek."
    },
    {
     "t": "h3",
@@ -896,7 +899,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A weboldal a visszaélések (például tömeges jelentkezés vagy jelszópróbálgatás) megelőzésére rövid ideig nyilvántartja, hány kérés érkezik egy IP-címről. Hibás belépési kísérletnél a beírt felhasználónév és az IP-cím is mentődik.\nA megadott e-mail címnél a rendszer DNS-lekérdezéssel ellenőrzi, hogy a domain fogad-e levelet; ehhez levelet nem küld, és adatot nem ad át.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő és a felhasználók jogos érdeke a weboldal biztonságához. [Javaslat]\nIdőtartam: 15 perc és 24 óra között, utána automatikusan törlődik."
+    "text": "A weboldal a visszaélések (például tömeges jelentkezés vagy jelszópróbálgatás) megelőzésére rövid ideig nyilvántartja, hány kérés érkezik egy IP-címről. Hibás belépési kísérletnél a beírt felhasználónév és az IP-cím is mentődik.\nA megadott e-mail címnél a rendszer DNS-lekérdezéssel ellenőrzi, hogy a domain fogad-e levelet; ehhez levelet nem küld, és adatot nem ad át.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő és a felhasználók jogos érdeke a weboldal biztonságához.\nIdőtartam: 15 perc és 24 óra között, utána automatikusan törlődik."
    },
    {
     "t": "h3",
@@ -904,7 +907,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A weboldal adatbázisáról naponta teljes mentés készül (jelszavak nélkül) az Adatkezelő Google Drive tárhelyére. A heti takarítás előtt a törlendő adatok külön mentésbe kerülnek, hogy egy téves törlés visszaállítható legyen.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az adatvesztés elleni védelem. [Javaslat]\nIdőtartam: a napi mentések 30 napig maradnak meg. A takarítás előtti mentések: [Javaslat: 30 nap; jelenleg nem törlődnek automatikusan, a weboldalon ezt be kell állítani.]"
+    "text": "A weboldal adatbázisáról naponta teljes mentés készül (jelszavak nélkül) az Adatkezelő Google Drive tárhelyére. A heti takarítás előtt a törlendő adatok külön mentésbe kerülnek, hogy egy téves törlés visszaállítható legyen.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az adatvesztés elleni védelem.\nIdőtartam: a napi mentések 30 napig, a takarítás előtti mentések 1 évig maradnak meg, utána automatikusan törlődnek."
    },
    {
     "t": "h2",
@@ -938,7 +941,7 @@ export const LEGAL = {
    {
     "t": "ul",
     "items": [
-     "Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása; a szerver Frankfurtban fut. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.",
+     "Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása; a szerver Frankfurtban fut. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.",
      "MongoDB Inc. (MongoDB Atlas), a Microsoft Azure hollandiai adatközpontjában: az adatbázis, amely a 4. pontban felsorolt adatokat tárolja.",
      "Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Drive (a biztonsági mentések), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).",
      "ImgBB: a weboldalra feltöltött képek (események, Galéria, hírek) tárhelye.",
@@ -948,7 +951,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A Vercel, a Google, a Meta, a Stripe és a MongoDB amerikai cégek vagy amerikai anyavállalatúak, ezért adatok harmadik országba (az Amerikai Egyesült Államokba) is kerülhetnek. Az adattovábbítás az EU–USA adatvédelmi keretrendszer, illetve az Európai Bizottság általános szerződési feltételei (GDPR 46. cikk) alapján történik. [Ellenőrizendő: szolgáltatónként, melyik garancia vonatkozik rá; az ImgBB adatkezelési feltételei.]"
+    "text": "A Vercel, a Google, a Meta, a Stripe és a MongoDB amerikai cégek vagy amerikai anyavállalatúak, ezért adatok harmadik országba (az Amerikai Egyesült Államokba) is kerülhetnek. Az adattovábbítás az EU–USA adatvédelmi keretrendszer (a tanúsított szolgáltatóknál, például a Vercelnél), illetve az Európai Bizottság által elfogadott általános adatvédelmi kikötések (GDPR 46. cikk) alapján történik."
    },
    {
     "t": "p",
@@ -1077,7 +1080,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Név: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság\nRövid név: Tavern DB Kft.\nSzékhely: 4024 Debrecen, Vígkedvű Mihály utca 41.\nCégjegyzékszám: [Kitöltendő: a cégjegyzékszám]\nNyilvántartó kamara: Debreceni Kereskedelmi és Iparkamara\nAdószám: 25820070-2-09\nKözösségi adószám: HU25820070\nBankszámlaszám: 10403428-50526753-82521005\nSzámlavezető bank: Kereskedelmi és Hitelbank Zrt.\nE-mail cím: taverndebrecen@gmail.com\nTelefon: +36 70 543 0443"
+    "text": "Név: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság\nRövid név: Tavern DB Kft.\nSzékhely: 4024 Debrecen, Vígkedvű Mihály utca 41.\nCégjegyzékszám: 09-09-028414\nNyilvántartó kamara: Debreceni Kereskedelmi és Iparkamara\nAdószám: 25820070-2-09\nKözösségi adószám: HU25820070\nBankszámlaszám: 10403428-50526753-82521005\nSzámlavezető bank: Kereskedelmi és Hitelbank Zrt.\nE-mail cím: taverndebrecen@gmail.com\nTelefon: +36 70 543 0443"
    },
    {
     "t": "h2",
@@ -1093,7 +1096,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "[Ellenőrizendő: a JátékCéh és a Tavern Miskolc üzemeltetője is a Tavern DB Kft.? Ha nem, az üzemeltető cég adatait itt fel kell tüntetni.]"
+    "text": "Mindhárom boltot a TAVERN DB Kft. üzemelteti."
    },
    {
     "t": "h2",
@@ -1101,11 +1104,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Név: Vercel Inc.\nSzékhely: 440 N Barranca Ave #4133, Covina, CA 91723, Amerikai Egyesült Államok\nE-mail cím: privacy@vercel.com\nWeboldal: https://vercel.com"
-   },
-   {
-    "t": "p",
-    "text": "[Ellenőrizendő: a Vercel Inc. adatai a vercel.com/legal oldalon.]"
+    "text": "Név: Vercel Inc.\nSzékhely: 440 N Barranca Avenue #4133, Covina, CA 91723, Amerikai Egyesült Államok\nE-mail cím: privacy@vercel.com\nWeboldal: https://vercel.com"
    },
    {
     "t": "h2",

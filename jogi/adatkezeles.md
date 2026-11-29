@@ -1,19 +1,19 @@
 # Adatkezelési tájékoztató
 
 Ez a tájékoztató a Tavern boltjaiban működő kamerarendszerre és a www.tavern.hu weboldalra vonatkozik: a nyilvános versenynaptárra, a versenyjelentkezésre, az előrendelésre, az online vásárlásra, az asztalfoglalásra, a kapcsolatfelvételre, a ligákra és a Galériára.
-Hatályos: [Kitöltendő: a hatálybalépés napja]
+Hatályos: 2026. november 29-től
 
 ## 1. Az adatkezelő adatai
 
 Adatkezelő neve: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság (Tavern DB Kft.)
 Székhely: 4024 Debrecen, Vígkedvű Mihály utca 41.
-Cégjegyzékszám: [Kitöltendő: a cégjegyzékszám]
+Cégjegyzékszám: 09-09-028414
 Adószám: 25820070-2-09
 E-mail cím: taverndebrecen@gmail.com
 Weboldal: https://www.tavern.hu
 Az Adatkezelő adatvédelmi tisztviselőt nem jelölt ki.
 
-[Ellenőrizendő: a JátékCéh (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolc (3525 Miskolc, Nagy Imre utca 17.) üzemeltetője is a Tavern DB Kft.? Ha nem, a két bolt adatai közös vagy külön adatkezelőként itt szerepeljenek.]
+Az Adatkezelő üzemelteti mindhárom boltot: a Tavern Debrecent (4024 Debrecen, Kossuth utca 7., Gambrinus köz), a JátékCéhet (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolcot (3525 Miskolc, Nagy Imre utca 17.).
 
 Az adatkezeléssel kapcsolatos kérdéseit és kérelmeit a taverndebrecen@gmail.com címre küldheti.
 
@@ -74,51 +74,51 @@ A weboldalon csak azokat az adatokat kérjük el, amelyek az adott szolgáltatá
 
 A személyes adatokat a boltok erre feljogosított munkatársai (a szervezők) kezelik, mindegyikük csak azokat, amelyekre a feladatához szüksége van. A szervezői felület két szintű: az első szinten csak a nevek látszanak, az e-mail cím és a telefonszám csak a második szinten, a kijelölt munkatársaknak.
 
-[Javaslat: 16 év alatti jelentkező, előrendelő vagy foglaló esetén a szülő vagy törvényes képviselő hozzájárulása szükséges. A versenyeken sok kiskorú játékos vesz részt (a Pokémon versenyszoftver a születési dátumot is rögzíti).]
+16 év alatti jelentkező, előrendelő vagy foglaló nevében a szülője vagy törvényes képviselője adja meg az adatokat, illetve járul hozzá a jelentkezéshez.
 
 ### 4.1. Versenyjelentkezés
 
 Kezelt adatok: felhasználónév (becenév), teljes név, e-mail cím; a jelentkezés ideje és állapota (aktív, várólistás, lemondott); a megjelenés ténye (az eseményen való részvétel rögzítése). A szervező a helyszínen jelentkezőt kézzel is felvehet, ilyenkor e-mail cím nélkül is.
 Cél: a jelentkezés nyilvántartása, a létszám és a várólista kezelése, a jelentkezés visszaigazolása e-mailben, a jelentkezés lemondásának lehetővé tétele, az esemény lebonyolítása.
-Jogalap: GDPR 6. cikk (1) bekezdés b) pont, a jelentkező kérésére, az eseményen való részvételhez szükséges. [Javaslat]
-Időtartam: az esemény után 2 hónapig, utána automatikusan törlődik. A megjelenés ténye 1 évig marad meg (a ligák és a részvételi statisztika miatt).
-A jelentkezők neve nem nyilvános.
+Jogalap: GDPR 6. cikk (1) bekezdés b) pont, a jelentkező kérésére, az eseményen való részvételhez szükséges.
+Időtartam: az esemény után 2 hónapig, utána automatikusan törlődik. A megjelenés ténye az e-mail címhez kötve 1 évig marad meg, a meg nem jelenések kezeléséhez és a ligákhoz.
+Nyilvános: az esemény oldalán a jelentkezők felhasználóneve (ha nincs, a rövidített név, például „K. Levente”) látszik, hogy a játékosok lássák, kik jönnek. A teljes név és az e-mail cím nem nyilvános.
 
 ### 4.2. Játékos-nyilvántartás
 
 A jelentkezésekből játékonként automatikusan bővülő nyilvántartás, amelyet csak az adott játék szervezői látnak.
 Kezelt adatok: név, felhasználónév, e-mail cím, Pokémon Player ID, Riftbound idézőnév, megjegyzés, a részvételek száma, az első és az utolsó részvétel ideje.
 Cél: a rendszeresen visszatérő játékosok nyilvántartása, a versenyek és a ligák szervezése.
-Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a versenyek szervezéséhez. [Javaslat]
-Időtartam: [Javaslat: az utolsó részvételtől számított 2 év; jelenleg nincs automatikus törlés, a weboldalon ezt be kell állítani.] A játékos kérésére a szervező bármikor törli.
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a versenyek szervezéséhez.
+Időtartam: az utolsó részvételtől (részvétel nélkül a felvételtől) számított 1 évig, utána automatikusan törlődik. A játékos kérésére a szervező bármikor törli.
 
 ### 4.3. Ligák és ranglisták
 
 Kezelt adatok: a Pokémon versenyszoftver eredményfájljából teljes név, Pokémon Play! azonosító (POP ID) és születési dátum; a One Piece eredményfájlból Bandai tagsági szám és felhasználónév; a versenyeken szerzett pontok és eredmények.
 Cél: a ligák pontszámítása és a ranglista közzététele.
 Nyilvános: a ranglistán csak rövidített név (például „K. Levente”) és a pontszám jelenik meg. A teljes név, az azonosító és a születési dátum csak a szervezők számára látható.
-Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a ligák működtetéséhez. [Javaslat]
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a ligák működtetéséhez.
 Időtartam: a liga játékosa 12 hónap részvétel nélkül automatikusan törlődik.
 
 ### 4.4. Előrendelés
 
 Kezelt adatok: név, e-mail cím, telefonszám, a rendelt termék és darabszám, az átvétel boltja, az átadás ténye.
 Cél: az előrendelés nyilvántartása, visszaigazolása, értesítés a termék megérkezéséről, a termék átadása.
-Jogalap: GDPR 6. cikk (1) bekezdés b) pont, a megrendelő kérésére, az előrendelés teljesítéséhez szükséges. [Javaslat]
+Jogalap: GDPR 6. cikk (1) bekezdés b) pont, a megrendelő kérésére, az előrendelés teljesítéséhez szükséges.
 Időtartam: az előrendelés lezárása után 6 hónapig, utána automatikusan törlődik.
 
 ### 4.5. Online vásárlás („Megveszem most”)
 
 Ha a termék online is megvásárolható, a „Megveszem most” gombbal a Stripe fizetési oldalára kerül. A Stripe megkapja az Ön e-mail címét (előre kitöltve) és az előrendelés azonosítóját. A bankkártya adatait kizárólag a Stripe kezeli, a weboldal azokat nem látja és nem tárolja.
 Kezelt adatok: az előrendelés adatai (4.4. pont), a fizetés ténye és összege.
-Jogalap: GDPR 6. cikk (1) bekezdés b) pont (a vásárlás teljesítése), a számlával kapcsolatos adatoknál c) pont (a számviteli törvény szerinti kötelezettség). [Javaslat]
+Jogalap: GDPR 6. cikk (1) bekezdés b) pont (a vásárlás teljesítése), a számlával kapcsolatos adatoknál c) pont (a számviteli törvény szerinti kötelezettség).
 Időtartam: a 4.4. pont szerint; a számlát és a számviteli bizonylatokat a számvitelről szóló 2000. évi C. törvény alapján 8 évig őrizzük. [Ellenőrizendő: ki állítja ki a számlát (a Stripe vagy a bolt számlázója), és hol őrzik.]
 
 ### 4.6. Asztalfoglalás
 
 Kezelt adatok: név, e-mail cím, telefonszám, a bolt, a nap, az időpont, a várható létszám és a megjegyzés.
 Cél: a foglalás elbírálása, visszaigazolása és a helyfoglalás nyilvántartása.
-Jogalap: GDPR 6. cikk (1) bekezdés b) pont, a foglaló kérésére. [Javaslat]
+Jogalap: GDPR 6. cikk (1) bekezdés b) pont, a foglaló kérésére.
 Időtartam: a foglalás napja után 2 hónapig, utána automatikusan törlődik. A naptárban a foglalás név nélkül, csak a lefoglalt helyek számával jelenik meg.
 
 ### 4.7. Kapcsolatfelvétel és levelezés
@@ -126,29 +126,29 @@ Időtartam: a foglalás napja után 2 hónapig, utána automatikusan törlődik.
 A weboldal „Írj nekünk” és „Kérdésed van?” űrlapján küldött üzenet e-mailben a boltok postafiókjába (tavern.naptar@gmail.com) érkezik; az e-mailben küldött levelek ugyanígy.
 Kezelt adatok: név, e-mail cím, az üzenet tartalma, a levelezés adatai (feladó, címzett, időpont, tárgy).
 Cél: a megkeresés megválaszolása.
-Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a megkeresések megválaszolásához; ha a megkeresés szerződéshez kapcsolódik, b) pont. [Javaslat]
-Időtartam: a leveleket a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek. A Gmail postafiókban a levelek [Javaslat: 12 hónapig maradnak meg; a Gmail-fiókban ezt kézzel vagy szabállyal kell biztosítani].
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a megkeresések megválaszolásához; ha a megkeresés szerződéshez kapcsolódik, b) pont.
+Időtartam: a leveleket a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek; a postafiókból is legfeljebb 12 hónap után töröljük őket.
 
 ### 4.8. Üzenetek a szervezőktől
 
 A szervezők a jelentkezőknek és az előrendelőknek a weboldal rendszerén keresztül írhatnak (például ha az esemény elmarad, vagy a termék megérkezett). A szervező az Ön e-mail címét ilyenkor sem látja, a levelet a rendszer küldi el.
 Kezelt adatok: a levél címzettje, szövege, a válaszok.
-Jogalap: GDPR 6. cikk (1) bekezdés b) pont, az eseményhez vagy az előrendeléshez kapcsolódó tájékoztatás. [Javaslat]
+Jogalap: GDPR 6. cikk (1) bekezdés b) pont, az eseményhez vagy az előrendeléshez kapcsolódó tájékoztatás.
 Időtartam: az utolsó üzenet után 12 hónapig, utána automatikusan törlődik.
 
 ### 4.9. Jelentkezés lemondása és tiltólista
 
 Hírlevelet nem küldünk. A jelentkezést visszaigazoló e-mailben egy csak Önnek szóló link van, amellyel a jelentkezését bármikor lemondhatja.
 Tiltólista: ha valaki a jelentkezéssel visszaél, a tulajdonos az e-mail címét letilthatja, erről a címről ezután nem lehet jelentkezni.
-Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a visszaélések megelőzéséhez. [Javaslat]
-Időtartam: [Javaslat: a letiltástól számított 2 év; jelenleg nincs automatikus törlés, a weboldalon ezt be kell állítani.]
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a visszaélések megelőzéséhez.
+Időtartam: a letiltástól számított 1 évig, utána automatikusan törlődik.
 
 ### 4.10. Galéria
 
 A Galériában a boltok eseményein készült fotók jelennek meg, amelyeken a résztvevők felismerhetők lehetnek.
 Kezelt adatok: a fényképen szereplő személyek képmása.
 Cél: a klub eseményeinek bemutatása.
-Jogalap: [Javaslat: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához, érdekmérlegelési teszt alapján; az eseményeken jól látható tájékoztatással arról, hogy fotók készülnek.] [Ellenőrizendő: a Ptk. 2:48. § szerint a képmás nyilvánosságra hozatalához főszabályként az érintett hozzájárulása kell; tömegfelvételnél nem. A jogalapot jogásszal érdemes egyeztetni.]
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához. Az eseményeken a fotózásról tájékoztatást adunk. Csoportképnél és a rendezvényről készült, a résztvevőket tömegben ábrázoló felvételnél (Ptk. 2:48. § (2) bekezdés) a felvételhez és közzétételéhez nem kell külön hozzájárulás; ha valaki egyedül vagy jól kivehetően szerepel egy fotón, és nem szeretné, hogy az megjelenjen, kérésére a fotót eltávolítjuk, és a fotózáskor is jelezheti ezt.
 Időtartam: amíg a szerkesztő le nem veszi. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon a taverndebrecen@gmail.com címre, és a fotót késedelem nélkül eltávolítjuk.
 
 ### 4.11. Hírek a boltok Facebook-oldaláról
@@ -159,21 +159,21 @@ A Hírek részben a boltok saját Facebook-oldalainak posztjai jelennek meg. A p
 
 Kezelt adatok: a szervezők felhasználóneve, e-mail címe, teljes neve (ha megadta), jelszava (csak titkosított formában), jogosultságai, utolsó belépésének ideje; a telefonos értesítéshez (ha bekapcsolta) az eszköz értesítési címe. A rendszer naplózza, ki mit módosított (például eseményt, előrendelést, liga pontokat).
 Cél: a szervezői felület működtetése, a módosítások utólagos ellenőrizhetősége.
-Jogalap: GDPR 6. cikk (1) bekezdés b) és f) pont. [Javaslat]
+Jogalap: GDPR 6. cikk (1) bekezdés b) és f) pont.
 Időtartam: a fiók megszüntetéséig; a napló bejegyzései 12 hónap után automatikusan törlődnek.
 
 ### 4.13. Biztonság és a visszaélések megelőzése
 
 A weboldal a visszaélések (például tömeges jelentkezés vagy jelszópróbálgatás) megelőzésére rövid ideig nyilvántartja, hány kérés érkezik egy IP-címről. Hibás belépési kísérletnél a beírt felhasználónév és az IP-cím is mentődik.
 A megadott e-mail címnél a rendszer DNS-lekérdezéssel ellenőrzi, hogy a domain fogad-e levelet; ehhez levelet nem küld, és adatot nem ad át.
-Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő és a felhasználók jogos érdeke a weboldal biztonságához. [Javaslat]
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő és a felhasználók jogos érdeke a weboldal biztonságához.
 Időtartam: 15 perc és 24 óra között, utána automatikusan törlődik.
 
 ### 4.14. Biztonsági mentések
 
 A weboldal adatbázisáról naponta teljes mentés készül (jelszavak nélkül) az Adatkezelő Google Drive tárhelyére. A heti takarítás előtt a törlendő adatok külön mentésbe kerülnek, hogy egy téves törlés visszaállítható legyen.
-Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az adatvesztés elleni védelem. [Javaslat]
-Időtartam: a napi mentések 30 napig maradnak meg. A takarítás előtti mentések: [Javaslat: 30 nap; jelenleg nem törlődnek automatikusan, a weboldalon ezt be kell állítani.]
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az adatvesztés elleni védelem.
+Időtartam: a napi mentések 30 napig, a takarítás előtti mentések 1 évig maradnak meg, utána automatikusan törlődnek.
 
 ## 5. Sütik és a böngészőben tárolt adatok
 
@@ -190,14 +190,14 @@ Mivel csak a működéshez feltétlenül szükséges sütik vannak, ezekhez nem 
 
 A weboldal működéséhez az alábbi szolgáltatókat vesszük igénybe. Ők az adatokat csak a mi megbízásunkból, a szolgáltatás nyújtásához kezelik.
 
-- Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása; a szerver Frankfurtban fut. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.
+- Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása; a szerver Frankfurtban fut. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.
 - MongoDB Inc. (MongoDB Atlas), a Microsoft Azure hollandiai adatközpontjában: az adatbázis, amely a 4. pontban felsorolt adatokat tárolja.
 - Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Drive (a biztonsági mentések), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).
 - ImgBB: a weboldalra feltöltött képek (események, Galéria, hírek) tárhelye.
 - Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak megjelenítése (4.11. pont).
 - Stripe Payments Europe Ltd.: az online fizetés (4.5. pont).
 
-A Vercel, a Google, a Meta, a Stripe és a MongoDB amerikai cégek vagy amerikai anyavállalatúak, ezért adatok harmadik országba (az Amerikai Egyesült Államokba) is kerülhetnek. Az adattovábbítás az EU–USA adatvédelmi keretrendszer, illetve az Európai Bizottság általános szerződési feltételei (GDPR 46. cikk) alapján történik. [Ellenőrizendő: szolgáltatónként, melyik garancia vonatkozik rá; az ImgBB adatkezelési feltételei.]
+A Vercel, a Google, a Meta, a Stripe és a MongoDB amerikai cégek vagy amerikai anyavállalatúak, ezért adatok harmadik országba (az Amerikai Egyesült Államokba) is kerülhetnek. Az adattovábbítás az EU–USA adatvédelmi keretrendszer (a tanúsított szolgáltatóknál, például a Vercelnél), illetve az Európai Bizottság által elfogadott általános adatvédelmi kikötések (GDPR 46. cikk) alapján történik.
 
 Az Adatkezelő a személyes adatokat más harmadik személynek nem adja át, kivéve, ha ezt jogszabály, hatósági vagy bírósági megkeresés írja elő.
 

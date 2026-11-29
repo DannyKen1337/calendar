@@ -5,15 +5,15 @@ Tájékoztatjuk, hogy Ön a www.tavern.hu címen elérhető weboldal (a további
 Kérjük, a Weboldal szolgáltatásainak igénybevétele előtt figyelmesen olvassa el az ÁSZF-et, és kizárólag abban az esetben vegye igénybe szolgáltatásainkat, amennyiben egyetért a lentiekben foglalt rendelkezésekkel.
 
 Jelen dokumentum kizárólag elektronikus formában kerül megkötésre.
-Hatályos: [Kitöltendő: a hatálybalépés napja]
+Hatályos: 2026. november 29-től
 
-[Ellenőrizendő: ha a boltoknak külön webáruháza is van (kosaras rendeléssel, házhoz szállítással), arra a webáruház saját ÁSZF-je vonatkozik; ez a szöveg a www.tavern.hu weboldal szolgáltatásait írja le.]
+Ez az ÁSZF a www.tavern.hu weboldalon elérhető szolgáltatásokra vonatkozik.
 
 ## Az Eladó adatai
 
 Név: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság
 Székhely: 4024 Debrecen, Vígkedvű Mihály utca 41.
-Cégjegyzékszám: [Kitöltendő: a cégjegyzékszám]
+Cégjegyzékszám: 09-09-028414
 E-mail cím: taverndebrecen@gmail.com
 Telefon: +36 70 543 0443
 Nyilvántartó kamara: Debreceni Kereskedelmi és Iparkamara
@@ -27,10 +27,10 @@ A boltok, ahol a termékek átvehetők és az események zajlanak:
 - JátékCéh: 4024 Debrecen, Batthyány utca 1.
 - Tavern Miskolc: 3525 Miskolc, Nagy Imre utca 17., földszint 4.
 
-[Ellenőrizendő: a JátékCéh és a Tavern Miskolc üzemeltetője is a Tavern DB Kft.? Ha nem, az ott átvett termékeknél az ottani üzemeltető az Eladó.]
+Mindhárom boltot az Eladó üzemelteti.
 
 Tárhelyszolgáltató neve: Vercel Inc.
-Székhelye: 440 N Barranca Ave #4133, Covina, CA 91723, Amerikai Egyesült Államok
+Székhelye: 440 N Barranca Avenue #4133, Covina, CA 91723, Amerikai Egyesült Államok
 E-mail címe: privacy@vercel.com
 
 ## Fogalmak
@@ -78,7 +78,6 @@ A Szerződésre a magyar jog előírásai az irányadóak, és különösen az a
 - Az Európai Parlament és a Tanács (EU) 2018/302 rendelete (2018. február 28.) a belső piacon belül a vevő állampolgársága, lakóhelye vagy letelepedési helye alapján történő indokolatlan területi alapú tartalomkorlátozással és a megkülönböztetés egyéb formáival szembeni fellépésről
 - Az Európai Parlament és a Tanács (EU) 2016/679 rendelete (2016. április 27.) a természetes személyeknek a személyes adatok kezelése tekintetében történő védelméről és az ilyen adatok szabad áramlásáról (általános adatvédelmi rendelet)
 
-[Ellenőrizendő: az eredeti szövegben a szerzői jogi törvény „1997. évi LXXVI.”, az információs önrendelkezési jogi törvény „2011. évi CXX.” számmal szerepelt; a helyes szám 1999. évi LXXVI. és 2011. évi CXII. törvény.]
 
 ## Az ÁSZF hatálya, elfogadása
 
@@ -100,16 +99,16 @@ A jelen ÁSZF hatálya alá tartozó szerződések nem minősülnek írásba fog
 A boltokban tartott versenyekre és eseményekre a Weboldal naptárában, az esemény oldalán lehet jelentkezni a név, a felhasználónév (becenév) és az e-mail cím megadásával. A jelentkezésről visszaigazoló e-mail érkezik.
 Ha az eseményre több jelentkező van, mint ahány hely, a további jelentkezők várólistára kerülnek, és hely felszabadulásakor a sorrend szerint kerülnek be.
 A jelentkezést a visszaigazoló e-mailben kapott linkkel bármikor le lehet mondani. Kérjük, ha mégsem tud részt venni, mondja le, hogy a helyét más kaphassa meg.
-A jelentkezés a Weboldalon ingyenes. [Ellenőrizendő: van-e nevezési díj, és ha igen, hol és mikor kell megfizetni (pl. a helyszínen, a verseny kezdete előtt).]
+A jelentkezés a Weboldalon ingyenes. Ha az eseménynek nevezési díja van, azt az esemény leírása tartalmazza, és a helyszínen kell megfizetni.
 A szervező a jelentkezést lezárhatja, az eseményt elhalaszthatja vagy lemondhatja; erről a jelentkezőket e-mailben értesíti.
 
 ### Előrendelés
 
 Az előrendelés a Weboldal „Előrendelés” oldalán, a termék, a darabszám és az átvétel boltjának kiválasztásával, a név, az e-mail cím és a telefonszám megadásával adható le. Az előrendelésről visszaigazoló e-mail érkezik.
-Az előrendelés foglalás: a Weboldalon nem jár fizetési kötelezettséggel. A vételárat a termék átvételekor, a megjelölt boltban kell megfizetni, az adásvételi szerződés ekkor, a boltban jön létre. [Javaslat: ha az előrendelés a gyakorlatban kötelező vásárlásnak számít, ezt a pontot ennek megfelelően kell megfogalmazni.]
+Az előrendelés foglalás: a Weboldalon nem jár fizetési kötelezettséggel. A vételárat a termék átvételekor, a megjelölt boltban kell megfizetni, az adásvételi szerződés ekkor, a boltban jön létre.
 Egy termékből személyenként legfeljebb a termék oldalán feltüntetett darabszám rendelhető elő, és csak a megjelölt készlet erejéig.
 Amikor a termék megérkezett, az Eladó e-mailben értesíti a Vevőt. Ha a termék nem vagy kisebb mennyiségben érkezik meg, mint amennyit előrendeltek, az Eladó erről is értesíti a Vevőt; ebben az esetben a nem teljesíthető előrendelés minden további kötelezettség nélkül megszűnik.
-A termék a megérkezésről szóló értesítéstől számított [Kitöltendő: hány napig] nap alatt vehető át; ezután az Eladó a foglalást törölheti.
+A termék az értesítésben megadott határidőn belül vehető át; ezután az Eladó a foglalást törölheti.
 
 ### Online vásárlás („Megveszem most”)
 
@@ -123,7 +122,7 @@ A boltokban asztal foglalható a Weboldal „Asztalfoglalás” oldalán, a bolt
 
 ## Árak
 
-Az árak forintban értendők, tartalmazzák a 27%-os ÁFÁ-t. Nem zárható ki annak a lehetősége, hogy üzletpolitikai okból az Eladó az árakat módosítsa. Az árak módosítása nem terjed ki a már megkötött szerződésekre. Előrendelésnél a termék végleges ára megjelenéskor eltérhet a Weboldalon feltüntetett várható ártól; erről az Eladó a megérkezésről szóló értesítésben tájékoztat, és a Vevő ekkor kötelezettség nélkül lemondhatja az előrendelést. [Javaslat] Amennyiben Eladó az árat hibásan tüntette fel, úgy az ÁSZF „Eljárás hibás ár esetén” pontja alapján jár el az Eladó.
+Az árak forintban értendők, tartalmazzák a 27%-os ÁFÁ-t. Nem zárható ki annak a lehetősége, hogy üzletpolitikai okból az Eladó az árakat módosítsa. Az árak módosítása nem terjed ki a már megkötött szerződésekre. Előrendelésnél a termék végleges ára megjelenéskor eltérhet a Weboldalon feltüntetett várható ártól; erről az Eladó a megérkezésről szóló értesítésben tájékoztat, és a Vevő ekkor kötelezettség nélkül lemondhatja az előrendelést. Amennyiben Eladó az árat hibásan tüntette fel, úgy az ÁSZF „Eljárás hibás ár esetén” pontja alapján jár el az Eladó.
 
 ### Eljárás hibás ár esetén
 
@@ -236,7 +235,7 @@ Cím: 3525 Miskolc, Szentpáli u. 1.
 Telefonszám: 06-46-501-091; 06-46-501-870
 E-mail: bekeltetes@bokik.hu
 
-[Ellenőrizendő: a békéltető testületek elérhetőségei a bekeltetes.hu oldalon; az eredeti szöveg mind a 20 testületet felsorolta, itt a két illetékes maradt, a többi a bekeltetes.hu oldalon érhető el.]
+A többi békéltető testület elérhetősége a https://bekeltetes.hu oldalon található.
 
 ## Részleges érvénytelenség, magatartási kódex
 
@@ -252,7 +251,7 @@ Az előrendelés, az online vásárlás és a jelentkezés elküldése előtt Ö
 
 ### Tájékoztató a fogyasztó vevőt megillető elállási jogról
 
-Az elállási jog a Weboldalon online megvásárolt (a „Megveszem most” gombbal kifizetett) termékekre vonatkozik. A boltban, személyesen megkötött vásárlásra (így az előrendelt termék boltban történő megvásárlására) nem vonatkozik. [Javaslat]
+Az elállási jog a Weboldalon online megvásárolt (a „Megveszem most” gombbal kifizetett) termékekre vonatkozik. A boltban, személyesen megkötött vásárlásra (így az előrendelt termék boltban történő megvásárlására) nem vonatkozik.
 
 Fogyasztónak a Ptk. 8:1. § 1. bekezdés 3. pontja szerint csak a szakmája, önálló foglalkozása vagy üzleti tevékenysége körén kívül eljáró természetes személy minősül, így jogi személyek nem élhetnek az indokolás nélküli elállási joggal!
 
@@ -302,7 +301,6 @@ Az Eladó kifejezetten felhívja az Ön figyelmét, hogy Ön nem gyakorolhatja e
 - szabadidős tevékenységekhez kapcsolódó szolgáltatásra irányuló szerződés esetében, ha a szerződésben meghatározott teljesítési határnapot vagy határidőt kötöttek ki;
 - a nem tárgyi adathordozón nyújtott digitális adattartalom tekintetében, ha a vállalkozás a fogyasztó kifejezett, előzetes beleegyezésével kezdte meg a teljesítést, és a fogyasztó e beleegyezésével egyidejűleg nyilatkozott annak tudomásul vételéről, hogy a teljesítés megkezdését követően elveszíti az elállási jogát.
 
-[Ellenőrizendő: lezárt (fóliázott) kártyacsomagra, boosterre vonatkozik-e kivétel. A jogszabály szerinti kivétel a hang- és képfelvételekre és a szoftverre szól; kártyacsomagra nem egyértelmű, ezért ne alkalmazzuk jogászi egyeztetés nélkül.]
 
 ### Elállási nyilatkozat-minta
 
@@ -337,7 +335,6 @@ Kivel szemben érvényesítheti kellékszavatossági igényét?
 
 Milyen egyéb feltétele van kellékszavatossági jogai érvényesítésének?
 A teljesítéstől számított egy éven belül a kellékszavatossági igénye érvényesítésének a hiba közlésén túl nincs egyéb feltétele, ha Ön igazolja, hogy a terméket az Eladó nyújtotta. A teljesítéstől számított egy év eltelte után azonban már Ön köteles bizonyítani, hogy az Ön által felismert hiba már a teljesítés időpontjában is megvolt.
-[Ellenőrizendő: az eredeti szöveg hat hónapot írt; a 373/2021. (VI. 30.) Korm. rendelet óta (2022. január 1.) új termékeknél ez egy év.]
 
 Használt termékek esetén alapesetben az általános szabályoktól eltérően alakulnak a szavatossági, jótállási jogok. A használt termékek esetében is beszélhetünk hibás teljesítésről, azonban figyelembe kell venni azokat a körülményeket, amelyek alapján a Vevő bizonyos hibák előfordulására számíthatott. Ennek alapján a Vevő csak az olyan hiányosságok tekintetében érvényesítheti a szavatossági jogait, amelyek a használtságból eredő hibákon felüliek, és azoktól függetlenül keletkeztek. Ha a használt termék hibás és erről a fogyasztónak minősülő Vevő a vásárláskor tájékoztatást kapott, az ismert hiba vonatkozásában az Eladónak nincs felelőssége.
 
@@ -373,7 +370,11 @@ Felhívjuk figyelmét, hogy ugyanazon hiba miatt kellékszavatossági és termé
 Milyen esetben élhet Ön a jótállási jogával?
 Az egyes tartós fogyasztási cikkekre vonatkozó kötelező jótállásról szóló 151/2003. (IX. 22.) Korm. rendelet alapján az Eladó jótállásra köteles a rendelet 1. számú mellékletében felsorolt tartós fogyasztási cikkek (pl.: műszaki cikkek, szerszámok, gépek), valamint az ott meghatározott körben azok tartozékai és alkotórészei eladása esetén. A boltok kínálatának nagy része (társasjátékok, kártyák, kiegészítők) nem tartozik ebbe a körbe.
 
-A jótállás időtartama a 151/2003. (IX. 22.) Korm. rendelet szerint az eladási ártól függ. [Ellenőrizendő: a jótállási időtartamok és szabályok a rendelet 2021-es módosítása óta; az eredeti szöveg 10 000–100 000 Ft között egy évet írt.]
+A jótállás időtartama a 151/2003. (IX. 22.) Korm. rendelet 2. § (1) bekezdése szerint:
+- 10 000 forintot elérő, de 250 000 forintot meg nem haladó eladási ár esetén két év,
+- 250 000 forint eladási ár felett három év.
+
+E határidők elmulasztása jogvesztéssel jár, azonban a fogyasztási cikk kijavítása esetén a jótállás időtartama meghosszabbodik a javításra átadás napjától kezdve azzal az idővel, amely alatt a Vevő a fogyasztási cikket a hiba miatt rendeltetésszerűen nem használhatta. A jótállási határidő a fogyasztási cikk Vevő részére történő átadásakor indul. 100 000 forint eladási árig az Eladó nem köteles jótállási jegyet kiállítani; a jótállási igény ilyenkor a vásárlást igazoló bizonylattal (számlával, nyugtával) érvényesíthető.
 
 A jótállás a szavatossági jogok (termék- és kellékszavatosság) mellett érvényesül; alapvető különbség az általános szavatossági jogok és a jótállás között, hogy a jótállás esetén a fogyasztónak kedvezőbb a bizonyítási teher. Az Eladó a jótállási kötelezettsége alól csak abban az esetben mentesül, ha bizonyítja, hogy a hiba oka a teljesítés után keletkezett.
 
