@@ -12,7 +12,7 @@ writeFileSync(new URL('./.uri', import.meta.url), mongod.getUri());
 // a next közvetlenül a Node-dal indul (Windowson az npx csak héjon át futna)
 const next = spawn(process.execPath, [fileURLToPath(new URL('../../node_modules/next/dist/bin/next', import.meta.url)), 'dev', '-p', '3179'], {
   cwd: ROOT,
-  env: { ...process.env, MONGODB_URI: mongod.getUri(), JWT_SECRET: SECRET, CALENDAR_URL: 'http://localhost:3179', NEXT_PUBLIC_CALENDAR_URL: 'http://localhost:3179', NODE_ENV: 'development', E2E_NO_DEV_CACHE: '1', EMAIL_MX_FAKE: '1', IMGBB_API_KEY: '', BLOB_READ_WRITE_TOKEN: fake ? 'vercel_blob_rw_teszt_titok' : '', VERCEL_BLOB_API_URL: fake ? 'http://127.0.0.1:25875' : '', RESEND_API_KEY: '', NODE_OPTIONS: fake ? `--import ${new URL('./fake-imgbb.mjs', import.meta.url).href}` : '' },
+  env: { ...process.env, MONGODB_URI: mongod.getUri(), JWT_SECRET: SECRET, CALENDAR_URL: 'http://localhost:3179', NEXT_PUBLIC_CALENDAR_URL: 'http://localhost:3179', NODE_ENV: 'development', E2E_NO_DEV_CACHE: '1', EMAIL_MX_FAKE: '1', IMGBB_API_KEY: '', BLOB_READ_WRITE_TOKEN: fake ? 'vercel_blob_rw_teszt_titok' : '', VERCEL_BLOB_API_URL: fake ? 'http://127.0.0.1:25875' : (process.env.VERCEL_BLOB_API_URL || ''), RESEND_API_KEY: '', NODE_OPTIONS: fake ? `--import ${new URL('./fake-imgbb.mjs', import.meta.url).href}` : '' },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 next.stdout.on('data', d => process.stdout.write(d));

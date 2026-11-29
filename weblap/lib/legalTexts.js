@@ -903,7 +903,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A weboldal adatbázisáról naponta teljes mentés készül (jelszavak nélkül) az Adatkezelő Google Drive tárhelyére. A heti takarítás előtt a törlendő adatok külön mentésbe kerülnek, hogy egy téves törlés visszaállítható legyen.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az adatvesztés elleni védelem.\nIdőtartam: a napi mentések 30 napig, a takarítás előtti mentések 1 évig maradnak meg, utána automatikusan törlődnek."
+    "text": "A weboldal adatbázisáról naponta teljes mentés készül (jelszavak nélkül) a Vercel frankfurti, nem nyilvános tárhelyére, amelyhez csak az Adatkezelő fér hozzá. A heti takarítás előtt a törlendő adatok külön mentésbe kerülnek, hogy egy téves törlés visszaállítható legyen.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az adatvesztés elleni védelem.\nIdőtartam: a napi mentések 30 napig, a takarítás előtti mentések 1 évig maradnak meg, utána automatikusan törlődnek."
    },
    {
     "t": "h2",
@@ -937,9 +937,9 @@ export const LEGAL = {
    {
     "t": "ul",
     "items": [
-     "Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása, valamint a feltöltött képek (események, Galéria, hírek) tárolása; a szerver és a képtárhely Frankfurtban van. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.",
+     "Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása, a feltöltött képek (események, Galéria, hírek) és a biztonsági mentések (4.14. pont) tárolása; a szerver és a tárhelyek Frankfurtban vannak. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.",
      "MongoDB Inc. (MongoDB Atlas), a Microsoft Azure hollandiai adatközpontjában: az adatbázis, amely a 4. pontban felsorolt adatokat tárolja.",
-     "Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Drive (a biztonsági mentések), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).",
+     "Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).",
      "Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak lekérése (4.11. pont); a látogatókról nem kap adatot.",
      "Stripe Payments Europe Ltd.: az online fizetés (4.5. pont)."
     ]

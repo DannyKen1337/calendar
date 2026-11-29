@@ -64,21 +64,19 @@ Az adatokat a weboldal ugyanaz az adatkezelő kezeli (TAVERN DB Kft.), ha a hár
 - Az e-mail cím ellenőrzése: a rendszer megnézi, hogy a megadott e-mail domain fogad-e levelet (DNS-lekérdezés). Levelet nem küld és adatot nem ad át.
 
 12. MENTÉSEK
-- Napi teljes mentés a tulajdonos Google Drive-jára (jelszavak nélkül), a legutóbbi 30 nap mentése marad.
-- A heti takarítás előtt az éppen törlendő adatok külön mentésbe kerülnek a Google Drive-ra. FIGYELEM: ezek a mentések jelenleg nem törlődnek automatikusan, vagyis a rendszerből már törölt adatok a Drive-on határozatlan ideig megmaradnak. El kell dönteni, meddig maradjanak (pl. 30 nap vagy 1 év), és ezt a tájékoztatóban is rögzíteni.
+- Napi teljes mentés a Vercel frankfurti, zárt (nem nyilvános) tárhelyére (jelszavak nélkül), a legutóbbi 30 nap mentése marad.
+- A heti takarítás előtt az éppen törlendő adatok külön mentésbe kerülnek ugyanide; ezek 1 év után automatikusan törlődnek.
 
 13. KÜLSŐ SZOLGÁLTATÓK (ADATFELDOLGOZÓK), AKIKNÉL AZ ADATOK MEGFORDULNAK
-- Vercel Inc. (USA): a weboldal tárhelye és futtatása (a szerver Frankfurtban fut). A kérések technikai naplója (pl. IP-cím) rövid ideig nála marad.
+- Vercel Inc. (USA): a weboldal tárhelye és futtatása, a feltöltött képek és a mentések tárolása (a szerver és a tárhelyek Frankfurtban). A kérések technikai naplója (pl. IP-cím) rövid ideig nála marad.
 - MongoDB Inc. – MongoDB Atlas, a Microsoft Azure hollandiai adatközpontjában: az adatbázis (minden fenti adat).
-- Google LLC / Google Ireland: Gmail (az e-mailek küldése és fogadása, tavern.naptar@gmail.com), Google Drive (mentések), Google Térkép (a boltok térképe, csak ha a látogató megnyitja).
-- ImgBB: a feltöltött képek (események képei, Galéria, hírek).
+- Google LLC / Google Ireland: Gmail (az e-mailek küldése és fogadása, tavern.naptar@gmail.com), Google Térkép (a boltok térképe, csak ha a látogató megnyitja).
 - Meta Platforms: a Facebook-posztok megjelenítése (a weboldal a boltok saját oldalainak posztjait olvassa; a látogatóról a Meta csak az IP-címet látja a képek betöltésekor).
 - Stripe: a „Megveszem most” fizetés.
 - Riftbound (RGN) eseményoldal: a külső oldalon jelentkezők nevét a rendszer naponta átveszi a létszám és a liga miatt.
 - Amerikai szolgáltatók (Vercel, Google, Meta, Stripe, MongoDB): harmadik országba történő adattovábbítás, ezt a tájékoztatóban jelezni kell (pl. EU–USA adatvédelmi keretrendszer, általános szerződési feltételek).
 
 14. NYITOTT KÉRDÉSEK A TÁJÉKOZTATÓ ÍRÓJÁNAK
-- A Drive-on lévő takarítási mentések megőrzési ideje (12. pont).
 - A játékos-nyilvántartás és a feketelista megőrzési ideje (2. és 8. pont).
 - A Galéria fotóinak jogalapja és a kérésre történő eltávolítás módja (9. pont).
 - A három bolt mögötti cég(ek) adatai, ha nem mind a TAVERN DB Kft.-é.

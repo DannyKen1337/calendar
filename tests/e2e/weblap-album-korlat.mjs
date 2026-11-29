@@ -20,7 +20,9 @@ try {
   const a = await page(b, editor);
   await a.goto(`${BASE}/weblapteszt/admin?lap=albums`, { waitUntil: 'networkidle2', timeout: 240000 });
   await a.waitForSelector('[data-mappa] input[type=file]', { timeout: 120000 });
-  const uploadsBefore = await a.evaluate(() => 0);
+  // a körben előtte futó tesztek is ebbe a hamis tárhelyre töltenek: a mostani feltöltés előtti állapothoz mérünk
+  const mainCount = async () => (await (await fetch('http://127.0.0.1:25875/', { headers: { Authorization: 'Bearer vercel_blob_rw_teszt_titok' } })).json()).blobs.filter(x => !/kep-kicsi/.test(x.pathname)).length;
+  const uploadsBefore = await mainCount();
   await (await a.$('[data-mappa] input[type=file]')).uploadFile(DIR);
   await finished(a);
   const run = await a.$eval('[data-mappa]', el => el.textContent);
@@ -28,9 +30,8 @@ try {
   ok(heads.some(h => /^Nagy verseny · 2026-12-01 · 10 kép/.test(h)), `a 13 képből 10 került az albumba (${heads.join(' | ')})`);
   ok(/csak 10 kép fért el, 3 kimaradt/.test(run) && /legfeljebb 10 kép/.test(run), `a feltöltő üzenetet kap (${run.slice(0, 220)})`);
   // csak 10 kép (+ a kisebb változatok) ment fel a tárhelyre: a 3 kimaradt fel sem töltődött
-  const stored = await (await fetch('http://127.0.0.1:25875/', { headers: { Authorization: 'Bearer vercel_blob_rw_teszt_titok' } })).json();
-  const mains = stored.blobs.filter(x => !/kep-kicsi/.test(x.pathname));
-  ok(mains.length === 10 + uploadsBefore, `a tárhelyre csak 10 kép ment fel (${mains.length})`);
+  const added = (await mainCount()) - uploadsBefore;
+  ok(added === 10, `a tárhelyre csak 10 kép ment fel (${added})`);
   // kinyitva a képek számlálója: 10 / 10
   await a.evaluate(() => { const d = [...document.querySelectorAll('details')].find(x => /Nagy verseny/.test(x.querySelector('summary')?.textContent || '')); if (d) d.open = true; });
   ok(/10 \/ 10/.test(await a.evaluate(() => document.body.innerText)), 'kinyitva látszik, hogy az album tele van (10 / 10)');
@@ -40,8 +41,7 @@ try {
   await (await a.$('[data-mappa] input[type=file]')).uploadFile(DIR);
   await finished(a);
   const run2 = await a.$eval('[data-mappa]', el => el.textContent);
-  const stored2 = await (await fetch('http://127.0.0.1:25875/', { headers: { Authorization: 'Bearer vercel_blob_rw_teszt_titok' } })).json();
-  ok(/az album tele van/.test(run2) && stored2.blobs.filter(x => !/kep-kicsi/.test(x.pathname)).length === 10, `a teli albumba nem kerül több kép, és fel sem töltődik (${run2.slice(0, 160)})`);
+  ok(/az album tele van/.test(run2) && (await mainCount()) - uploadsBefore === 10, `a teli albumba nem kerül több kép, és fel sem töltődik (${run2.slice(0, 160)})`);
   console.log('  böngészőhibák:', a.errs.join(' | ') || 'nincs');
 } finally {
   await b.close(); await client.close(); summary();

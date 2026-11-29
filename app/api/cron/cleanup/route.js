@@ -6,10 +6,10 @@ import { runCleanup } from '@/lib/cleanup';
 import { refreshPublic } from '@/lib/publicCache';
 
 export const dynamic = 'force-dynamic';
-// a Drive-mentés (nagyobb fájl feltöltése) időbe telhet
+// a mentés (nagyobb fájl feltöltése) időbe telhet
 export const maxDuration = 300;
 
-// Heti takarítás (Vercel Cron, hétfőnként): előbb a Google Drive-ra menti, amit töröl, utána töröl (lib/cleanup.js).
+// Heti takarítás (Vercel Cron, hétfőnként): előbb a zárt mentési tárhelyre menti, amit töröl, utána töröl (lib/cleanup.js).
 // Ha a mentés nem sikerül, nem töröl semmit; a hiba a Rendszer oldalon látszik.
 async function handleGET(request) {
   // Kulcs nélkül (hiányzó CRON_SECRET) nem enged át; állandó idejű összehasonlítás

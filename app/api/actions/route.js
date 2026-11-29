@@ -378,7 +378,7 @@ async function handlePOST(request) {
       return NextResponse.json({ success: true });
     }
 
-    // Kézi takarítás (tulajdonos): ugyanaz, mint a heti (lib/cleanup.js), a Google Drive-mentéssel együtt
+    // Kézi takarítás (tulajdonos): ugyanaz, mint a heti (lib/cleanup.js), a mentéssel együtt (lib/backupStore.js)
     if (actionType === 'CLEANUP_OLD_EVENTS') {
       const ownerSession = await verifyOwner();
       if (!ownerSession) {
