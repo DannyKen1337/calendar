@@ -28,9 +28,7 @@ Az Adatkezelő a www.tavern.hu weboldalon közzéteszi a boltok versenynaptárá
 
 Az Adatkezelő az üzlethelyiség, az ott található vagyontárgyak, valamint az üzletben tartózkodó személyek biztonságának elősegítése érdekében elektronikus megfigyelőrendszert (kamerarendszert) üzemeltet, amely képfelvételt rögzít, hangfelvételt azonban nem.
 
-A kamerarendszer az üzlethelyiség földszintjén és emeletén összesen 4, emeletenként 2 darab kamerából áll. A földszinten elhelyezett kamera a recepciós pultot és annak közvetlen környezetének megfigyelését szolgálja, míg a másik kamera a játékterületet figyeli meg. Az emeleten elhelyezett egyik kamera a lépcsővel szemközti területet, míg a másik kamera a raktár környezetét figyeli meg. A kamerák látómezeje nem terjed ki közterületre, szomszédos ingatlanra vagy más, az Adatkezelő használatán kívül eső területre, illetve nem figyeli a mosdó helyiséget, vagy annak a bejáratát. A kamerák folyamatos képrögzítést végeznek.
-
-[Ellenőrizendő: melyik bolt(ok)ra vonatkozik ez a leírás? Ha mindhárom boltban van kamera, boltonként kell leírni.]
+Kamerarendszer mindhárom boltban (Tavern Debrecen, JátékCéh, Tavern Miskolc) működik. A kamerák a pultot és annak közvetlen környezetét, a játékterületet, valamint – ahol van – a lépcső környezetét és a raktár környezetét figyelik meg. A kamerák látómezeje nem terjed ki közterületre, szomszédos ingatlanra vagy más, az Adatkezelő használatán kívül eső területre, illetve nem figyeli a mosdó helyiséget, vagy annak a bejáratát. A kamerák folyamatos képrögzítést végeznek. A megfigyelt területekről a boltok bejáratánál kihelyezett tájékoztató tábla is tájékoztat.
 
 A kamerarendszer élőképe kizárólag az Adatkezelő képviseletére jogosult ügyvezetők részére érhető el. Ennek célja, hogy az ügyvezetők – személyes távollétük esetén is – ellenőrizni tudják az üzlet biztonságos működését, valamint szükség esetén haladéktalanul észlelhessék az esetleges rendkívüli eseményeket vagy biztonsági incidenseket.
 
@@ -38,7 +36,7 @@ Az adatkezelés célja az üzlethelyiség biztonságának támogatása, valamint
 
 Az adatkezelés célja továbbá az üzlethelyiségben tartózkodó személyek biztonságának a védelme, valamint az üzlethelyiségben található árukészlet, berendezések és egyéb vagyontárgyak védelme, a jogsértő cselekmények megelőzése, továbbá az esetlegesen bekövetkező káresemények és rendkívüli események dokumentálása.
 
-A kamerák felvételei egy, az üzlethelyiségben elhelyezett és elzárt helyen tárolt rögzítőegységen kerülnek tárolásra. A rendszer naplózza a felvételekhez történő hozzáféréseket és a felvételek megtekintését, ezáltal biztosítva a hozzáférések utólagos ellenőrizhetőségét.
+A kamerák felvételei boltonként egy, az üzlethelyiségben elhelyezett és elzárt helyen tárolt rögzítőegységen kerülnek tárolásra. A rendszer naplózza a felvételekhez történő hozzáféréseket és a felvételek megtekintését, ezáltal biztosítva a hozzáférések utólagos ellenőrizhetőségét.
 
 ### 3.2. Kezelt személyes adatok köre
 
@@ -112,7 +110,7 @@ Időtartam: az előrendelés lezárása után 6 hónapig, utána automatikusan t
 Ha a termék online is megvásárolható, a „Megveszem most” gombbal a Stripe fizetési oldalára kerül. A Stripe megkapja az Ön e-mail címét (előre kitöltve) és az előrendelés azonosítóját. A bankkártya adatait kizárólag a Stripe kezeli, a weboldal azokat nem látja és nem tárolja.
 Kezelt adatok: az előrendelés adatai (4.4. pont), a fizetés ténye és összege.
 Jogalap: GDPR 6. cikk (1) bekezdés b) pont (a vásárlás teljesítése), a számlával kapcsolatos adatoknál c) pont (a számviteli törvény szerinti kötelezettség).
-Időtartam: a 4.4. pont szerint; a számlát és a számviteli bizonylatokat a számvitelről szóló 2000. évi C. törvény alapján 8 évig őrizzük. [Ellenőrizendő: ki állítja ki a számlát (a Stripe vagy a bolt számlázója), és hol őrzik.]
+Időtartam: a 4.4. pont szerint; a számlát az Adatkezelő (a TAVERN DB Kft.) állítja ki, és a számlát, valamint a számviteli bizonylatokat a számvitelről szóló 2000. évi C. törvény alapján 8 évig őrzi.
 
 ### 4.6. Asztalfoglalás
 

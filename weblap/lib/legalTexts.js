@@ -707,11 +707,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A kamerarendszer az üzlethelyiség földszintjén és emeletén összesen 4, emeletenként 2 darab kamerából áll. A földszinten elhelyezett kamera a recepciós pultot és annak közvetlen környezetének megfigyelését szolgálja, míg a másik kamera a játékterületet figyeli meg. Az emeleten elhelyezett egyik kamera a lépcsővel szemközti területet, míg a másik kamera a raktár környezetét figyeli meg. A kamerák látómezeje nem terjed ki közterületre, szomszédos ingatlanra vagy más, az Adatkezelő használatán kívül eső területre, illetve nem figyeli a mosdó helyiséget, vagy annak a bejáratát. A kamerák folyamatos képrögzítést végeznek."
-   },
-   {
-    "t": "p",
-    "text": "[Ellenőrizendő: melyik bolt(ok)ra vonatkozik ez a leírás? Ha mindhárom boltban van kamera, boltonként kell leírni.]"
+    "text": "Kamerarendszer mindhárom boltban (Tavern Debrecen, JátékCéh, Tavern Miskolc) működik. A kamerák a pultot és annak közvetlen környezetét, a játékterületet, valamint – ahol van – a lépcső környezetét és a raktár környezetét figyelik meg. A kamerák látómezeje nem terjed ki közterületre, szomszédos ingatlanra vagy más, az Adatkezelő használatán kívül eső területre, illetve nem figyeli a mosdó helyiséget, vagy annak a bejáratát. A kamerák folyamatos képrögzítést végeznek. A megfigyelt területekről a boltok bejáratánál kihelyezett tájékoztató tábla is tájékoztat."
    },
    {
     "t": "p",
@@ -727,7 +723,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A kamerák felvételei egy, az üzlethelyiségben elhelyezett és elzárt helyen tárolt rögzítőegységen kerülnek tárolásra. A rendszer naplózza a felvételekhez történő hozzáféréseket és a felvételek megtekintését, ezáltal biztosítva a hozzáférések utólagos ellenőrizhetőségét."
+    "text": "A kamerák felvételei boltonként egy, az üzlethelyiségben elhelyezett és elzárt helyen tárolt rögzítőegységen kerülnek tárolásra. A rendszer naplózza a felvételekhez történő hozzáféréseket és a felvételek megtekintését, ezáltal biztosítva a hozzáférések utólagos ellenőrizhetőségét."
    },
    {
     "t": "h3",
@@ -835,7 +831,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Ha a termék online is megvásárolható, a „Megveszem most” gombbal a Stripe fizetési oldalára kerül. A Stripe megkapja az Ön e-mail címét (előre kitöltve) és az előrendelés azonosítóját. A bankkártya adatait kizárólag a Stripe kezeli, a weboldal azokat nem látja és nem tárolja.\nKezelt adatok: az előrendelés adatai (4.4. pont), a fizetés ténye és összege.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont (a vásárlás teljesítése), a számlával kapcsolatos adatoknál c) pont (a számviteli törvény szerinti kötelezettség).\nIdőtartam: a 4.4. pont szerint; a számlát és a számviteli bizonylatokat a számvitelről szóló 2000. évi C. törvény alapján 8 évig őrizzük. [Ellenőrizendő: ki állítja ki a számlát (a Stripe vagy a bolt számlázója), és hol őrzik.]"
+    "text": "Ha a termék online is megvásárolható, a „Megveszem most” gombbal a Stripe fizetési oldalára kerül. A Stripe megkapja az Ön e-mail címét (előre kitöltve) és az előrendelés azonosítóját. A bankkártya adatait kizárólag a Stripe kezeli, a weboldal azokat nem látja és nem tárolja.\nKezelt adatok: az előrendelés adatai (4.4. pont), a fizetés ténye és összege.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont (a vásárlás teljesítése), a számlával kapcsolatos adatoknál c) pont (a számviteli törvény szerinti kötelezettség).\nIdőtartam: a 4.4. pont szerint; a számlát az Adatkezelő (a TAVERN DB Kft.) állítja ki, és a számlát, valamint a számviteli bizonylatokat a számvitelről szóló 2000. évi C. törvény alapján 8 évig őrzi."
    },
    {
     "t": "h3",
