@@ -843,7 +843,13 @@ a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-
 .legalText h2:first-child { margin-top: 0; }
 .legalText h3 { font-weight: 800; font-size: 1.125rem; margin: 1.8em 0 0.5em; }
 .legalText h4 { font-weight: 700; font-size: 1.0625rem; color: var(--gold); margin: 1.4em 0 0.35em; }
-.legalRow b { font-weight: 700; }
+.legalText b { font-weight: 700; }
+.legalText ul { margin: 0 0 0.85em; padding-left: 1.25rem; list-style: disc; }
+.legalText li { margin: 0.25em 0; }
+.legalText li::marker { color: var(--gold); }
+/* az átnézőnek szóló jelölés ([Javaslat] / [Kitöltendő] / [Ellenőrizendő]): élesítés előtt ki kell venni vagy ki kell tölteni */
+.legalNote { display: inline; padding: 0.1em 0.4em; border-radius: 6px; background: #3a2f12; color: #f6d48a; font-size: 0.95em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.legalNote[data-jogi-jeloles="Kitöltendő"] { background: #3b1d1d; color: #ffb4a8; }
 .legalMore { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 1.5rem; }
 /* a lábléc jogi linkjei (főoldal) és az aloldalak alja */
 .footLegal { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }

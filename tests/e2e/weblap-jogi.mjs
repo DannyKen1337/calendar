@@ -5,7 +5,7 @@ import { browser, page, ok, summary, wait, SHOTS, BASE } from './lib.mjs';
 
 const PAGES = [
   { path: '/aszf', title: 'Általános szerződési feltételek', text: 'Az árak forintban értendők, tartalmazzák a 27%-os ÁFÁ-t.', toc: true },
-  { path: '/adatkezeles', title: 'Adatkezelési tájékoztató', text: 'Az Adatkezelő adatvédelmi tisztviselőt nem jelölt ki.', toc: true },
+  { path: '/adatkezeles', title: 'Adatkezelési tájékoztató', text: 'Az Adatkezelő adatvédelmi tisztviselőt nem jelölt ki.', toc: true, also: 'A weboldal adatkezelései' },
   { path: '/impresszum', title: 'Impresszum', text: 'TAVERN DB Játékszervező Korlátolt Felelősségű Társaság', toc: false },
 ];
 
@@ -23,7 +23,7 @@ try {
       foot: [...document.querySelectorAll('footer [data-jogi-linkek] a')].map(a => a.getAttribute('href')),
     }));
     ok(res.status() === 200 && info.h1 === pg.title && info.title.startsWith(pg.title), `${pg.path}: betölt, a címe „${info.h1}”`);
-    ok(info.text.includes(pg.text), `${pg.path}: a szöveg változatlanul („${pg.text.slice(0, 40)}…”)`);
+    ok(info.text.includes(pg.text) && (!pg.also || info.text.includes(pg.also)), `${pg.path}: a szöveg megvan („${pg.text.slice(0, 40)}…”${pg.also ? `, „${pg.also}”` : ''})`);
     ok(info.mail.includes('mailto:taverndebrecen@gmail.com'), `${pg.path}: az e-mail cím kattintható`);
     ok(info.foot.join(',') === '/aszf,/adatkezeles,/impresszum', `${pg.path}: alul a három jogi link (${info.foot.join(', ')})`);
     if (pg.toc) {
@@ -34,7 +34,10 @@ try {
   }
   // az ÁSZF-ben a webcímek is linkek (pl. a békéltető testületek oldala)
   await p.goto(`${BASE}/aszf`, { waitUntil: 'networkidle2' });
-  ok(await p.$$eval('[data-jogi] a[href="http://www.bekeltetes.hu"]', a => a.length) >= 1, 'a webcímek kattinthatók (bekeltetes.hu)');
+  ok(await p.$$eval('[data-jogi] a[href="https://bekeltetes.hu"]', a => a.length) >= 1, 'a webcímek kattinthatók (bekeltetes.hu)');
+  const extra = await p.evaluate(() => ({ notes: document.querySelectorAll('[data-jogi-jeloles]').length, lists: document.querySelectorAll('[data-jogi] ul li').length, minta: /Elállási nyilatkozat-minta/.test(document.body.innerText) && document.body.innerText.includes('Alulírott/ak kijelentem'), odr: /Online vitarendezési platform/.test(document.body.innerText) }));
+  ok(extra.notes >= 5 && extra.lists >= 10, `az átnézőnek szóló jelölések kiemelve (${extra.notes}), a felsorolások listaként (${extra.lists})`);
+  ok(extra.minta && !extra.odr, 'benne az elállási nyilatkozat-minta, a megszűnt online vitarendezési platform nincs');
   // tartalomjegyzékből a címhez ugrik
   const first = await p.$eval('[data-tartalom] a', a => a.getAttribute('href'));
   await p.click(`[data-tartalom] a[href="${first}"]`);

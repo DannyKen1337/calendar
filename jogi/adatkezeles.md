@@ -1,0 +1,261 @@
+# Adatkezelési tájékoztató
+
+Ez a tájékoztató a Tavern boltjaiban működő kamerarendszerre és a www.tavern.hu weboldalra vonatkozik: a nyilvános versenynaptárra, a versenyjelentkezésre, az előrendelésre, az online vásárlásra, az asztalfoglalásra, a kapcsolatfelvételre, a ligákra és a Galériára.
+Hatályos: [Kitöltendő: a hatálybalépés napja]
+
+## 1. Az adatkezelő adatai
+
+Adatkezelő neve: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság (Tavern DB Kft.)
+Székhely: 4024 Debrecen, Vígkedvű Mihály utca 41.
+Cégjegyzékszám: [Kitöltendő: a cégjegyzékszám]
+Adószám: 25820070-2-09
+E-mail cím: taverndebrecen@gmail.com
+Weboldal: https://www.tavern.hu
+Az Adatkezelő adatvédelmi tisztviselőt nem jelölt ki.
+
+[Ellenőrizendő: a JátékCéh (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolc (3525 Miskolc, Nagy Imre utca 17.) üzemeltetője is a Tavern DB Kft.? Ha nem, a két bolt adatai közös vagy külön adatkezelőként itt szerepeljenek.]
+
+Az adatkezeléssel kapcsolatos kérdéseit és kérelmeit a taverndebrecen@gmail.com címre küldheti.
+
+## 2. Az Adatkezelő tevékenysége
+
+Az Adatkezelő az üzlethelyiségében harmadik fél által szervezett kártyajátékokat és társasjátékokat bonyolít, illetve a helyszínen játékokat és kiegészítő termékeket értékesít.
+Az Adatkezelő a www.tavern.hu weboldalon közzéteszi a boltok versenynaptárát és híreit, és itt lehet versenyekre jelentkezni, termékeket előrendelni vagy online megvásárolni, asztalt foglalni, valamint a boltoknak üzenetet küldeni.
+
+## 3. Kamerás megfigyelés
+
+### 3.1. Az adatkezelés bemutatása és célja
+
+Az Adatkezelő az üzlethelyiség, az ott található vagyontárgyak, valamint az üzletben tartózkodó személyek biztonságának elősegítése érdekében elektronikus megfigyelőrendszert (kamerarendszert) üzemeltet, amely képfelvételt rögzít, hangfelvételt azonban nem.
+
+A kamerarendszer az üzlethelyiség földszintjén és emeletén összesen 4, emeletenként 2 darab kamerából áll. A földszinten elhelyezett kamera a recepciós pultot és annak közvetlen környezetének megfigyelését szolgálja, míg a másik kamera a játékterületet figyeli meg. Az emeleten elhelyezett egyik kamera a lépcsővel szemközti területet, míg a másik kamera a raktár környezetét figyeli meg. A kamerák látómezeje nem terjed ki közterületre, szomszédos ingatlanra vagy más, az Adatkezelő használatán kívül eső területre, illetve nem figyeli a mosdó helyiséget, vagy annak a bejáratát. A kamerák folyamatos képrögzítést végeznek.
+
+[Ellenőrizendő: melyik bolt(ok)ra vonatkozik ez a leírás? Ha mindhárom boltban van kamera, boltonként kell leírni.]
+
+A kamerarendszer élőképe kizárólag az Adatkezelő képviseletére jogosult ügyvezetők részére érhető el. Ennek célja, hogy az ügyvezetők – személyes távollétük esetén is – ellenőrizni tudják az üzlet biztonságos működését, valamint szükség esetén haladéktalanul észlelhessék az esetleges rendkívüli eseményeket vagy biztonsági incidenseket.
+
+Az adatkezelés célja az üzlethelyiség biztonságának támogatása, valamint az esetlegesen felmerülő jogellenes cselekmények és egyéb incidensek észlelésének elősegítése.
+
+Az adatkezelés célja továbbá az üzlethelyiségben tartózkodó személyek biztonságának a védelme, valamint az üzlethelyiségben található árukészlet, berendezések és egyéb vagyontárgyak védelme, a jogsértő cselekmények megelőzése, továbbá az esetlegesen bekövetkező káresemények és rendkívüli események dokumentálása.
+
+A kamerák felvételei egy, az üzlethelyiségben elhelyezett és elzárt helyen tárolt rögzítőegységen kerülnek tárolásra. A rendszer naplózza a felvételekhez történő hozzáféréseket és a felvételek megtekintését, ezáltal biztosítva a hozzáférések utólagos ellenőrizhetőségét.
+
+### 3.2. Kezelt személyes adatok köre
+
+A kamerarendszer által rögzített képfelvételek, valamint az Érintettek képmása és a kamerák látóterében végzett tevékenysége.
+
+### 3.3. Az adatkezelés jogalapja
+
+Az adatkezelés jogalapja a GDPR 6. cikk (1) bekezdés f) pontja alapján az Adatkezelő jogos érdeke.
+
+Az Adatkezelő jogos érdeke az üzlethelyiségben tartózkodó személyek biztonságának, valamint az üzlethelyiségben található árukészlet, berendezések és egyéb vagyontárgyak védelme, a jogsértő cselekmények megelőzése, továbbá az esetlegesen bekövetkező káresemények és rendkívüli események dokumentálása.
+
+Az Adatkezelő a kamerás megfigyeléssel összefüggő adatkezelés vonatkozásában érdekmérlegelési tesztet végzett, amelynek eredményeként megállapította, hogy a kamerarendszer üzemeltetéséhez fűződő jogos érdeke elsőbbséget élvez az Érintettek személyes adataik védelméhez fűződő érdekeivel, jogaival és szabadságaival szemben. Az érdekmérlegelési teszt az Érintettek számára az Adatkezelőnél hozzáférhető a taverndebrecen@gmail.com e-mail címre küldendő elektronikus levélben történő igényléssel.
+
+### 3.4. Az adatkezelés időtartama
+
+Az Adatkezelő a kamerafelvételeket a rögzítéstől számított 14 napig őrzi meg. A megőrzési idő elteltével a felvételek automatikusan törlésre kerülnek azáltal, hogy a rendszer felülírja a korábbi felvételt, kivéve, ha a felvétel felhasználása folyamatban lévő hatósági, bírósági vagy egyéb eljárás lefolytatásához szükséges.
+
+### 3.5. A személyes adatok címzettjei, a hozzáférésre jogosult személyek
+
+A kamerafelvételekhez kizárólag az Adatkezelő képviseletére jogosult személyek férhetnek hozzá, amennyiben ez a kamerarendszer működtetéséhez, valamely incidens kivizsgálásához, jogi igény előterjesztéséhez, érvényesítéséhez vagy védelméhez, illetve jogszabályi kötelezettség teljesítéséhez szükséges.
+
+A kamerarendszer a felvételekhez történő hozzáféréseket és a felvételek megtekintését naplózza, ezáltal biztosítva a hozzáférések utólagos ellenőrizhetőségét.
+
+### 3.6. Adattovábbítás
+
+Az Adatkezelő a kamerafelvételeket harmadik személy részére nem továbbítja.
+Az Adatkezelő a kamerafelvételeket kizárólag jogszabályban meghatározott esetekben, hatósági megkeresésre vagy jogi kötelezettség teljesítése érdekében adhatja át az arra jogosult hatóságok vagy egyéb szervek részére.
+Az Adatkezelő a kamerafelvételeket nem továbbítja harmadik országba vagy nemzetközi szervezet részére.
+
+## 4. A weboldal adatkezelései
+
+A weboldalon csak azokat az adatokat kérjük el, amelyek az adott szolgáltatáshoz szükségesek. Az adatokat Ön adja meg; ha nem adja meg őket, az adott szolgáltatás (például a jelentkezés vagy az előrendelés) nem vehető igénybe. A megadott adatok pontosságáért Ön felel.
+
+A személyes adatokat a boltok erre feljogosított munkatársai (a szervezők) kezelik, mindegyikük csak azokat, amelyekre a feladatához szüksége van. A szervezői felület két szintű: az első szinten csak a nevek látszanak, az e-mail cím és a telefonszám csak a második szinten, a kijelölt munkatársaknak.
+
+[Javaslat: 16 év alatti jelentkező, előrendelő vagy foglaló esetén a szülő vagy törvényes képviselő hozzájárulása szükséges. A versenyeken sok kiskorú játékos vesz részt (a Pokémon versenyszoftver a születési dátumot is rögzíti).]
+
+### 4.1. Versenyjelentkezés
+
+Kezelt adatok: felhasználónév (becenév), teljes név, e-mail cím; a jelentkezés ideje és állapota (aktív, várólistás, lemondott); a megjelenés ténye (az eseményen való részvétel rögzítése). A szervező a helyszínen jelentkezőt kézzel is felvehet, ilyenkor e-mail cím nélkül is.
+Cél: a jelentkezés nyilvántartása, a létszám és a várólista kezelése, a jelentkezés visszaigazolása e-mailben, a jelentkezés lemondásának lehetővé tétele, az esemény lebonyolítása.
+Jogalap: GDPR 6. cikk (1) bekezdés b) pont, a jelentkező kérésére, az eseményen való részvételhez szükséges. [Javaslat]
+Időtartam: az esemény után 2 hónapig, utána automatikusan törlődik. A megjelenés ténye 1 évig marad meg (a ligák és a részvételi statisztika miatt).
+A jelentkezők neve nem nyilvános.
+
+### 4.2. Játékos-nyilvántartás
+
+A jelentkezésekből játékonként automatikusan bővülő nyilvántartás, amelyet csak az adott játék szervezői látnak.
+Kezelt adatok: név, felhasználónév, e-mail cím, Pokémon Player ID, Riftbound idézőnév, megjegyzés, a részvételek száma, az első és az utolsó részvétel ideje.
+Cél: a rendszeresen visszatérő játékosok nyilvántartása, a versenyek és a ligák szervezése.
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a versenyek szervezéséhez. [Javaslat]
+Időtartam: [Javaslat: az utolsó részvételtől számított 2 év; jelenleg nincs automatikus törlés, a weboldalon ezt be kell állítani.] A játékos kérésére a szervező bármikor törli.
+
+### 4.3. Ligák és ranglisták
+
+Kezelt adatok: a Pokémon versenyszoftver eredményfájljából teljes név, Pokémon Play! azonosító (POP ID) és születési dátum; a One Piece eredményfájlból Bandai tagsági szám és felhasználónév; a versenyeken szerzett pontok és eredmények.
+Cél: a ligák pontszámítása és a ranglista közzététele.
+Nyilvános: a ranglistán csak rövidített név (például „K. Levente”) és a pontszám jelenik meg. A teljes név, az azonosító és a születési dátum csak a szervezők számára látható.
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a ligák működtetéséhez. [Javaslat]
+Időtartam: a liga játékosa 12 hónap részvétel nélkül automatikusan törlődik.
+
+### 4.4. Előrendelés
+
+Kezelt adatok: név, e-mail cím, telefonszám, a rendelt termék és darabszám, az átvétel boltja, az átadás ténye.
+Cél: az előrendelés nyilvántartása, visszaigazolása, értesítés a termék megérkezéséről, a termék átadása.
+Jogalap: GDPR 6. cikk (1) bekezdés b) pont, a megrendelő kérésére, az előrendelés teljesítéséhez szükséges. [Javaslat]
+Időtartam: az előrendelés lezárása után 6 hónapig, utána automatikusan törlődik.
+
+### 4.5. Online vásárlás („Megveszem most”)
+
+Ha a termék online is megvásárolható, a „Megveszem most” gombbal a Stripe fizetési oldalára kerül. A Stripe megkapja az Ön e-mail címét (előre kitöltve) és az előrendelés azonosítóját. A bankkártya adatait kizárólag a Stripe kezeli, a weboldal azokat nem látja és nem tárolja.
+Kezelt adatok: az előrendelés adatai (4.4. pont), a fizetés ténye és összege.
+Jogalap: GDPR 6. cikk (1) bekezdés b) pont (a vásárlás teljesítése), a számlával kapcsolatos adatoknál c) pont (a számviteli törvény szerinti kötelezettség). [Javaslat]
+Időtartam: a 4.4. pont szerint; a számlát és a számviteli bizonylatokat a számvitelről szóló 2000. évi C. törvény alapján 8 évig őrizzük. [Ellenőrizendő: ki állítja ki a számlát (a Stripe vagy a bolt számlázója), és hol őrzik.]
+
+### 4.6. Asztalfoglalás
+
+Kezelt adatok: név, e-mail cím, telefonszám, a bolt, a nap, az időpont, a várható létszám és a megjegyzés.
+Cél: a foglalás elbírálása, visszaigazolása és a helyfoglalás nyilvántartása.
+Jogalap: GDPR 6. cikk (1) bekezdés b) pont, a foglaló kérésére. [Javaslat]
+Időtartam: a foglalás napja után 2 hónapig, utána automatikusan törlődik. A naptárban a foglalás név nélkül, csak a lefoglalt helyek számával jelenik meg.
+
+### 4.7. Kapcsolatfelvétel és levelezés
+
+A weboldal „Írj nekünk” és „Kérdésed van?” űrlapján küldött üzenet e-mailben a boltok postafiókjába (tavern.naptar@gmail.com) érkezik; az e-mailben küldött levelek ugyanígy.
+Kezelt adatok: név, e-mail cím, az üzenet tartalma, a levelezés adatai (feladó, címzett, időpont, tárgy).
+Cél: a megkeresés megválaszolása.
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a megkeresések megválaszolásához; ha a megkeresés szerződéshez kapcsolódik, b) pont. [Javaslat]
+Időtartam: a leveleket a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek. A Gmail postafiókban a levelek [Javaslat: 12 hónapig maradnak meg; a Gmail-fiókban ezt kézzel vagy szabállyal kell biztosítani].
+
+### 4.8. Üzenetek a szervezőktől
+
+A szervezők a jelentkezőknek és az előrendelőknek a weboldal rendszerén keresztül írhatnak (például ha az esemény elmarad, vagy a termék megérkezett). A szervező az Ön e-mail címét ilyenkor sem látja, a levelet a rendszer küldi el.
+Kezelt adatok: a levél címzettje, szövege, a válaszok.
+Jogalap: GDPR 6. cikk (1) bekezdés b) pont, az eseményhez vagy az előrendeléshez kapcsolódó tájékoztatás. [Javaslat]
+Időtartam: az utolsó üzenet után 12 hónapig, utána automatikusan törlődik.
+
+### 4.9. Jelentkezés lemondása és tiltólista
+
+Hírlevelet nem küldünk. A jelentkezést visszaigazoló e-mailben egy csak Önnek szóló link van, amellyel a jelentkezését bármikor lemondhatja.
+Tiltólista: ha valaki a jelentkezéssel visszaél, a tulajdonos az e-mail címét letilthatja, erről a címről ezután nem lehet jelentkezni.
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a visszaélések megelőzéséhez. [Javaslat]
+Időtartam: [Javaslat: a letiltástól számított 2 év; jelenleg nincs automatikus törlés, a weboldalon ezt be kell állítani.]
+
+### 4.10. Galéria
+
+A Galériában a boltok eseményein készült fotók jelennek meg, amelyeken a résztvevők felismerhetők lehetnek.
+Kezelt adatok: a fényképen szereplő személyek képmása.
+Cél: a klub eseményeinek bemutatása.
+Jogalap: [Javaslat: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához, érdekmérlegelési teszt alapján; az eseményeken jól látható tájékoztatással arról, hogy fotók készülnek.] [Ellenőrizendő: a Ptk. 2:48. § szerint a képmás nyilvánosságra hozatalához főszabályként az érintett hozzájárulása kell; tömegfelvételnél nem. A jogalapot jogásszal érdemes egyeztetni.]
+Időtartam: amíg a szerkesztő le nem veszi. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon a taverndebrecen@gmail.com címre, és a fotót késedelem nélkül eltávolítjuk.
+
+### 4.11. Hírek a boltok Facebook-oldaláról
+
+A Hírek részben a boltok saját Facebook-oldalainak posztjai jelennek meg. A posztok képeit az Ön böngészője közvetlenül a Facebook (Meta Platforms) szervereiről tölti be, így a Meta a betöltéskor látja az Ön IP-címét. Az Adatkezelő ehhez nem használ sütit, és a Meta felé más adatot nem ad át.
+
+### 4.12. Szervezői fiókok és napló
+
+Kezelt adatok: a szervezők felhasználóneve, e-mail címe, teljes neve (ha megadta), jelszava (csak titkosított formában), jogosultságai, utolsó belépésének ideje; a telefonos értesítéshez (ha bekapcsolta) az eszköz értesítési címe. A rendszer naplózza, ki mit módosított (például eseményt, előrendelést, liga pontokat).
+Cél: a szervezői felület működtetése, a módosítások utólagos ellenőrizhetősége.
+Jogalap: GDPR 6. cikk (1) bekezdés b) és f) pont. [Javaslat]
+Időtartam: a fiók megszüntetéséig; a napló bejegyzései 12 hónap után automatikusan törlődnek.
+
+### 4.13. Biztonság és a visszaélések megelőzése
+
+A weboldal a visszaélések (például tömeges jelentkezés vagy jelszópróbálgatás) megelőzésére rövid ideig nyilvántartja, hány kérés érkezik egy IP-címről. Hibás belépési kísérletnél a beírt felhasználónév és az IP-cím is mentődik.
+A megadott e-mail címnél a rendszer DNS-lekérdezéssel ellenőrzi, hogy a domain fogad-e levelet; ehhez levelet nem küld, és adatot nem ad át.
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő és a felhasználók jogos érdeke a weboldal biztonságához. [Javaslat]
+Időtartam: 15 perc és 24 óra között, utána automatikusan törlődik.
+
+### 4.14. Biztonsági mentések
+
+A weboldal adatbázisáról naponta teljes mentés készül (jelszavak nélkül) az Adatkezelő Google Drive tárhelyére. A heti takarítás előtt a törlendő adatok külön mentésbe kerülnek, hogy egy téves törlés visszaállítható legyen.
+Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az adatvesztés elleni védelem. [Javaslat]
+Időtartam: a napi mentések 30 napig maradnak meg. A takarítás előtti mentések: [Javaslat: 30 nap; jelenleg nem törlődnek automatikusan, a weboldalon ezt be kell állítani.]
+
+## 5. Sütik és a böngészőben tárolt adatok
+
+A weboldal nem használ analitikai, hirdetési vagy követő sütit. Csak a működéshez szükséges sütik és beállítások vannak:
+
+- Belépési süti (csak a szervezőknél): a bejelentkezés fenntartása, 14 napig.
+- A szervezői felület „kapu” sütije (csak a szervezőknél): a felület elérése, 400 napig.
+- „Friss adat” süti: jelentkezés vagy foglalás után 1 percig, hogy a naptár a friss adatot mutassa.
+- A böngészőben tárolt beállítások (localStorage, sessionStorage): a választott naptárnézet és bolt, a betöltőképernyő megjelenése. Ezek az Ön gépén maradnak, a weboldal nem küldi el őket.
+
+Mivel csak a működéshez feltétlenül szükséges sütik vannak, ezekhez nem kérünk külön hozzájárulást.
+
+## 6. Adatfeldolgozók és adattovábbítás
+
+A weboldal működéséhez az alábbi szolgáltatókat vesszük igénybe. Ők az adatokat csak a mi megbízásunkból, a szolgáltatás nyújtásához kezelik.
+
+- Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása; a szerver Frankfurtban fut. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.
+- MongoDB Inc. (MongoDB Atlas), a Microsoft Azure hollandiai adatközpontjában: az adatbázis, amely a 4. pontban felsorolt adatokat tárolja.
+- Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Drive (a biztonsági mentések), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).
+- ImgBB: a weboldalra feltöltött képek (események, Galéria, hírek) tárhelye.
+- Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak megjelenítése (4.11. pont).
+- Stripe Payments Europe Ltd.: az online fizetés (4.5. pont).
+
+A Vercel, a Google, a Meta, a Stripe és a MongoDB amerikai cégek vagy amerikai anyavállalatúak, ezért adatok harmadik országba (az Amerikai Egyesült Államokba) is kerülhetnek. Az adattovábbítás az EU–USA adatvédelmi keretrendszer, illetve az Európai Bizottság általános szerződési feltételei (GDPR 46. cikk) alapján történik. [Ellenőrizendő: szolgáltatónként, melyik garancia vonatkozik rá; az ImgBB adatkezelési feltételei.]
+
+Az Adatkezelő a személyes adatokat más harmadik személynek nem adja át, kivéve, ha ezt jogszabály, hatósági vagy bírósági megkeresés írja elő.
+
+A Riftbound (RGN) eseményoldalán jelentkezők nevét a weboldal naponta átveszi a létszám és a liga miatt; ez az RGN oldaláról érkező adat, a weboldal oda nem küld adatot.
+
+## 7. Adatbiztonság
+
+A weboldal csak titkosított (HTTPS) kapcsolaton érhető el. A jelszavakat csak titkosított (visszafejthetetlen) formában tároljuk. A szervezők csak a feladatukhoz szükséges adatokat látják, a szervezői felület rejtett címen érhető el, és a rendszer naplózza a módosításokat. Az adatbázisról naponta mentés készül.
+
+## 8. Automatizált döntéshozatal és profilalkotás
+
+Az Adatkezelő az adatkezelési tevékenységei során nem alkalmaz kizárólag automatizált adatkezelésen alapuló döntéshozatalt, valamint nem végez a GDPR 22. cikke szerinti profilalkotást.
+
+## 9. Az érintettek jogai
+
+Önt a személyes adatai kezelésével összefüggésben, a GDPR 12–22. cikkei alapján az alábbi jogok illetik meg.
+
+### Hozzáféréshez való jog (GDPR 15. cikk)
+
+Ön jogosult tájékoztatást kérni arról, hogy az Adatkezelő kezeli-e az Önre vonatkozó személyes adatokat, és amennyiben igen, jogosult megismerni a kezelt személyes adatokat, valamint az adatkezelés lényeges körülményeit. Ennek keretében Ön jogosult különösen tájékoztatást kapni az adatkezelés céljáról, jogalapjáról, az Érintett személyes adatok kategóriáiról, a címzettekről vagy címzettek kategóriáiról, a tárolás tervezett időtartamáról, az Érintetti jogokról, valamint arról, hogy történik-e automatizált döntéshozatal. Ön jogosult továbbá arra is, hogy az Adatkezelőtől másolatot kérjen az Önre vonatkozóan kezelt személyes adatokról. A kamerafelvételekhez való hozzáférés biztosítása során az Adatkezelő figyelembe veszi más Érintettek személyes adatok védelméhez fűződő jogait is. Erre tekintettel előfordulhat, hogy a hozzáférés biztosítása vagy a felvételről készült másolat kiadása más Érintettek jogainak védelme érdekében nem teljeskörűen teljesíthető.
+
+### Helyesbítéshez való jog (GDPR 16. cikk)
+
+Ön jogosult kérni az Önre vonatkozó pontatlan személyes adatok indokolatlan késedelem nélküli helyesbítését. Figyelemmel az adatkezelés céljára, Ön jogosult kérni a hiányos személyes adatok kiegészítését is.
+
+### Törléshez való jog („az elfeledtetéshez való jog”, GDPR 17. cikk)
+
+Ön jogosult kérni személyes adatainak törlését különösen akkor, ha a személyes adatokra már nincs szükség abból a célból, amelyből azokat kezelték, ha az adatkezelés hozzájáruláson alapul és Ön a hozzájárulását visszavonja, ha az adatkezelés jogellenes, vagy ha az adatkezeléssel szemben tiltakozik és nincs elsőbbséget élvező jogszerű ok az adatkezelésre. A törléshez való jog nem gyakorolható minden esetben, így különösen akkor nem, ha az adatkezelés jogi kötelezettség teljesítéséhez, jogi igények előterjesztéséhez, érvényesítéséhez vagy védelméhez szükséges.
+
+### Az adatkezelés korlátozásához való jog (GDPR 18. cikk)
+
+Ön jogosult kérni az adatkezelés korlátozását különösen akkor, ha vitatja a személyes adatok pontosságát, vagy ha az adatkezelés jogellenes, de a törlés helyett az adatok felhasználásának korlátozását kéri. Korlátozás esetén az Adatkezelő a személyes adatokat – a tárolás kivételével – kizárólag az Ön hozzájárulásával, illetve jogi igények előterjesztése, érvényesítése vagy védelme érdekében kezelheti.
+
+### Tiltakozáshoz való jog (GDPR 21. cikk)
+
+Amennyiben a személyes adatok kezelése a GDPR 6. cikk (1) bekezdés f) pontja szerinti jogos érdeken alapul, Ön jogosult saját helyzetével kapcsolatos okokból bármikor tiltakozni személyes adatainak kezelése ellen. Tiltakozás esetén az Adatkezelő az adatkezelést megszünteti, kivéve, ha bizonyítja, hogy az adatkezelést olyan kényszerítő erejű jogos ok indokolja, amely elsőbbséget élvez az Ön érdekeivel, jogaival és szabadságaival szemben, vagy amely jogi igények előterjesztéséhez, érvényesítéséhez vagy védelméhez kapcsolódik.
+
+### Adathordozhatósághoz való jog (GDPR 20. cikk)
+
+Amennyiben az adatkezelés az Ön hozzájárulásán vagy szerződés teljesítésén alapul, és az adatkezelés automatizált módon történik, Ön jogosult arra, hogy az Önre vonatkozó, Ön által az Adatkezelő rendelkezésére bocsátott személyes adatokat tagolt, széles körben használt, géppel olvasható formátumban megkapja, valamint jogosult arra is, hogy ezeket az adatokat egy másik adatkezelő részére továbbítsa.
+
+### A hozzájárulás visszavonásához való jog (GDPR 7. cikk (3) bekezdés)
+
+Amennyiben az adatkezelés az Ön hozzájárulásán alapul, Ön jogosult arra, hogy hozzájárulását bármikor visszavonja. A hozzájárulás visszavonása nem érinti a visszavonást megelőzően végzett adatkezelés jogszerűségét.
+
+A fent felsorolt Érintetti jogok gyakorlásának feltételeit, korlátait és esetleges kizáró okait a GDPR, valamint az egyéb alkalmazandó jogszabályok határozzák meg. Ennek megfelelően előfordulhat, hogy az Adatkezelő egy Érintetti kérelemnek nem, vagy csak részben tud eleget tenni, amennyiben az adatkezelés jogi kötelezettség teljesítéséhez szükséges, vagy az adatok további kezelése jogszabályi előírás alapján kötelező.
+
+## 10. Jogorvoslati lehetőségről szóló tájékoztatás
+
+Amennyiben Ön Érintetti jogaival kíván élni, kérjük, vegye fel a kapcsolatot az Adatkezelővel a jelen tájékoztatóban megjelölt elérhetőségeken. Az Adatkezelő a kérelmeket a GDPR 12. cikk (3) bekezdése alapján indokolatlan késedelem nélkül, de legkésőbb a kérelem beérkezésétől számított egy hónapon belül bírálja el. Indokolt esetben e határidő további két hónappal meghosszabbítható, amelyről az Adatkezelő az Érintettet a késedelem okának megjelölésével tájékoztatja.
+
+Amennyiben megítélése szerint személyes adatainak kezelése sérti a GDPR rendelkezéseit, jogosult panaszt benyújtani a felügyeleti hatósághoz:
+
+Nemzeti Adatvédelmi és Információszabadság Hatóság
+Székhely: 1055 Budapest, Falk Miksa utca 9–11.
+Postacím: 1363 Budapest, Pf. 9.
+Telefon: +36 (1) 391-1400
+E-mail: ugyfelszolgalat@naih.hu
+Honlap: www.naih.hu
+
+Ön a GDPR 79. cikke alapján bírósági jogorvoslatra is jogosult, amennyiben megítélése szerint személyes adatainak kezelése sérti a GDPR rendelkezéseit, illetve, ha az Adatkezelő nem teljesíti az Érintetti joggyakorlással kapcsolatos kötelezettségeit. A per – a polgári perrendtartásról szóló 2016. évi CXXX. törvény rendelkezéseinek megfelelően – az Adatkezelő székhelye szerint illetékes törvényszék, illetve az Ön lakóhelye vagy tartózkodási helye szerint illetékes törvényszék előtt is megindítható.

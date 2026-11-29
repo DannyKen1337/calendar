@@ -5,17 +5,17 @@ import { LEGAL_PAGES } from '@/weblap/lib/legalPages';
 import { withBase } from '@/weblap/lib/basePath';
 import s from '@/weblap/fooldal.module.css';
 
-// A jogi oldalak (ÁSZF, adatkezelési tájékoztató, impresszum): a tulajdonosoktól kapott szöveg változatlanul, tagolva
-// (weblap/lib/legalTexts.js, a jogi/*.txt-ből: scripts/jogi-szovegek.mjs). Hosszabb szövegnél tartalomjegyzék; a
-// webcímek és az e-mail címek kattinthatók; a „Név: …” jellegű sorokban a címke kiemelve.
+// A jogi oldalak (ÁSZF, adatkezelési tájékoztató, impresszum), a jogi/*.md szövegekből (weblap/lib/legalTexts.js,
+// scripts/jogi-szovegek.mjs). Hosszabb szövegnél tartalomjegyzék; a webcímek és az e-mail címek kattinthatók; a
+// „Név: …” jellegű sorokban a címke kiemelve; az átnézőnek szóló [Javaslat: …] / [Kitöltendő: …] / [Ellenőrizendő: …]
+// jelölések kiemelve (data-jogi-jeloles), hogy élesítés előtt egyiket se lehessen elnézni.
 
 const slug = (text, i) => `${i + 1}-${text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48)}`;
 
 // webcím, www-cím és e-mail cím linkként; a többi szöveg marad
 const LINK_RE = /(https?:\/\/[^\s,;)]+|www\.[a-z0-9.-]+\.[a-z]{2,}[^\s,;)]*|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/gi;
 function Linked({ text }) {
-  const parts = text.split(LINK_RE);
-  return parts.map((part, i) => {
+  return text.split(LINK_RE).map((part, i) => {
     if (i % 2 === 0) return part;
     const clean = part.replace(/[.]+$/, '');
     const rest = part.slice(clean.length);
@@ -24,11 +24,25 @@ function Linked({ text }) {
   });
 }
 
-// „Címke: érték” sor (pl. „Székhely: 4024 Debrecen …”): a címke kiemelve
+// a szöveg az átnézőnek szóló jelölésekkel: [Javaslat] / [Javaslat: …] / [Kitöltendő: …] / [Ellenőrizendő: …]
+const NOTE_RE = /(\[(?:Javaslat|Kitöltendő|Ellenőrizendő)(?::[^\]]*)?\])/g;
+function Rich({ text }) {
+  return text.split(NOTE_RE).map((part, i) => (i % 2
+    ? <mark key={i} className={s.legalNote} data-jogi-jeloles={/^\[(\p{L}+)/u.exec(part)[1]}>{part.slice(1, -1)}</mark>
+    : <Linked key={i} text={part} />));
+}
+
+// egy sor: „Címke: érték” (pl. „Székhely: 4024 Debrecen …”) esetén a címke kiemelve
+function Line({ text }) {
+  const m = /^([A-ZÁÉÍÓÖŐÚÜŰ][^:[\]]{1,40}):\s+(.+)$/.exec(text);
+  if (m && text.length < 700) return <><b>{m[1]}:</b> <Rich text={m[2]} /></>;
+  return <Rich text={text} />;
+}
+
+// bekezdés: a forrás egymás utáni sorai sortöréssel
 function Para({ text }) {
-  const m = /^([A-ZÁÉÍÓÖŐÚÜŰ][^:]{1,40}):\s+(.+)$/.exec(text);
-  if (m && text.length < 200) return <p className={s.legalRow}><b>{m[1]}:</b> <Linked text={m[2]} /></p>;
-  return <p><Linked text={text} /></p>;
+  const lines = text.split('\n');
+  return <p>{lines.map((l, i) => <span key={i}>{i > 0 && <br />}<Line text={l} /></span>)}</p>;
 }
 
 export default function LegalPage({ doc, content }) {
@@ -50,6 +64,7 @@ export default function LegalPage({ doc, content }) {
             if (b.t === 'h2') return <h2 key={i} id={slug(b.text, i)}>{b.text}</h2>;
             if (b.t === 'h3') return <h3 key={i}>{b.text}</h3>;
             if (b.t === 'h4') return <h4 key={i}>{b.text}</h4>;
+            if (b.t === 'ul') return <ul key={i}>{b.items.map((it, j) => <li key={j}><Line text={it} /></li>)}</ul>;
             return <Para key={i} text={b.text} />;
           })}
         </div>
