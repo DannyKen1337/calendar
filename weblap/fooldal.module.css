@@ -827,3 +827,27 @@ a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-
 @media (prefers-reduced-motion: reduce) {
   .preorder, .preorder::after, .live i, .heroPre { transition: none; animation: none !important; }
 }
+
+/* --- Jogi oldalak (ÁSZF, adatkezelési tájékoztató, impresszum: LegalPage) --- olvasható szövegoldal, 70 karakteres sorok */
+.legal { max-width: 46rem; margin: 0 auto; }
+.legalTitle { font-family: var(--display); font-weight: 700; font-size: var(--step-head); line-height: 1.05; margin-bottom: clamp(1.5rem, 3vw, 2.5rem) !important; }
+.legalToc { padding: clamp(1.1rem, 2vw, 1.5rem); border-radius: 16px; background: var(--surface); margin-bottom: clamp(2rem, 4vw, 3rem) !important; }
+.legalTocTitle { font-family: var(--display); font-weight: 700; font-size: var(--step-body); margin-bottom: 0.75rem !important; }
+.legalToc ol { list-style: none; padding: 0; margin: 0; columns: 2 16rem; column-gap: 2rem; }
+.legalToc li { break-inside: avoid; }
+.legalToc a { display: inline-flex; align-items: center; min-height: 36px; color: var(--ink); text-decoration: none; font-size: var(--step-small); }
+.legalToc a:hover { color: var(--gold); }
+.legalText { font-size: 1.0625rem; line-height: 1.65; overflow-wrap: anywhere; }
+.legalText p { margin: 0 0 0.85em; }
+.legalText h2 { font-family: var(--display); font-weight: 700; font-size: var(--step-lead); line-height: 1.2; margin: 2.4em 0 0.7em; scroll-margin-top: 6rem; }
+.legalText h2:first-child { margin-top: 0; }
+.legalText h3 { font-weight: 800; font-size: 1.125rem; margin: 1.8em 0 0.5em; }
+.legalText h4 { font-weight: 700; font-size: 1.0625rem; color: var(--gold); margin: 1.4em 0 0.35em; }
+.legalRow b { font-weight: 700; }
+.legalMore { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 1.5rem; }
+/* a lábléc jogi linkjei (főoldal) és az aloldalak alja */
+.footLegal { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.footLegal a { display: inline-flex; align-items: center; min-height: 44px; }
+.subFoot { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 2rem var(--margin) 2.5rem; font-size: var(--step-small); color: var(--muted); }
+.subFoot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
+.subFoot a:hover { color: var(--ink); }

@@ -24,6 +24,7 @@ import { getGameConfig, DEFAULT_GAME_LOGO } from '@/lib/gameConfig';
 import { navProps } from '@/weblap/lib/site';
 import { withBase, CALENDAR_PATHS } from '@/weblap/lib/basePath';
 import PreorderContact from '@/components/PreorderContact';
+import { LEGAL_PAGES } from '@/weblap/lib/legalPages';
 import s from '@/weblap/fooldal.module.css';
 
 const SHORT_DAYS = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
@@ -321,6 +322,7 @@ export default async function HomePage({ content, feed, previewBar = null, base 
           <div className={s.footLast}>
             {/* a szerkesztőfelületre nem mutat nyilvános link (a szerkesztők a naptár adminjának „Weboldal” gombjával érik el) */}
             {contact.imprint && <span>{contact.imprint}</span>}
+            <nav className={s.footLegal} aria-label="Jogi információk" data-jogi-linkek>{LEGAL_PAGES.map(p => <Link key={p.key} href={p.href}>{p.label}</Link>)}</nav>
           </div>
         </div>
       </footer>

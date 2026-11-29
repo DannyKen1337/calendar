@@ -1,0 +1,73 @@
+﻿ADATKEZELÉSI TÁJÉKOZTATÓ
+
+
+1. Az adatkezelő adatai
+
+Adatkezelő neve: Tavern DB Játékszervező Kft.
+Elérhetősége: 4024 Debrecen, Vígkedvű Mihály utca 41., email: taverndebrecen@gmail.com
+Az Adatkezelő adatvédelmi tisztviselőt nem jelölt ki.
+
+
+   2. Az Adatkezelő tevékenysége
+
+Az Adatkezelő az üzlethelyiségében harmadik fél által szervezett kártyajátékokat és társasjátékokat bonyolít, illetve a helyszínen játékokat és kiegészítő termékeket értékesít. Az Adatkezelő honlapot is üzemeltet, ahol webáruházat működtet, amelyen játékokat értékesít.
+
+
+      3. A kamerás megfigyeléssel összefüggő adatkezelés bemutatása, az adatkezelés célja
+Az Adatkezelő az üzlethelyiség, az ott található vagyontárgyak, valamint az üzletben tartózkodó személyek biztonságának elősegítése érdekében elektronikus megfigyelőrendszert (kamerarendszert) üzemeltet, amely képfelvételt rögzít, hangfelvételt azonban nem.
+A kamerarendszer az üzlethelyiség földszintjén és emeletén összesen 4, emeletenként 2 darab kamerából áll. A földszinten elhelyezett kamera a recepciós pultot és annak közvetlen környezetének megfigyelését szolgálja, míg a másik kamera a játékterületet figyeli meg. Az emeleten elhelyezett egyik kamera a lépcsővel szemközti területet, míg a másik kamera a raktár környezetét figyeli meg. A kamerák látómezeje nem terjed ki közterületre, szomszédos ingatlanra vagy más, az Adatkezelő használatán kívül eső területre., illetve nem figyeli a mosdó helyiséget, vagy annak a bejáratát. A kamerák folyamatos képrögzítést végeznek. 
+A kamerarendszer élőképe kizárólag az Adatkezelő képviseletére jogosult ügyvezetők részére, érhető el. Ennek célja, hogy az ügyvezetők – személyes távollétük esetén is – ellenőrizni tudják az üzlet biztonságos működését, valamint szükség esetén haladéktalanul észlelhessék az esetleges rendkívüli eseményeket vagy biztonsági incidenseket.
+Az adatkezelés célja az üzlethelyiség biztonságának támogatása, valamint az esetlegesen felmerülő jogellenes cselekmények és egyéb incidensek észlelésének elősegítése.
+Az adatkezelés célja továbbá az üzlethelyiségben tartózkodó személyek biztonságának a védelme, valamint az üzlethelyiségben található árukészlet, berendezések és egyéb vagyontárgyak védelme, a jogsértő cselekmények megelőzése, továbbá az esetlegesen bekövetkező káresemények és rendkívüli események dokumentálása.
+A kamerák felvételei egy, az üzlethelyiségben elhelyezett és elzárt helyen tárolt rögzítőegységen kerülnek tárolásra. A rendszer naplózza a felvételekhez történő hozzáféréseket és a felvételek megtekintését, ezáltal biztosítva a hozzáférések utólagos ellenőrizhetőségét.
+
+
+      4. Kezelt személyes adatok köre
+A kamerarendszer által rögzített képfelvételek, valamint az Érintettek képmása és a kamerák látóterében végzett tevékenysége.
+      5. Az adatkezelés jogalapja
+Az adatkezelés jogalapja a GDPR 6. cikk (1) bekezdés f) pontja alapján az Adatkezelő jogos érdeke.
+Az Adatkezelő jogos érdeke az üzlethelyiségben tartózkodó személyek biztonságának, valamint az üzlethelyiségben található árukészlet, berendezések és egyéb vagyontárgyak védelme, a jogsértő cselekmények megelőzése, továbbá az esetlegesen bekövetkező káresemények és rendkívüli események dokumentálása.
+Az Adatkezelő a kamerás megfigyeléssel összefüggő adatkezelés vonatkozásában érdekmérlegelési tesztet végzett, amelynek eredményeként megállapította, hogy a kamerarendszer üzemeltetéséhez fűződő jogos érdeke elsőbbséget élvez az Érintettek személyes adataik védelméhez fűződő érdekeivel, jogaival és szabadságaival szemben. Az érdekmérlegelési teszt az Érintettek számára az Adatkezelőnél hozzáférhető a taverndebrecen@gmail.com email címre küldendő elektronikus levélben történő igényléssel.
+      6. Az adatkezelés időtartama
+Az Adatkezelő a kamerafelvételeket a rögzítéstől számított 14napig őrzi meg. A megőrzési idő elteltével a felvételek automatikusan törlésre kerülnek azáltal, hogy a rendszer felülírja a korábbi felvételt, kivéve, ha a felvétel felhasználása folyamatban lévő hatósági, bírósági vagy egyéb eljárás lefolytatásához szükséges.
+      7. A személyes adatok címzettjei, a hozzáférésre jogosult személyek
+A kamerafelvételekhez kizárólag az Adatkezelő képviseletére jogosult személyek férhetnek hozzá, amennyiben ez a kamerarendszer működtetéséhez, valamely incidens kivizsgálásához, jogi igény előterjesztéséhez, érvényesítéséhez vagy védelméhez, illetve jogszabályi kötelezettség teljesítéséhez szükséges.
+A kamerarendszer a felvételekhez történő hozzáféréseket és a felvételek megtekintését naplózza, ezáltal biztosítva a hozzáférések utólagos ellenőrizhetőségét.
+      8. Adattovábbítás
+Az Adatkezelő a kamerafelvételeket harmadik személy részére nem továbbítja.
+Az Adatkezelő a kamerafelvételeket kizárólag jogszabályban meghatározott esetekben, hatósági megkeresésre vagy jogi kötelezettség teljesítése érdekében adhatja át az arra jogosult hatóságok vagy egyéb szervek részére.
+Az Adatkezelő a kamerafelvételeket nem továbbítja harmadik országba vagy nemzetközi szervezet részére.
+      9. Automatizált döntéshozatal és profilalkotás
+Az Adatkezelő a kamerafelvételek alapján automatizált döntéshozatalt vagy profilalkotást nem végez.
+      10. 5. Érintettek jogairól és a jogorvoslatról való tájékoztatás
+Önt a személyes adatai kezelésével összefüggésben, a GDPR 12-22 cikkei alapján az alábbi jogok illetik meg.
+Hozzáféréshez való jog (GDPR 15. cikk):
+Ön jogosult tájékoztatást kérni arról, hogy az Adatkezelő kezeli-e az Önre vonatkozó személyes adatokat, és amennyiben igen, jogosult megismerni a kezelt személyes adatokat, valamint az adatkezelés lényeges körülményeit. Ennek keretében Ön jogosult különösen tájékoztatást kapni az adatkezelés céljáról, jogalapjáról, az Érintett személyes adatok kategóriáiról, a címzettekről vagy címzettek kategóriáiról, a tárolás tervezett időtartamáról, az Érintetti jogokról, valamint arról, hogy történik-e automatizált döntéshozatal. Ön jogosult továbbá arra is, hogy az Adatkezelőtől másolatot kérjen az Önre vonatkozóan kezelt személyes adatokról. A kamerafelvételekhez való hozzáférés biztosítása során az Adatkezelő figyelembe veszi más Érintettek személyes adatok védelméhez fűződő jogait is. Erre tekintettel előfordulhat, hogy a hozzáférés biztosítása vagy a felvételről készült másolat kiadása más Érintettek jogainak védelme érdekében nem teljeskörűen teljesíthető.
+
+
+Helyesbítéshez való jog (GDPR 16. cikk):
+Ön jogosult kérni az Önre vonatkozó pontatlan személyes adatok indokolatlan késedelem nélküli helyesbítését. Figyelemmel az adatkezelés céljára, Ön jogosult kérni a hiányos személyes adatok kiegészítését is.
+Törléshez való jog („az elfeledtetéshez való jog”, GDPR 17. cikk):
+Ön jogosult kérni személyes adatainak törlését különösen akkor, ha a személyes adatokra már nincs szükség abból a célból, amelyből azokat kezelték, ha az adatkezelés hozzájáruláson alapul és Ön a hozzájárulását visszavonja, ha az adatkezelés jogellenes, vagy ha az adatkezeléssel szemben tiltakozik és nincs elsőbbséget élvező jogszerű ok az adatkezelésre. A törléshez való jog nem gyakorolható minden esetben, így különösen akkor nem, ha az adatkezelés jogi kötelezettség teljesítéséhez, jogi igények előterjesztéséhez, érvényesítéséhez vagy védelméhez szükséges.
+Az adatkezelés korlátozásához való jog (GDPR 18. cikk):
+Ön jogosult kérni az adatkezelés korlátozását különösen akkor, ha vitatja a személyes adatok pontosságát, vagy ha az adatkezelés jogellenes, de a törlés helyett az adatok felhasználásának korlátozását kéri. Korlátozás esetén az Adatkezelő a személyes adatokat – a tárolás kivételével – kizárólag az Ön hozzájárulásával, illetve jogi igények előterjesztése, érvényesítése vagy védelme érdekében kezelheti.
+Tiltakozáshoz való jog (GDPR 21. cikk):
+Amennyiben a személyes adatok kezelése a GDPR 6. cikk (1) bekezdés f) pontja szerinti jogos érdeken alapul, Ön jogosult saját helyzetével kapcsolatos okokból bármikor tiltakozni személyes adatainak kezelése ellen. Tiltakozás esetén az Adatkezelő az adatkezelést megszünteti, kivéve, ha bizonyítja, hogy az adatkezelést olyan kényszerítő erejű jogos ok indokolja, amely elsőbbséget élvez az Ön érdekeivel, jogaival és szabadságaival szemben, vagy amely jogi igények előterjesztéséhez, érvényesítéséhez vagy védelméhez kapcsolódik.
+Adathordozhatósághoz való jog (GDPR 20. cikk):
+Amennyiben az adatkezelés az Ön hozzájárulásán vagy szerződés teljesítésén alapul, és az adatkezelés automatizált módon történik, Ön jogosult arra, hogy az Önre vonatkozó, Ön által az Adatkezelő rendelkezésére bocsátott személyes adatokat tagolt, széles körben használt, géppel olvasható formátumban megkapja, valamint jogosult arra is, hogy ezeket az adatokat egy másik adatkezelő részére továbbítsa.
+A hozzájárulás visszavonásához való jog (GDPR 7. cikk (3) bekezdés)
+Amennyiben az adatkezelés az Ön hozzájárulásán alapul, Ön jogosult arra, hogy hozzájárulását bármikor visszavonja. A hozzájárulás visszavonása nem érinti a visszavonást megelőzően végzett adatkezelés jogszerűségét.
+A fent felsorolt Érintetti jogok gyakorlásának feltételeit, korlátait és esetleges kizáró okait a GDPR, valamint az egyéb alkalmazandó jogszabályok határozzák meg. Ennek megfelelően előfordulhat, hogy az Adatkezelő egy Érintetti kérelemnek nem, vagy csak részben tud eleget tenni, amennyiben az adatkezelés jogi kötelezettség teljesítéséhez szükséges, vagy az adatok további kezelése jogszabályi előírás alapján kötelező.
+Automatizált döntéshozatal és profilalkotás
+Az Adatkezelő az adatkezelési tevékenységei során nem alkalmaz kizárólag automatizált adatkezelésen alapuló döntéshozatalt, valamint nem végez a GDPR 22. cikke szerinti profilalkotást.
+
+
+Jogorvoslati lehetőségről szóló tájékoztatás
+Amennyiben Ön Érintetti jogaival kíván élni, kérjük, vegye fel a kapcsolatot az Adatkezelővel a jelen tájékoztatóban megjelölt elérhetőségeken. Az Adatkezelő a kérelmeket a GDPR 12. cikk (3) bekezdése alapján indokolatlan késedelem nélkül, de legkésőbb a kérelem beérkezésétől számított egy hónapon belül bírálja el. Indokolt esetben e határidő további két hónappal meghosszabbítható, amelyről az Adatkezelő az Érintettet a késedelem okának megjelölésével tájékoztatja.
+Amennyiben megítélése szerint személyes adatainak kezelése sérti a GDPR rendelkezéseit, jogosult panaszt benyújtani a felügyeleti hatósághoz:
+Nemzeti Adatvédelmi és Információszabadság Hatóság 
+Székhely: 1055 Budapest, Falk Miksa utca 9–11. 
+Postacím: 1363 Budapest, Pf. 9. 
+Telefon: +36 (1) 391-1400 E-mail: ugyfelszolgalat@naih.hu 
+Honlap: www.naih.hu
+Ön a GDPR 79. cikke alapján bírósági jogorvoslatra is jogosult, amennyiben megítélése szerint személyes adatainak kezelése sérti a GDPR rendelkezéseit, illetve, ha az Adatkezelő nem teljesíti az Érintetti joggyakorlással kapcsolatos kötelezettségeit. A per – a polgári perrendtartásról szóló 2016. évi CXXX. törvény rendelkezéseinek megfelelően – az Adatkezelő székhelye szerint illetékes törvényszék, illetve az Ön lakóhelye vagy tartózkodási helye szerint illetékes törvényszék előtt is megindítható.

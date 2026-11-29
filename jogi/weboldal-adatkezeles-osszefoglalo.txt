@@ -1,0 +1,85 @@
+A WEBOLDAL ÉS A NAPTÁR ADATKEZELÉSE – ÖSSZEFOGLALÓ AZ ADATKEZELÉSI TÁJÉKOZTATÓ KIEGÉSZÍTÉSÉHEZ
+(a rendszer tényleges működése alapján, 2026. november 29.)
+
+A mostani adatkezelési tájékoztató csak a kamerás megfigyelést írja le. A www.tavern.hu weboldal és a hozzá tartozó naptár (versenyjelentkezés, előrendelés, asztalfoglalás, ligák, üzenetek) az alábbi személyes adatokat kezeli. Ez műszaki összefoglaló, nem jogi szöveg: a tájékoztató megfelelő részeihez (cél, jogalap, megőrzési idő, címzettek) ad tényeket. A jogalapot és a végleges megfogalmazást a tájékoztató írója határozza meg.
+
+Az adatokat a weboldal ugyanaz az adatkezelő kezeli (TAVERN DB Kft.), ha a három bolt (Tavern Debrecen, JátékCéh, Tavern Miskolc) nem ugyanahhoz a céghez tartozik, ezt külön rendezni kell.
+
+
+1. VERSENYJELENTKEZÉS (naptár, /naptar, esemény oldala)
+- Adatok: felhasználónév (becenév), teljes név, e-mail cím. A szervező kézzel is felvehet jelentkezőt (név, e-mail nélkül is).
+- Cél: a jelentkezés nyilvántartása, létszám, várólista, a jelentkezés visszaigazolása e-mailben, leiratkozási link.
+- Megjelenik: a jelentkezők neve nem nyilvános; a szervezők látják (két jogosultsági szint: az 1. szinten csak a név, a 2. szinten az e-mail cím is).
+- Megjelenés rögzítése (check-in): ki jelent meg az eseményen.
+- Megőrzés: az esemény után 2 hónapig, utána automatikusan törlődik. A megjelenési előzmény 1 évig marad.
+
+2. JÁTÉKOS-NYILVÁNTARTÁS (csak a szervezőknek)
+- Játékonként a jelentkezésekből automatikusan bővülő lista: név, felhasználónév, e-mail cím, Pokémon Player ID, Riftbound idézőnév, megjegyzés, hány eseményen vett részt, első és utolsó részvétel.
+- Megőrzés: jelenleg nincs automatikus törlés (csak kézzel törölhető). Megőrzési időt meg kell határozni.
+
+3. LIGÁK (ranglista)
+- A Pokémon versenyszoftver (TOM) fájljából: teljes név, Pokémon Play! azonosító (POP ID), születési dátum. A One Piece eredményfájlból: Bandai tagsági szám, felhasználónév. Pontok, eredmények.
+- Nyilvános: a ranglistán csak rövidített név (pl. „K. Levente”) és a pontszám. A teljes név, az azonosító és a születési dátum csak a szervezőknek látszik.
+- Megőrzés: a liga játékosa 12 hónap részvétel nélkül automatikusan törlődik.
+
+4. ELŐRENDELÉS (/elorendeles)
+- Adatok: név, e-mail cím, telefonszám, a rendelt termék és darabszám, az átvétel boltja.
+- Cél: az előrendelés nyilvántartása, visszaigazoló e-mail, értesítés, amikor a termék megérkezett.
+- „Megveszem most” (ha a termékhez van fizetési link): a látogató a Stripe fizetési oldalára kerül; a Stripe megkapja az e-mail címet (előre kitöltve) és az előrendelés azonosítóját. A fizetést a Stripe kezeli, a weboldal bankkártyaadatot nem lát és nem tárol.
+- Megőrzés: a termék lezárása után 6 hónapig, utána automatikusan törlődik.
+
+5. ASZTALFOGLALÁS (/asztalfoglalas)
+- Adatok: név, e-mail cím, telefonszám, bolt, nap, időpont, létszám, megjegyzés.
+- Cél: a foglalás elbírálása és visszaigazolása.
+- Megőrzés: a foglalás napja után 2 hónapig, utána automatikusan törlődik.
+
+6. KAPCSOLATFELVÉTEL („Írj nekünk”, „Kérdésed van?”)
+- Adatok: név, e-mail cím, az üzenet szövege. Nem a weboldal adatbázisába kerül, hanem e-mailben a bolt postafiókjába megy (tavern.naptar@gmail.com).
+- A postafiók leveleit a rendszer beolvassa a szervezői felületre („Beérkezett levelek”), ott a jogosult szervezők látják és válaszolhatnak.
+- Megőrzés: a beolvasott levelek 12 hónap után automatikusan törlődnek a rendszerből (a Gmail-fiókban a Gmail beállításai szerint maradnak).
+
+7. ÜZENETEK A SZERVEZŐKTŐL
+- A szervező a jelentkezőknek és az előrendelőknek a rendszeren keresztül írhat e-mailt (a szervező a címet nem látja). A válaszok a postafiókba érkeznek.
+- Megőrzés: az üzenetváltás az utolsó üzenet után 12 hónapig.
+
+8. JELENTKEZÉS LEMONDÁSA, FEKETELISTA
+- Hírlevél nincs. A jelentkezést visszaigazoló e-mailben egy link van, amellyel a jelentkező lemondhatja a jelentkezését (egyedi, csak neki szóló kód).
+- Feketelista: a tulajdonos letilthat e-mail címet (pl. visszaélés miatt), erről a címről nem lehet jelentkezni. Jelenleg nincs automatikus törlés.
+
+9. GALÉRIA ÉS HÍREK
+- A Galériában eseményekről készült fotók, amelyeken a résztvevők felismerhetők lehetnek (képmás). A fotók az ImgBB képtárhelyen vannak, és a weboldalon nyilvánosak.
+- A Hírek részben a boltok saját Facebook-oldalainak posztjai jelennek meg. A posztok képeit a látogató böngészője közvetlenül a Facebook (Meta) szervereiről tölti be, így a Meta látja a látogató IP-címét.
+
+10. SZERVEZŐI FIÓKOK
+- Felhasználónév, e-mail cím, teljes név (nem kötelező), jelszó (csak titkosított formában), jogosultságok, utolsó belépés.
+- Telefonos értesítés (ha a szervező bekapcsolja): az eszköz értesítési címe (Google, Apple, Mozilla vagy Microsoft értesítési szolgáltatása).
+- Napló: ki mit módosított (pl. esemény, előrendelés, liga pontok). Megőrzés: 12 hónap.
+
+11. BIZTONSÁG, SÜTIK, TECHNIKAI ADATOK
+- Belépési süti (csak a szervezőknek): a bejelentkezés fenntartásához, 14 napig érvényes. A rejtett admin felület „kapu” sütije: 400 napig.
+- „Friss adat” süti: írás után 1 percig, hogy a látogató a friss adatot lássa. Technikai süti.
+- A böngészőben (localStorage / sessionStorage) tárolt beállítások: a választott naptárnézet és bolt, a betöltőképernyő megjelenése. Ezek nem hagyják el a látogató gépét.
+- Nincs analitika, nincs hirdetési vagy követő süti.
+- IP-cím: a visszaélések elleni korlátozáshoz (pl. hány jelentkezés vagy belépési próbálkozás jön egy címről), rövid ideig (15 perc – 24 óra), utána automatikusan törlődik. A hibás belépési próbálkozásnál az IP-cím is mentődik, ugyanilyen rövid ideig.
+- Az e-mail cím ellenőrzése: a rendszer megnézi, hogy a megadott e-mail domain fogad-e levelet (DNS-lekérdezés). Levelet nem küld és adatot nem ad át.
+
+12. MENTÉSEK
+- Napi teljes mentés a tulajdonos Google Drive-jára (jelszavak nélkül), a legutóbbi 30 nap mentése marad.
+- A heti takarítás előtt az éppen törlendő adatok külön mentésbe kerülnek a Google Drive-ra. FIGYELEM: ezek a mentések jelenleg nem törlődnek automatikusan, vagyis a rendszerből már törölt adatok a Drive-on határozatlan ideig megmaradnak. El kell dönteni, meddig maradjanak (pl. 30 nap vagy 1 év), és ezt a tájékoztatóban is rögzíteni.
+
+13. KÜLSŐ SZOLGÁLTATÓK (ADATFELDOLGOZÓK), AKIKNÉL AZ ADATOK MEGFORDULNAK
+- Vercel Inc. (USA): a weboldal tárhelye és futtatása (a szerver Frankfurtban fut). A kérések technikai naplója (pl. IP-cím) rövid ideig nála marad.
+- MongoDB Inc. – MongoDB Atlas, a Microsoft Azure hollandiai adatközpontjában: az adatbázis (minden fenti adat).
+- Google LLC / Google Ireland: Gmail (az e-mailek küldése és fogadása, tavern.naptar@gmail.com), Google Drive (mentések), Google Térkép (a boltok térképe, csak ha a látogató megnyitja).
+- ImgBB: a feltöltött képek (események képei, Galéria, hírek).
+- Meta Platforms: a Facebook-posztok megjelenítése (a weboldal a boltok saját oldalainak posztjait olvassa; a látogatóról a Meta csak az IP-címet látja a képek betöltésekor).
+- Stripe: a „Megveszem most” fizetés.
+- Riftbound (RGN) eseményoldal: a külső oldalon jelentkezők nevét a rendszer naponta átveszi a létszám és a liga miatt.
+- Amerikai szolgáltatók (Vercel, Google, Meta, Stripe, MongoDB): harmadik országba történő adattovábbítás, ezt a tájékoztatóban jelezni kell (pl. EU–USA adatvédelmi keretrendszer, általános szerződési feltételek).
+
+14. NYITOTT KÉRDÉSEK A TÁJÉKOZTATÓ ÍRÓJÁNAK
+- A Drive-on lévő takarítási mentések megőrzési ideje (12. pont).
+- A játékos-nyilvántartás és a feketelista megőrzési ideje (2. és 8. pont).
+- A Galéria fotóinak jogalapja és a kérésre történő eltávolítás módja (9. pont).
+- A három bolt mögötti cég(ek) adatai, ha nem mind a TAVERN DB Kft.-é.
+- Az impresszumban és az ÁSZF-ben a tárhelyszolgáltató ma a Vercel Inc., nem a DomainTank (a DomainTank a levelezést adja).
