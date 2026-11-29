@@ -10,7 +10,7 @@ import s from '@/weblap/fooldal.module.css';
 //  - a ma futó esemény „Most zajlik”, a 3 órán belül kezdődő „Hamarosan kezdődik” (telefonon „Hamarosan”) jelzést kap lüktető ponttal, a pontos idő a felugró címben (percenként frissül).
 // stores: [{ id, name, street, logo }]; events: [{ id, store, name, game, category, logo, href, date, day, time, full, seats }];
 // games: [{ category, label }] a héten szereplő játékok; allLabel: a „Minden játék” felirat
-const RUNNING_MIN = 4 * 60; // ennyi ideig számít „most zajlik”-nak egy esemény a kezdése után
+const RUNNING_MIN = 3 * 60; // ennyi ideig számít „most zajlik”-nak egy esemény a kezdése után (a felhasználó kérése, 2026-11-29: kb. 3 óra)
 const SOON_MIN = 3 * 60;
 const reduce = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';

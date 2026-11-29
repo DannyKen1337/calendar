@@ -13,11 +13,14 @@ const bp = (offsetMin) => {
 // a „most zajló” esemény fél órája kezdődött, de legkorábban ma éjfélkor (a program a mai naptól mutat: éjfél után a
 // tegnap 23:45-kor kezdődött esemény már nem látszana)
 const sinceMidnight = (() => { const [h, m] = bp(0).slice(11).split(':').map(Number); return h * 60 + m; })();
+const LATE = sinceMidnight >= 200;
 await db.collection('tournaments').insertMany([
   { name: 'Pokémon klubnap', date: bp(-Math.min(30, sinceMidnight)), category: 'Pokémon TCG', store: 'debrecen', max_players: 16, current_players: 13, is_open: true, createdAt: new Date() },
   { name: 'Magic Szerda', date: bp(90), category: 'Magic: The Gathering', store: 'debrecen', max_players: 8, current_players: 2, is_open: true, createdAt: new Date() },
   { name: 'Fantasista Fight Night', date: bp(26 * 60), category: 'One Piece Card Game', store: 'debrecen', max_players: 16, current_players: 16, is_open: true, createdAt: new Date() },
   { name: 'Pokémon BO1 verseny', date: bp(50 * 60), category: 'Pokémon TCG', store: 'miskolc', max_players: 24, current_players: 6, is_open: true, createdAt: new Date() },
+  // 3 óránál régebben kezdődött: már nem „Most zajlik” (csak ha a mai napból van már 3 óra 20 perc)
+  ...(LATE ? [{ name: 'Délutáni Lorcana', date: bp(-200), category: 'Disney Lorcana', store: 'debrecen', max_players: 16, current_players: 13, is_open: true, createdAt: new Date() }] : []),
 ]);
 await db.collection('leagues').insertOne({ category: 'Riftbound', name: 'Riftbound liga', autoStores: ['debrecen'], published: { at: new Date(), rows: [
   { playerId: 'a', nickname: 'Jinx', rank: 1, points: 20, delta: 15, rankChange: 1 },
@@ -49,6 +52,10 @@ try {
   ok(live.some(([k, t]) => k === 'run' && t === 'Most zajlik'), `a fél órája kezdődött esemény: „Most zajlik” (${JSON.stringify(live)})`);
   ok(live.some(([k, t, title]) => k === 'soon' && t === 'Hamarosan kezdődik' && /^1 óra (2\d|30) perc múlva$/.test(title)), 'a másfél óra múlva kezdődő: „Hamarosan kezdődik”, a felugró címben „1 óra 30 perc múlva”');
   ok(await p.$eval('[data-elo] i', i => getComputedStyle(i, '::after').animationName !== 'none'), 'lüktető pont');
+  if (LATE) {
+    const lateTag = await p.$$eval('[data-esemeny]', els => els.filter(e => e.textContent.includes('Délutáni Lorcana')).map(e => e.querySelector('[data-elo]')?.dataset.elo || 'nincs'));
+    ok(lateTag.length === 1 && lateTag[0] === 'nincs', `a 3 óra 20 perce kezdődött esemény már nem „Most zajlik” (${lateTag.join(',')})`);
+  }
   await p.screenshot({ path: `${SHOTS}mozgas-program.jpg`, quality: 60 });
 
   // játékszűrő: a maradók elcsúsznak, az újak beúsznak
@@ -60,7 +67,7 @@ try {
   ok(moving > 0 && names.length === 2 && names.every(n => /Pokémon/.test(n)), `szűréskor a sorok animálnak, utána csak a Pokémon események (${moving} mozgó, ${names.join(', ')})`);
   await p.evaluate(() => [...document.querySelectorAll('#program [role="group"] button')].find(x => x.textContent === 'Minden játék').click());
   await wait(900);
-  ok((await p.$$('[data-esemeny]')).length === 4 && (await p.$$eval('[data-telitettseg] i', els => els.every(i => getComputedStyle(i).transform !== 'matrix(0, 0, 0, 1, 0, 0)'))), 'visszaváltva minden esemény, a sávok teliek (az újra megjelenő boltnál is)');
+  ok((await p.$$('[data-esemeny]')).length === (LATE ? 5 : 4) && (await p.$$eval('[data-telitettseg] i', els => els.every(i => getComputedStyle(i).transform !== 'matrix(0, 0, 0, 1, 0, 0)'))), 'visszaváltva minden esemény, a sávok teliek (az újra megjelenő boltnál is)');
 
   // a bolt „Nyitva”: lüktető pont és a zárásig hátralévő idő
   const status = await p.$$eval('#boltok [data-nyitvatartas] > span:first-child', els => els.map(e => e.textContent));
