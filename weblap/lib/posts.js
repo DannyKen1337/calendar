@@ -1,17 +1,20 @@
 // A hírek: a kézzel kirakott bejegyzések (website_posts) és a Facebookról / Instagramról behúzott posztok egy listában.
 // A behúzott posztokat a szerkesztő elrejtheti vagy kiemelheti (website_post_flags, kulcs: "facebook:<id>").
-// A kiemelt hírek elöl állnak, a többi a dátum szerint, legújabb elöl.
+// A kiemelt hírek elöl állnak (a kiemelés lejáratáig: pinnedUntil, lib/pinDuration.js), a többi a dátum szerint, legújabb elöl.
 //
 // Előnézet és éles oldal: a szerkesztőfelület a munkapéldányt írja (website_posts, website_post_flags); az éles oldal
 // a kirakott másolatot olvassa (website_posts_live, website_post_flags_live). Kirakáskor a munkapéldány átmásolódik.
 //
-// website_posts: { title, text, image, link, date, published, pinned, createdBy, createdAt, updatedBy, updatedAt }
+// website_posts: { title, text, image, link, date, published, pinned, pinnedUntil, createdBy, createdAt, updatedBy, updatedAt }
 import 'server-only';
 import { fromOldOrigin } from '@/weblap/lib/content';
 import { ObjectId } from 'mongodb';
 import { getTavernDb, hasDatabase } from '@/weblap/lib/db';
 import { cachedPublic, TAG } from '@/lib/publicCache';
 import { getFacebookPosts, getInstagramPosts } from '@/weblap/lib/social';
+import { isPinActive } from '@/weblap/lib/pinDuration';
+
+const untilIso = (d) => (d ? new Date(d).toISOString() : null);
 
 export const SOURCE_NAMES = { manual: 'Tavern', facebook: 'Facebook', instagram: 'Instagram' };
 
@@ -25,7 +28,8 @@ const manualPost = (p) => ({
   url: fromOldOrigin(p.link) || null, // a régi vercel.app címre mutató link az új címre
   date: new Date(p.date).toISOString(),
   published: !!p.published,
-  pinned: !!p.pinned,
+  pinned: isPinActive(p),
+  pinnedUntil: untilIso(p.pinnedUntil),
   hidden: false,
 });
 
@@ -64,7 +68,7 @@ async function loadAll({ includeDrafts, preview }) {
   const social = [...facebook, ...instagram].map(p => {
     const key = `${p.source}:${p.id}`;
     const f = flagByKey.get(key);
-    return { ...p, key, title: '', published: true, pinned: !!f?.pinned, hidden: !!f?.hidden };
+    return { ...p, key, title: '', published: true, pinned: isPinActive(f), pinnedUntil: untilIso(f?.pinnedUntil), hidden: !!f?.hidden };
   });
   return [...manual.map(manualPost), ...social]
     .sort((a, b) => (b.pinned - a.pinned) || b.date.localeCompare(a.date));
@@ -101,7 +105,7 @@ export async function getManualPost(id, { preview = false } = {}) {
 
 // A hírek eltérései a kirakott állapottól: { added: [cím], changed: [cím], removed: [cím], flags: szám }
 const POST_FIELDS = ['title', 'text', 'image', 'link', 'published', 'pinned'];
-const samePost = (a, b) => POST_FIELDS.every(k => (a[k] ?? null) === (b[k] ?? null)) && new Date(a.date).getTime() === new Date(b.date).getTime();
+const samePost = (a, b) => POST_FIELDS.every(k => (a[k] ?? null) === (b[k] ?? null)) && new Date(a.date).getTime() === new Date(b.date).getTime() && untilIso(a.pinnedUntil) === untilIso(b.pinnedUntil);
 export async function pendingPosts(db) {
   await ensureStaging(db);
   const [work, live, wf, lf] = await Promise.all([
@@ -110,7 +114,7 @@ export async function pendingPosts(db) {
   ]);
   const liveById = new Map(live.map(p => [String(p._id), p]));
   const workIds = new Set(work.map(p => String(p._id)));
-  const flagKey = (f) => `${f._id}:${!!f.hidden}:${!!f.pinned}`;
+  const flagKey = (f) => `${f._id}:${!!f.hidden}:${!!f.pinned}:${untilIso(f.pinnedUntil)}`;
   const liveFlags = new Set(lf.map(flagKey));
   return {
     added: work.filter(p => !liveById.has(String(p._id))).map(p => p.title),

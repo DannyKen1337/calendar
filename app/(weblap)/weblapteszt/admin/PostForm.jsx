@@ -3,12 +3,14 @@ import { useActionState, useState } from 'react';
 import { savePostAction } from './actions';
 import { compressImage } from '@/weblap/lib/compressImage';
 import { withBase } from '@/weblap/lib/basePath';
+import { PIN_OPTIONS, DEFAULT_PIN_DAYS, pinLabel } from '@/weblap/lib/pinDuration';
 
-// Új hír, vagy egy meglévő szerkesztése (post: { id, title, text, link, image, date, published, pinned })
+// Új hír, vagy egy meglévő szerkesztése (post: { id, title, text, link, image, date, published, pinned, pinnedUntil })
 export default function PostForm({ s, post, nowLocal }) {
   const [state, action, pending] = useActionState(savePostAction, null);
   const v = state?.values || {};
   const pick = (k, fallback) => (k in v ? v[k] : fallback);
+  const [pinned, setPinned] = useState(pick('pinned', post?.pinned || false));
   const [preview, setPreview] = useState(null);
   const [fileName, setFileName] = useState('');
   const [prep, setPrep] = useState(null); // { busy } | { error } – a kiválasztott kép tömörítése
@@ -78,7 +80,16 @@ export default function PostForm({ s, post, nowLocal }) {
       </div>
       <div className={s.checks}>
         <label className={s.check}><input type="checkbox" name="published" defaultChecked={pick('published', post ? post.published : true)} /> Megjelenik az oldalon (ha kikapcsolod, félreteszi: nem látszik)</label>
-        <label className={s.check}><input type="checkbox" name="pinned" defaultChecked={pick('pinned', post?.pinned || false)} /> Kiemelt (a hírek elejére kerül)</label>
+        <label className={s.check}><input type="checkbox" name="pinned" checked={pinned} onChange={e => setPinned(e.target.checked)} /> Kiemelt (a megadott ideig a hírek elejére kerül, utána megint a legújabb)</label>
+        {pinned && (
+          <label className={s.pinChoice} data-kiemeles-ideje>
+            <span>Meddig:</span>
+            <select name="pinDays" defaultValue={pick('pinDays', post?.pinned ? 'keep' : String(DEFAULT_PIN_DAYS))}>
+              {post?.pinned && <option value="keep">Marad ({pinLabel(post.pinnedUntil)})</option>}
+              {PIN_OPTIONS.map(o => <option key={o.days} value={o.days}>{o.label}</option>)}
+            </select>
+          </label>
+        )}
       </div>
       {state?.error && <p className={s.error} role="alert">{state.error}</p>}
       <div className={s.actions}>

@@ -14,6 +14,7 @@ import ContentEditor from './ContentEditor';
 import ConfirmButton from './ConfirmButton';
 import { logoutAction, deletePostAction, toggleAction, resetContentAction, publishAction } from './actions';
 import s from './admin.module.css';
+import { PIN_OPTIONS, DEFAULT_PIN_DAYS, pinLabel } from '@/weblap/lib/pinDuration';
 
 export const metadata = { title: 'Weblap szerkesztése – Tavern', robots: { index: false, follow: false } };
 
@@ -50,6 +51,19 @@ const Toggle = ({ k, field, value, children }) => (
     <input type="hidden" name="field" value={field} />
     <input type="hidden" name="value" value={value ? '1' : '0'} />
     <button className={s.small}>{children}</button>
+  </form>
+);
+
+// Kiemelés a választott ideig (utána magától visszaáll: a legújabb poszt elöl)
+const PinForm = ({ k }) => (
+  <form action={toggleAction} className={s.pinForm} data-kiemeles>
+    <input type="hidden" name="key" value={k} />
+    <input type="hidden" name="field" value="pinned" />
+    <input type="hidden" name="value" value="1" />
+    <select name="days" defaultValue={String(DEFAULT_PIN_DAYS)} aria-label="Meddig legyen kiemelve" className={s.pinSelect}>
+      {PIN_OPTIONS.map(o => <option key={o.days} value={o.days}>{o.label}</option>)}
+    </select>
+    <button className={s.small}>Kiemelés</button>
   </form>
 );
 
@@ -172,7 +186,7 @@ export default async function Admin({ searchParams }) {
   if (typeof szerkeszt === 'string' && ObjectId.isValid(szerkeszt) && szerkeszt.length === 24) {
     const db = await getTavernDb();
     const p = await db.collection('website_posts').findOne({ _id: new ObjectId(szerkeszt) });
-    if (p) editing = { id: String(p._id), title: p.title, text: p.text, link: p.link || '', image: p.image || '', date: toLocalInput(new Date(p.date)), published: !!p.published, pinned: !!p.pinned };
+    if (p) editing = { id: String(p._id), title: p.title, text: p.text, link: p.link || '', image: p.image || '', date: toLocalInput(new Date(p.date)), published: !!p.published, pinned: !!p.pinned && (!p.pinnedUntil || new Date(p.pinnedUntil) > new Date()), pinnedUntil: p.pinnedUntil ? new Date(p.pinnedUntil).toISOString() : null };
   }
 
   return (
@@ -201,7 +215,7 @@ export default async function Admin({ searchParams }) {
             <span className={social.facebook ? s.on : s.off}>Facebook {social.facebook ? 'bekötve' : 'nincs bekötve'}</span>
             <span className={social.instagram ? s.on : s.off}>Instagram {social.instagram ? 'bekötve' : 'nincs bekötve'}</span>
           </p>
-          <p className={s.muted}>A Facebook- és Instagram-posztok maguktól jönnek. Ezeket elrejtheted vagy kiemelheted, a sajátokat szerkesztheted is. Az oldalon az első 8 látszik.</p>
+          <p className={s.muted}>A Facebook- és Instagram-posztok maguktól jönnek. Ezeket elrejtheted vagy kiemelheted, a sajátokat szerkesztheted is. Az oldalon az első 8 látszik. A legújabb poszt magától kerül előre, nagyban; ha egyet kiemelsz, a megadott ideig az áll elöl, utána megint a legújabb.</p>
           {posts.length ? (
             <ul className={s.list}>
               {posts.map(p => (
@@ -214,7 +228,7 @@ export default async function Admin({ searchParams }) {
                     <p className={s.itemMeta}>
                       <span className={s.chip}>{SOURCE_NAMES[p.source]}</span>
                       {postDate(p.date)}
-                      {p.pinned && <span className={s.flag}>Kiemelt</span>}
+                      {p.pinned && <span className={s.flag} data-kiemelve>Kiemelt, {pinLabel(p.pinnedUntil)}</span>}
                       {!p.published && <span className={s.flag}>Nem jelenik meg</span>}
                       {p.hidden && <span className={s.flag}>Elrejtve</span>}
                     </p>
@@ -224,7 +238,7 @@ export default async function Admin({ searchParams }) {
                     {p.source === 'manual' ? (
                       <>
                         <a className={s.small} href={withBase(`/admin?szerkeszt=${p.id}#urlap`)}>Szerkesztés</a>
-                        <Toggle k={p.key} field="pinned" value={!p.pinned}>{p.pinned ? 'Kiemelés le' : 'Kiemelés'}</Toggle>
+                        {p.pinned ? <Toggle k={p.key} field="pinned" value={false}>Kiemelés le</Toggle> : <PinForm k={p.key} />}
                         <Toggle k={p.key} field="published" value={!p.published}>{p.published ? 'Elrejtés' : 'Megjelenítés'}</Toggle>
                         <form action={deletePostAction}>
                           <input type="hidden" name="id" value={p.id} />
@@ -234,7 +248,7 @@ export default async function Admin({ searchParams }) {
                     ) : (
                       <>
                         <a className={s.small} href={p.url} target="_blank" rel="noopener noreferrer">Megnyitás ↗</a>
-                        <Toggle k={p.key} field="pinned" value={!p.pinned}>{p.pinned ? 'Kiemelés le' : 'Kiemelés'}</Toggle>
+                        {p.pinned ? <Toggle k={p.key} field="pinned" value={false}>Kiemelés le</Toggle> : <PinForm k={p.key} />}
                         <Toggle k={p.key} field="hidden" value={!p.hidden}>{p.hidden ? 'Megjelenítés' : 'Elrejtés'}</Toggle>
                       </>
                     )}

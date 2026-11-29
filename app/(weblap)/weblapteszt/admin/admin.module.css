@@ -131,6 +131,13 @@
 .itemActions form { display: contents; }
 .itemActions .small { background: var(--surface); }
 .itemActions .small:hover { background: var(--line); }
+/* kiemelés időtartammal: választó + gomb egy párban */
+.pinForm { display: inline-flex !important; gap: 2px; }
+.pinSelect { min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px 0 0 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+.pinSelect:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pinForm .small { border-radius: 0 999px 999px 0; }
+.pinChoice { display: inline-flex; align-items: center; gap: 8px; margin-left: 30px; }
+.pinChoice select { min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--raised); color: var(--ink); font: inherit; }
 
 /* Képek rácsban (Galéria, Főoldali fotók) */
 .photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }

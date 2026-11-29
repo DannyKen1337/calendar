@@ -13,6 +13,7 @@ import { withBase } from '@/weblap/lib/basePath';
 import { saveTab, resetTab } from '@/weblap/lib/content';
 import { tabByKey, isEditableTab } from '@/weblap/lib/contentSchema';
 import { getPendingChanges, publishAll, discardAll } from '@/weblap/lib/staging';
+import { parsePinDays, pinUntil, pinLabel } from '@/weblap/lib/pinDuration';
 
 // A weboldal minden oldala (a route group is a cache-címke része); csak kirakáskor kell
 // a kirakott tartalom gyorsítótára (lib/publicCache.js) és az oldalak
@@ -98,8 +99,9 @@ export async function savePostAction(_prev, formData) {
   const removeImage = formData.get('removeImage') === 'on';
   const published = formData.get('published') === 'on';
   const pinned = formData.get('pinned') === 'on';
+  const pinDays = String(formData.get('pinDays') || '');
   const date = formData.get('date') ? budapestToDate(formData.get('date')) : new Date();
-  const values = { title, text, link, imageUrl, date: String(formData.get('date') || ''), published, pinned };
+  const values = { title, text, link, imageUrl, date: String(formData.get('date') || ''), published, pinned, pinDays };
 
   if (!title) return { error: 'A cím kötelező.', values };
   if (title.length > 140) return { error: 'A cím legfeljebb 140 karakter lehet.', values };
@@ -117,10 +119,15 @@ export async function savePostAction(_prev, formData) {
 
   const db = await getTavernDb();
   const posts = db.collection('website_posts');
-  const doc = { title, text, link: link || null, image, date, published, pinned, updatedBy: editor.username, updatedAt: new Date() };
+  const doc = { title, text, link: link || null, image, date, published, pinned, pinnedUntil: null, updatedBy: editor.username, updatedAt: new Date() };
+  const _id = id ? objectId(id) : null;
+  if (id && !_id) return { error: 'Ismeretlen hír.', values };
+  if (pinned) {
+    // „marad”: a meglévő kiemelés lejárata nem változik; különben a választott időtartam mostantól
+    const old = _id && pinDays === 'keep' ? await posts.findOne({ _id }, { projection: { pinned: 1, pinnedUntil: 1 } }) : null;
+    doc.pinnedUntil = old?.pinned ? old.pinnedUntil || null : pinUntil(parsePinDays(pinDays));
+  }
   if (id) {
-    const _id = objectId(id);
-    if (!_id) return { error: 'Ismeretlen hír.', values };
     const res = await posts.updateOne({ _id }, { $set: doc });
     if (!res.matchedCount) return { error: 'Ezt a hírt közben törölték.', values };
     await addLog(db, editor, `Hír módosítva (előnézet): ${title}`);
@@ -150,15 +157,17 @@ export async function toggleAction(formData) {
   const [source, ...rest] = key.split(':');
   const id = rest.join(':');
   const db = await getTavernDb();
+  // kiemeléskor a választott időtartam (days), levételkor nincs lejárat
+  const pinFields = field === 'pinned' ? { pinnedUntil: value ? pinUntil(parsePinDays(formData.get('days'))) : null } : {};
   if (source === 'manual' && (field === 'pinned' || field === 'published')) {
     const _id = objectId(id);
     if (!_id) return;
-    const post = await db.collection('website_posts').findOneAndUpdate({ _id }, { $set: { [field]: value, updatedBy: editor.username, updatedAt: new Date() } });
-    if (post) await addLog(db, editor, `Hír ${field === 'pinned' ? (value ? 'kiemelve' : 'kiemelés levéve') : (value ? 'közzétéve' : 'visszavonva')}: ${post.title}`);
+    const post = await db.collection('website_posts').findOneAndUpdate({ _id }, { $set: { [field]: value, ...pinFields, updatedBy: editor.username, updatedAt: new Date() } });
+    if (post) await addLog(db, editor, `Hír ${field === 'pinned' ? (value ? `kiemelve (${pinLabel(pinFields.pinnedUntil)})` : 'kiemelés levéve') : (value ? 'közzétéve' : 'visszavonva')}: ${post.title}`);
   } else if ((source === 'facebook' || source === 'instagram') && id && /^[\w-]+$/.test(id) && (field === 'pinned' || field === 'hidden')) {
-    await db.collection('website_post_flags').updateOne({ _id: key }, { $set: { [field]: value, updatedBy: editor.username, updatedAt: new Date() } }, { upsert: true });
+    await db.collection('website_post_flags').updateOne({ _id: key }, { $set: { [field]: value, ...pinFields, updatedBy: editor.username, updatedAt: new Date() } }, { upsert: true });
     const label = source === 'facebook' ? 'Facebook' : 'Instagram';
-    await addLog(db, editor, `${label}-poszt ${field === 'pinned' ? (value ? 'kiemelve' : 'kiemelés levéve') : (value ? 'elrejtve' : 'újra látható')} (${id})`);
+    await addLog(db, editor, `${label}-poszt ${field === 'pinned' ? (value ? `kiemelve (${pinLabel(pinFields.pinnedUntil)})` : 'kiemelés levéve') : (value ? 'elrejtve' : 'újra látható')} (${id})`);
   } else {
     return;
   }
