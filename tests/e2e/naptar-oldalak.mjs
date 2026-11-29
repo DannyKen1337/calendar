@@ -27,8 +27,10 @@ try {
   await p.evaluate(() => [...document.querySelectorAll('[aria-label="Nézet"] button')].find(x => x.textContent.trim() === 'Heti').click());
   await wait(800);
   ok(!!(await p.$('[data-het]')), 'heti: új heti nézet');
-  ok((await p.$$('[data-het] [data-ujsor] [data-sav]')).length >= 1, 'heti: ugyanazok az eseménysorok, telítettségsávval');
   ok(await p.evaluate(() => /Ma/.test(document.querySelector('[data-het] [data-ma]')?.textContent || '')), 'heti: a mai nap jelölve');
+  // vasárnap a holnapi események már a jövő hétre esnek: akkor egy hetet előre lép
+  if (!(await p.$('[data-het] [data-ujsor]'))) { await p.click('button[aria-label="Következő hét"]'); await wait(600); }
+  ok((await p.$$('[data-het] [data-ujsor] [data-sav]')).length >= 1, 'heti: ugyanazok az eseménysorok, telítettségsávval');
   ok(await p.evaluate(() => [...document.querySelectorAll('[data-het] [data-ures]')].length >= 1), 'heti: az üres napok egy rövid sorban');
   const s1 = await small(p);
   ok(s1.length === 0, `heti: minden vezérlő legalább 44 px (${s1.slice(0, 4).join(' | ')})`);

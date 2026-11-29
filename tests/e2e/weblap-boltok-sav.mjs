@@ -24,7 +24,8 @@ try {
     ok(tiles.map(t => t.id).join(',') === 'debrecen,jatekceh,miskolc', `${name}: mindhárom bolt ott van (${tiles.map(t => t.id).join(',')})`);
     ok(/Tavern Debrecen/.test(tiles[0]?.text) && /JátékCéh/.test(tiles[1]?.text) && /Tavern Miskolc/.test(tiles[2]?.text), `${name}: a boltok neve`);
     ok(/Ma 23:30 Pokémon klubnap/.test(tiles[0]?.text) && /Holnap 11:00 Standard verseny/.test(tiles[1]?.text) && /Riftbound klubnap/.test(tiles[2]?.text) && !/Későbbi/.test(tiles[2]?.text), `${name}: boltonként a következő esemény (${tiles.map(t => t.text).join(' | ')})`);
-    ok(tiles.every(t => /Nyitva|Zárva|Ma zárva|Nyitvatartás/i.test(t.text)), `${name}: nyitva van-e`);
+    // a zárt bolt azt írja, mikor nyit („Ma 15:00-kor nyit”, „Holnap 12:00-kor nyit”, „Kedden 15:00-kor nyit”)
+    ok(tiles.every(t => /Nyitva|Zárva|Ma zárva|Nyitvatartás|-kor nyit/i.test(t.text)), `${name}: nyitva van-e (${tiles.map(t => t.text.split(' ').slice(2, 6).join(' ')).join(' | ')})`);
     ok(await p.evaluate(() => [...document.querySelectorAll('[data-bolt-csempe]')].every(a => document.getElementById(a.getAttribute('href').slice(1)))), `${name}: a csempe a bolt nyitvatartásához visz`);
     // kifér: a csempék és „A heti program” gomb az első képernyőn, a lap nem görget oldalra
     const fold = await p.evaluate(() => { const btn = document.querySelector('[data-boltok-sav] ~ div a[href="#program"]'); return { btn: btn ? btn.getBoundingClientRect().bottom : 1e9, vh: innerHeight, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
