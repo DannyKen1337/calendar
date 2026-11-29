@@ -871,7 +871,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A Galériában a boltok eseményein készült fotók jelennek meg, amelyeken a résztvevők felismerhetők lehetnek.\nKezelt adatok: a fényképen szereplő személyek képmása.\nCél: a klub eseményeinek bemutatása.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához. Az eseményeken a fotózásról tájékoztatást adunk. Csoportképnél és a rendezvényről készült, a résztvevőket tömegben ábrázoló felvételnél (Ptk. 2:48. § (2) bekezdés) a felvételhez és közzétételéhez nem kell külön hozzájárulás; ha valaki egyedül vagy jól kivehetően szerepel egy fotón, és nem szeretné, hogy az megjelenjen, kérésére a fotót eltávolítjuk, és a fotózáskor is jelezheti ezt.\nIdőtartam: amíg a szerkesztő le nem veszi. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon a taverndebrecen@gmail.com címre, és a fotót késedelem nélkül eltávolítjuk."
+    "text": "A Galériában a boltok eseményein készült fotók jelennek meg, amelyeken a résztvevők felismerhetők lehetnek.\nKezelt adatok: a fényképen szereplő személyek képmása.\nCél: a klub eseményeinek bemutatása.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához. Az eseményeken a fotózásról tájékoztatást adunk. Csoportképnél és a rendezvényről készült, a résztvevőket tömegben ábrázoló felvételnél (Ptk. 2:48. § (2) bekezdés) a felvételhez és közzétételéhez nem kell külön hozzájárulás; ha valaki egyedül vagy jól kivehetően szerepel egy fotón, és nem szeretné, hogy az megjelenjen, kérésére a fotót eltávolítjuk, és a fotózáskor is jelezheti ezt.\nIdőtartam: amíg a szerkesztő le nem veszi; a levett fotó a tárhelyről is törlődik, legkésőbb 10 napon belül. Eseményenként legfeljebb 10 fotót teszünk közzé. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon a taverndebrecen@gmail.com címre, és a fotót késedelem nélkül eltávolítjuk."
    },
    {
     "t": "h3",
@@ -937,10 +937,9 @@ export const LEGAL = {
    {
     "t": "ul",
     "items": [
-     "Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása; a szerver Frankfurtban fut. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.",
+     "Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása, valamint a feltöltött képek (események, Galéria, hírek) tárolása; a szerver és a képtárhely Frankfurtban van. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.",
      "MongoDB Inc. (MongoDB Atlas), a Microsoft Azure hollandiai adatközpontjában: az adatbázis, amely a 4. pontban felsorolt adatokat tárolja.",
      "Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Drive (a biztonsági mentések), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).",
-     "ImgBB: a weboldalra feltöltött képek (események, Galéria, hírek) tárhelye.",
      "Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak lekérése (4.11. pont); a látogatókról nem kap adatot.",
      "Stripe Payments Europe Ltd.: az online fizetés (4.5. pont)."
     ]
