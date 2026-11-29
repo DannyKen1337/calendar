@@ -28,7 +28,7 @@ try {
   ok((await db.collection('registrations').countDocuments({ tournamentId: ev })) === 3, 'csak az elfogadott jelentkezések kerültek be');
 
   // a többi űrlap
-  const pre = await post('/api/preorders', { name: 'Teszt Elek', email: 'elek@nincs-level.hu', phone: '+36 30 123 4567', items: [{ productId: prod, quantity: 1 }] });
+  const pre = await post('/api/preorders', { name: 'Teszt Elek', email: 'elek@nincs-level.hu', phone: '+36 30 123 4567', items: [{ productId: prod, quantity: 1 }], acceptTerms: true });
   ok(pre.status === 400 && pre.data.field === 'email' && !(await db.collection('preorders').findOne({ productId: prod })), 'előrendelés: elutasítva, nem került be');
   // (a kérdés űrlapját a levelezős kör ellenőrzi: elorendeles-kerdes)
   // asztalfoglalás: egy nyitvatartási napon

@@ -53,6 +53,8 @@ async function handlePOST(request) {
     if (!name || name.length > 120) return NextResponse.json({ error: 'Add meg a teljes neved.', field: 'name' }, { status: 400 });
     if (!isValidEmail(email)) return NextResponse.json({ error: 'Érvényes e-mail címet adj meg.', field: 'email' }, { status: 400 });
     if (!phone) return NextResponse.json({ error: 'Érvényes telefonszámot adj meg (pl. +36 30 123 4567).', field: 'phone' }, { status: 400 });
+    // az ÁSZF elfogadása kötelező (a felhasználó kérése, 2026-11-29); az időpontja a sorral együtt mentődik
+    if (body.acceptTerms !== true) return NextResponse.json({ error: 'Az előrendeléshez fogadd el az ÁSZF-et.', field: 'terms' }, { status: 400 });
 
     const rawItems = Array.isArray(body.items) ? body.items.slice(0, PREORDER_MAX_ITEMS) : [];
     const items = new Map(); // productId => darab
@@ -107,7 +109,7 @@ async function handlePOST(request) {
     for (const p of products) {
       const upsert = () => orders.findOneAndUpdate(
         { productId: String(p._id), email },
-        { $set: { name, phone, phoneKey: pKey, quantity: items.get(String(p._id)), updatedAt: now, ...(buyNow ? { checkoutAt: now } : {}) }, $setOnInsert: { productId: String(p._id), email, date: now } },
+        { $set: { name, phone, phoneKey: pKey, quantity: items.get(String(p._id)), updatedAt: now, termsAcceptedAt: now, ...(buyNow ? { checkoutAt: now } : {}) }, $setOnInsert: { productId: String(p._id), email, date: now } },
         { upsert: true, returnDocument: 'before' }
       );
       // Két párhuzamos beküldésnél (dupla kattintás) az egyedi index miatt az egyik upsert ütközhet: ilyenkor még egyszer próbáljuk, akkor már frissít

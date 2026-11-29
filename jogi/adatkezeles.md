@@ -100,7 +100,7 @@ Időtartam: a liga játékosa 12 hónap részvétel nélkül automatikusan törl
 
 ### 4.4. Előrendelés
 
-Kezelt adatok: név, e-mail cím, telefonszám, a rendelt termék és darabszám, az átvétel boltja, az átadás ténye.
+Kezelt adatok: név, e-mail cím, telefonszám, a rendelt termék és darabszám, az átvétel boltja, az ÁSZF elfogadásának időpontja, az átadás ténye.
 Cél: az előrendelés nyilvántartása, visszaigazolása, értesítés a termék megérkezéséről, a termék átadása.
 Jogalap: GDPR 6. cikk (1) bekezdés b) pont, a megrendelő kérésére, az előrendelés teljesítéséhez szükséges.
 Időtartam: az előrendelés lezárása után 6 hónapig, utána automatikusan törlődik.

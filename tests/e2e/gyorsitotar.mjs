@@ -55,7 +55,7 @@ try {
   ok((await html('/elorendeles')).includes('Első doboz'), 'az előrendelő oldal mutatja a terméket');
   await db.collection('preorder_products').insertOne({ name: 'Második doboz', category: 'Pokémon TCG', perPersonLimit: 0, isOpen: true, createdAt: new Date() });
   ok(!(await html('/elorendeles')).includes('Második doboz'), 'a közvetlenül felvett termék még nem látszik (tárolóból)');
-  const pre = await post('/api/preorders', { name: 'Tároló Tamás', email: 'tamas@pelda.hu', phone: '+36 30 123 4567', items: [{ productId: prodA, quantity: 1 }] });
+  const pre = await post('/api/preorders', { name: 'Tároló Tamás', email: 'tamas@pelda.hu', phone: '+36 30 123 4567', items: [{ productId: prodA, quantity: 1 }], acceptTerms: true });
   ok(pre.status === 200, `előrendelés sikeres (${pre.status})`);
   ok((await html('/elorendeles')).includes('Második doboz'), 'az előrendelés után azonnal friss az oldal');
 

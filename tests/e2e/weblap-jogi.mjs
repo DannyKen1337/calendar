@@ -62,10 +62,10 @@ try {
   await p.goto(`${BASE}/`, { waitUntil: 'networkidle2' });
   ok((await p.$$eval('footer [data-jogi-linkek] a', as => as.map(a => a.getAttribute('href')))).join(',') === '/aszf,/adatkezeles,/impresszum', 'a főoldal láblécében a három jogi link');
 
-  // az űrlapok kis jogi sora: felugró ablak és kötelező pipa nélkül, csak linkek
+  // az űrlapok jogi sora: felugró ablak nélkül; az előrendelésnél kötelező „Elfogadom az ÁSZF-et” pipa (2026-11-29)
   await p.goto(`${BASE}/elorendeles`, { waitUntil: 'networkidle2' });
-  const pre = await p.evaluate(() => ({ links: [...document.querySelectorAll('a')].map(a => a.getAttribute('href')), boxes: [...document.querySelectorAll('input[type=checkbox]')].filter(i => /aszf|adatkezel|elfogad/i.test(i.closest('label')?.textContent || '')).length }));
-  ok(pre.links.includes('/adatkezeles') && pre.links.includes('/aszf') && pre.boxes === 0, 'előrendelés: az adatkezelési és az ÁSZF link ott van, kötelező elfogadó pipa nincs');
+  const pre = await p.evaluate(() => ({ links: [...document.querySelectorAll('a')].map(a => a.getAttribute('href')), boxes: [...document.querySelectorAll('[data-aszf] input[type=checkbox]')].length, label: document.querySelector('[data-aszf]')?.textContent || '' }));
+  ok(pre.links.includes('/adatkezeles') && pre.links.includes('/aszf') && pre.boxes === 1 && /Elfogadom az ÁSZF-et/.test(pre.label), `előrendelés: az adatkezelési link és az „Elfogadom az ÁSZF-et” pipa ott van (${pre.label})`);
   await p.goto(`${BASE}/asztalfoglalas`, { waitUntil: 'networkidle2' });
   ok(await p.$$eval('a[href="/adatkezeles"]', a => a.length) >= 1, 'asztalfoglalás: az adatkezelési link ott van');
 

@@ -44,7 +44,7 @@ function QuantityStepper({ value, onChange, label, max }) {
 const privacyText = (
   <>
     A nevedet, az e-mail címedet és a telefonszámodat csak a bolt munkatársai látják. Kizárólag az előrendelés intézéséhez (értesítés, átvétel) használjuk, harmadik félnek nem adjuk át, és az előrendelés lezárása után legfeljebb 6 hónappal automatikusan töröljük.
-    {' '}<a style={TAP} href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató</a> · Az előrendeléssel elfogadod az <a style={TAP} href={TERMS_URL} target="_blank" rel="noopener noreferrer">ÁSZF</a>-et.
+    {' '}<a style={TAP} href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató</a>
   </>
 );
 
@@ -79,6 +79,8 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
   const [tries, setTries] = useState(0);
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  // az ÁSZF elfogadása: nélküle nem lehet előrendelni és megvenni (a szerver is ellenőrzi)
+  const [terms, setTerms] = useState(false);
   const [result, setResult] = useState(null);
   const contact = <PreorderContact productId={focused?.id || null} initial={{ name: values.name.trim(), email: values.email.trim() }} />;
 
@@ -124,6 +126,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
     setTries(n => n + 1);
     if (chosen.length === 0 || FIELDS.some(f => check(f, values[f]))) return;
     if (buyNow && !buyable) return;
+    if (!terms) return;
     // A lapot még a kattintásra kell megnyitni, különben a böngésző letiltja (a cím a mentés után kerül bele)
     let tab = null;
     if (buyNow && embed) { try { tab = window.open('', '_blank'); if (tab) tab.opener = null; } catch { tab = null; } }
@@ -140,6 +143,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
           website: values.website,
           items: chosen.map(p => ({ productId: p.id, quantity: selected[p.id] })),
           ...(buyNow ? { buyNow: true } : {}),
+          acceptTerms: true,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -260,6 +264,10 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
               <p className={s.privacy}>{privacyText}</p>
             </details>
           ) : <p className={s.privacy}>{privacyText}</p>}
+          <label className={s.terms} data-aszf>
+            <input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} aria-describedby={terms ? undefined : 'aszf-tipp'} />
+            <span>Elfogadom az <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">ÁSZF</a>-et</span>
+          </label>
         </section>
 
         {/* Telefonon alul ragad: végösszeg és beküldés */}
@@ -272,12 +280,13 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
           )}
           {buyable ? (
             <>
-              <SubmitButton type="button" busy={submitting} busyText="Küldés…" onClick={(e) => submit(e, true)} data-megveszem>Megveszem most</SubmitButton>
-              <button type="submit" className={s.secondary} disabled={submitting}>Csak előrendelem, később fizetek</button>
+              <SubmitButton type="button" busy={submitting} busyText="Küldés…" disabled={!terms} onClick={(e) => submit(e, true)} data-megveszem>Megveszem most</SubmitButton>
+              <button type="submit" className={s.secondary} disabled={submitting || !terms}>Csak előrendelem, később fizetek</button>
             </>
           ) : (
-            <SubmitButton busy={submitting} busyText="Küldés…">{chosen.length > 1 ? `Előrendelés leadása (${chosen.length} termék)` : 'Előrendelés leadása'}</SubmitButton>
+            <SubmitButton busy={submitting} busyText="Küldés…" disabled={!terms}>{chosen.length > 1 ? `Előrendelés leadása (${chosen.length} termék)` : 'Előrendelés leadása'}</SubmitButton>
           )}
+          {!terms && <p id="aszf-tipp" className={s.buyHint} data-aszf-tipp>Az előrendeléshez fogadd el az ÁSZF-et.</p>}
           {buyHint && <p className={s.buyHint}>A „Megveszem most” egyszerre egy termékre megy: ha most fizetnél, csak azt az egyet jelöld be.</p>}
         </div>
       </form>

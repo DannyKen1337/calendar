@@ -52,9 +52,9 @@ export function ErrorSummary({ items, version }) {
 }
 
 // Beküldés gomb: töltés közben pörgő jel és aria-busy
-export function SubmitButton({ busy, busyText, children, ...rest }) {
+export function SubmitButton({ busy, busyText, children, disabled, ...rest }) {
   return (
-    <button type="submit" className={s.submit} disabled={busy} aria-busy={busy || undefined} {...rest}>
+    <button type="submit" className={s.submit} disabled={busy || disabled} aria-busy={busy || undefined} {...rest}>
       {busy && <span className={s.spinner} aria-hidden="true" />}
       <span>{busy ? busyText : children}</span>
     </button>

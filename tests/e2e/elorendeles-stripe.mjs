@@ -11,7 +11,8 @@ const api = async (path, body) => {
   const r = await fetch(`${BASE}${path}`, { method: body ? 'POST' : 'GET', headers: { Cookie: `tavern_session=${tok}`, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
   return { status: r.status, data: await r.json().catch(() => ({})) };
 };
-const pub = (body) => fetch(`${BASE}/api/preorders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }));
+const pubRaw = (body) => fetch(`${BASE}/api/preorders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }));
+const pub = (body) => fetch(`${BASE}/api/preorders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acceptTerms: true, ...body }) }).then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }));
 
 const [A, B] = Object.values((await db.collection('preorder_products').insertMany([
   { name: 'Stripe Booster Box', category: 'Pokémon TCG', price: 52990, perPersonLimit: 0, isOpen: true, createdAt: new Date() },
@@ -32,6 +33,9 @@ try {
 
   // --- API ---
   const person = { name: 'Vásárló Vera', email: 'vera@pelda.hu', phone: '+36 30 111 2222' };
+  // az ÁSZF elfogadása a szerveren is kötelező
+  const noTerms = await pubRaw({ ...person, items: [{ productId: B, quantity: 1 }] });
+  ok(noTerms.status === 400 && noTerms.data.field === 'terms' && !(await db.collection('preorders').findOne({ email: person.email })), `ÁSZF-elfogadás nélkül a szerver sem fogadja el (${noTerms.status}, ${noTerms.data.error})`);
   ok((await pub({ ...person, items: [{ productId: B, quantity: 1 }], buyNow: true })).status === 409, 'link nélküli terméknél nincs azonnali fizetés');
   ok((await pub({ ...person, items: [{ productId: A, quantity: 1 }, { productId: B, quantity: 1 }], buyNow: true })).status === 400, 'egyszerre csak egy termékre');
 
@@ -40,6 +44,9 @@ try {
   await p.goto(`${BASE}/elorendeles?termek=${A}`, { waitUntil: 'networkidle2', timeout: 240000 });
   ok(!(await p.content()).includes('buy.stripe.com'), 'a Stripe link nincs benne az oldalban (csak jelentkezés után kapja meg)');
   ok(!!(await p.$('[data-megveszem]')) && /később fizetek/.test(await p.evaluate(() => document.body.innerText)), 'van „Megveszem most” és „Csak előrendelem” gomb');
+  // ÁSZF nélkül a gombok le vannak tiltva
+  ok(await p.$eval('[data-megveszem]', x => x.disabled) && !!(await p.$('[data-aszf-tipp]')), 'az ÁSZF elfogadása nélkül a „Megveszem most” nem nyomható');
+  await p.click('[data-aszf] input');
   // hiányos adatokkal nem megy tovább
   await p.click('[data-megveszem]');
   await wait(400);
@@ -82,6 +89,7 @@ try {
   await e.type('input[autocomplete="name"]', 'Beépített Béla');
   await e.type('input[autocomplete="email"]', 'bela@pelda.hu');
   await e.type('input[autocomplete="tel"]', '+36 30 333 4444');
+  await e.click('[data-aszf] input');
   await e.click('[data-megveszem]');
   const tab = await Promise.race([opened, wait(8000).then(() => null)]);
   await e.waitForSelector('[data-fizetes] a', { timeout: 20000 }).catch(() => {});

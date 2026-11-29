@@ -85,7 +85,7 @@ A közöttünk létrejövő szerződés tartalmát – a vonatkozó kötelező �
 
 A Weboldal használatához szükséges azon technikai tájékoztatást, melyet jelen ÁSZF nem tartalmaz, a Weboldalon elérhető egyéb tájékoztatások nyújtják. A személyes adatok kezeléséről az Adatkezelési tájékoztató szól.
 
-Ön az előrendelés, az online vásárlás vagy a jelentkezés elküldése előtt köteles megismerni a jelen ÁSZF rendelkezéseit.
+Ön az előrendelés, az online vásárlás vagy a jelentkezés elküldése előtt köteles megismerni a jelen ÁSZF rendelkezéseit. Az előrendelés és az online vásárlás csak az ÁSZF elfogadásával („Elfogadom az ÁSZF-et” jelölőnégyzet) küldhető el.
 
 ### A szerződés nyelve, a szerződés formája
 

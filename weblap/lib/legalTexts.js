@@ -148,7 +148,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Ön az előrendelés, az online vásárlás vagy a jelentkezés elküldése előtt köteles megismerni a jelen ÁSZF rendelkezéseit."
+    "text": "Ön az előrendelés, az online vásárlás vagy a jelentkezés elküldése előtt köteles megismerni a jelen ÁSZF rendelkezéseit. Az előrendelés és az online vásárlás csak az ÁSZF elfogadásával („Elfogadom az ÁSZF-et” jelölőnégyzet) küldhető el."
    },
    {
     "t": "h3",
@@ -823,7 +823,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Kezelt adatok: név, e-mail cím, telefonszám, a rendelt termék és darabszám, az átvétel boltja, az átadás ténye.\nCél: az előrendelés nyilvántartása, visszaigazolása, értesítés a termék megérkezéséről, a termék átadása.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont, a megrendelő kérésére, az előrendelés teljesítéséhez szükséges.\nIdőtartam: az előrendelés lezárása után 6 hónapig, utána automatikusan törlődik."
+    "text": "Kezelt adatok: név, e-mail cím, telefonszám, a rendelt termék és darabszám, az átvétel boltja, az ÁSZF elfogadásának időpontja, az átadás ténye.\nCél: az előrendelés nyilvántartása, visszaigazolása, értesítés a termék megérkezéséről, a termék átadása.\nJogalap: GDPR 6. cikk (1) bekezdés b) pont, a megrendelő kérésére, az előrendelés teljesítéséhez szükséges.\nIdőtartam: az előrendelés lezárása után 6 hónapig, utána automatikusan törlődik."
    },
    {
     "t": "h3",

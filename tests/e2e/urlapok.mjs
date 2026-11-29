@@ -77,6 +77,9 @@ try {
   await p.type('input[autocomplete="tel"]', '+36 30 123 4567');
   await p.type('input[autocomplete="name"]', 'Teszt Elek');
   await p.type('input[autocomplete="email"]', 'teszt@example.hu');
+  // az ÁSZF elfogadása kötelező: nélküle a gomb le van tiltva
+  ok(await p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.type === 'submit').disabled), 'előrendelés: az ÁSZF elfogadása nélkül nem küldhető el');
+  await p.click('[data-aszf] input');
   await p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.type === 'submit').click());
   await p.waitForFunction(() => /megkaptuk/.test(document.body.innerText), { timeout: 20000 }).catch(() => {});
   await wait(250);
