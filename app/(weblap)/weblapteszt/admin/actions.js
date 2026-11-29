@@ -14,6 +14,7 @@ import { saveTab, resetTab } from '@/weblap/lib/content';
 import { tabByKey, isEditableTab } from '@/weblap/lib/contentSchema';
 import { getPendingChanges, publishAll, discardAll } from '@/weblap/lib/staging';
 import { parsePinDays, pinUntil, pinLabel } from '@/weblap/lib/pinDuration';
+import { storeImage, isStoredImage, MAX_IMAGE_BYTES } from '@/lib/imageStore';
 
 // A weboldal minden oldala (a route group is a cache-címke része); csak kirakáskor kell
 // a kirakott tartalom gyorsítótára (lib/publicCache.js) és az oldalak
@@ -55,33 +56,12 @@ function budapestToDate(local) {
   return new Date(ts);
 }
 
-// --- Kép feltöltése (ImgBB, mint a naptárban; IMGBB_API_KEY) ---
-
-const MAX_IMAGE = 4 * 1024 * 1024;
+// --- Kép feltöltése (Vercel Blob, lib/imageStore.js; a kisebb változatot is elkészíti a Galéria rácsába) ---
 
 async function uploadImage(file) {
-  if (!process.env.IMGBB_API_KEY) return { error: 'A képfeltöltés nincs beállítva (IMGBB_API_KEY). Adj meg inkább egy kép-URL-t.' };
   if (!file.type?.startsWith('image/')) return { error: 'Csak képet lehet feltölteni.' };
-  if (file.size > MAX_IMAGE) return { error: 'A kép legfeljebb 4 MB lehet.' };
-  return sendToImgbb(file);
-}
-
-// A kép (File) elküldése az ImgBB-nek. Visszaad: { url, thumb? } vagy { error }
-async function sendToImgbb(file) {
-  const key = process.env.IMGBB_API_KEY;
-  if (!key) return { error: 'A képfeltöltés nincs beállítva (IMGBB_API_KEY).' };
-  const body = new FormData();
-  body.append('image', file);
-  try {
-    const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(key)}`, { method: 'POST', body });
-    const data = await res.json();
-    // thumb: a kisebb (közepes) változat, ha az ImgBB készített ilyet (a Galéria rácsában ez töltődik be)
-    const thumb = data?.data?.medium?.url;
-    if (data?.success && data.data?.url) return { url: data.data.url, ...(thumb && thumb !== data.data.url ? { thumb } : {}) };
-  } catch (err) {
-    console.error('képfeltöltés:', err);
-  }
-  return { error: 'Nem sikerült feltölteni a képet. Próbáld újra, vagy adj meg kép-URL-t.' };
+  if (file.size > MAX_IMAGE_BYTES) return { error: 'A kép legfeljebb 4 MB lehet.' };
+  return storeImage(file, { folder: 'weblap' });
 }
 
 const isHttpUrl = (v) => { try { return ['http:', 'https:'].includes(new URL(v).protocol); } catch { return false; } };
@@ -233,7 +213,7 @@ export async function discardAction() {
   redirect(withBase('/admin?elvetve=1'));
 }
 
-// Kép feltöltése egy tartalommezőhöz (ImgBB). Visszaad: { url } vagy { error }
+// Kép feltöltése egy tartalommezőhöz (Vercel Blob). Visszaad: { url, thumb? } vagy { error }
 export async function uploadImageAction(formData) {
   await requireEditor();
   const file = formData.get('file');
@@ -243,15 +223,14 @@ export async function uploadImageAction(formData) {
 
 // --- Képszerkesztés feltöltés után (forgatás, tükrözés, világosítás) ---
 
-// Csak a feltöltött (ImgBB-n lévő) képek szerkeszthetők; a szerver betölti, átalakítja (sharp), és új képként feltölti.
+// Csak a feltöltött (a Blobon, illetve a régi ImgBB-n lévő) képek szerkeszthetők; a szerver betölti, átalakítja (sharp), és új képként feltölti.
 // rotate: 0 / 90 / 180 / 270 (az óramutató járása szerint), flip: vízszintes tükrözés (a forgatás előtt, mint az előnézetben),
 // light: −3 … +3 (lépésenként 12% fényerő). Visszaad: { url, thumb? } vagy { error }
-const EDITABLE_IMAGE = /^https:\/\/i\.ibb\.co\/[\w./%-]+$/;
 const EDIT_MAX_BYTES = 15 * 1024 * 1024;
 
 export async function editImageAction({ src, rotate = 0, flip = false, light = 0 } = {}) {
   await requireEditor();
-  if (typeof src !== 'string' || !EDITABLE_IMAGE.test(src)) return { error: 'Csak a feltöltött képek szerkeszthetők.' };
+  if (!isStoredImage(src)) return { error: 'Csak a feltöltött képek szerkeszthetők.' };
   const deg = [0, 90, 180, 270].includes(+rotate) ? +rotate : 0;
   const step = Math.max(-3, Math.min(3, Math.round(+light || 0)));
   if (!deg && !flip && !step) return { error: 'Nincs mit menteni.' };
@@ -266,7 +245,7 @@ export async function editImageAction({ src, rotate = 0, flip = false, light = 0
     if (deg) img = img.rotate(deg);
     if (step) img = img.modulate({ brightness: 1 + step * 0.12 });
     const out = await img.jpeg({ quality: 86 }).toBuffer();
-    return await sendToImgbb(new File([out], 'kep.jpg', { type: 'image/jpeg' }));
+    return await storeImage(out, { folder: 'weblap' });
   } catch (err) {
     console.error('képszerkesztés:', err);
     return { error: 'Nem sikerült elmenteni a szerkesztett képet.' };

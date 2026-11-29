@@ -413,7 +413,14 @@ function FolderUpload({ f, list, onChange, s }) {
         id = `uj-${rid()}`;
         update([{ ...emptyValue(f.item), id, title: g.title, date: g.date, game: g.game }, ...latest.current]);
       }
-      setRun(r => ({ ...r, title: g.title }));
+      // csak annyi kép megy fel, amennyi még elfér az albumban (a többi fel sem töltődik: ne maradjon árva kép a tárhelyen)
+      const room = Math.max(0, ALBUM_MAX_PICTURES - (latest.current.find(a => a.id === id)?.pictures?.length || 0));
+      if (g.files.length > room) {
+        errors.push({ name: g.title, message: room ? `csak ${room} kép fért el, ${g.files.length - room} kimaradt (egy eseményhez legfeljebb ${ALBUM_MAX_PICTURES} kép). Válaszd ki előre a legjobbakat.` : `az album tele van (legfeljebb ${ALBUM_MAX_PICTURES} kép), ${g.files.length} kép kimaradt.` });
+        done += g.files.length - room;
+        g.files = g.files.slice(0, room);
+      }
+      setRun(r => ({ ...r, title: g.title, done, errors: [...errors] }));
       const results = new Array(g.files.length);
       let flushed = 0;
       let next = 0;
@@ -483,7 +490,8 @@ const ICON = {
   flip: 'M12 3v18M8 7 3 12l5 5zM16 7l5 5-5 5z', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
   moon: 'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',
 };
-const isEditableImage = (src) => /^https:\/\/i\.ibb\.co\//.test(src || '');
+// a feltöltött képek (Vercel Blob; a régi ImgBB-sek is) szerkeszthetők (a szerver ugyanígy ellenőriz: isStoredImage)
+const isEditableImage = (src) => /^https:\/\/([a-z0-9]+\.public\.blob\.vercel-storage\.com|i\.ibb\.co)\//i.test(src || '');
 
 // Egy feltöltött kép szerkesztése: forgatás, tükrözés, világosítás / sötétítés, élő előnézettel. Mentéskor a szerver
 // elkészíti az új képet (editImageAction), és az kerül a régi helyére. onSave({ url, thumb }); onClose()
@@ -638,7 +646,7 @@ function PhotoGrid({ f, value, onChange, s }) {
         {list.map((item, i) => {
           const [px, py] = (item.picture.position || '50% 50%').split(' ');
           return (
-            <li key={item.id || i} className={s.photo} data-photo>
+            <li key={item.id || i} className={s.photo} data-photo data-src={item.picture.src}>
               <div className={s.photoImg} onClick={(e) => pick(e, i)} title="Kattints oda, ahol a kép lényege van">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={withBase(item.picture.thumb || item.picture.src)} alt="" loading="lazy" style={{ objectPosition: item.picture.position }} referrerPolicy="no-referrer" />

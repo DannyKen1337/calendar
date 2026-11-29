@@ -13,7 +13,8 @@ const owner = await token(ids[0], 'Tulaj', 'owner');
 const editor = await token(ids[1], 'Uj', 'admin');
 // főoldali fotók nélkül indul (alapból a bolt fotóival indulna)
 await db.collection('website_content').insertOne({ _id: 'site', gallery: { note: '', pictures: [] } });
-const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
+// érvényes 1 × 1-es PNG (a képtároló ellenőrzi, hogy valódi kép-e)
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const files = [1, 2, 3].map(n => { const f = join(tmpdir(), `tavern-e2e-kep${n}.png`); writeFileSync(f, PNG); return f; });
 const busy = (p) => p.evaluate(() => document.body.innerText.includes('feltöltés…'));
 const waitIdle = (p) => p.waitForFunction(() => !document.body.innerText.includes('feltöltés…'), { timeout: 30000 });

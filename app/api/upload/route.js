@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { verifyAdmin } from '@/lib/auth';
 import { logSystemError } from '@/lib/systemLog';
+import { storeImage } from '@/lib/imageStore';
 
-// Az esemény képének feltöltése (ImgBB). Csak szervező, csak kép, legfeljebb 4 MB (a Vercel kéréshatára 4,5 MB).
+// Az esemény képének feltöltése (Vercel Blob, lib/imageStore.js). Csak szervező, csak kép, legfeljebb 4 MB (a Vercel kéréshatára 4,5 MB).
 const MAX_IMAGE = 4 * 1024 * 1024;
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif', 'image/avif']);
 
@@ -19,23 +20,9 @@ export async function POST(request) {
     if (!IMAGE_TYPES.has(image.type)) return NextResponse.json({ error: 'Csak képet lehet feltölteni (JPG, PNG, WebP, GIF, HEIC).' }, { status: 400 });
     if (image.size > MAX_IMAGE) return NextResponse.json({ error: 'A kép legfeljebb 4 MB lehet.' }, { status: 400 });
 
-    const imgbbApiKey = process.env.IMGBB_API_KEY;
-    if (!imgbbApiKey) return NextResponse.json({ error: 'A képfeltöltés nincs beállítva.' }, { status: 500 });
-
-    // Továbbítás az ImgBB felé
-    const externalFormData = new FormData();
-    externalFormData.append('image', image);
-
-    const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(imgbbApiKey)}`, {
-      method: 'POST',
-      body: externalFormData
-    });
-
-    const data = await res.json();
-    if (data.success) {
-      return NextResponse.json({ success: true, url: data.data.url });
-    }
-    return NextResponse.json({ error: 'Hiba a feltöltésnél az ImgBB szerverén.' }, { status: 500 });
+    const saved = await storeImage(image, { folder: 'esemenyek' });
+    if (saved.error) return NextResponse.json({ error: saved.error }, { status: saved.error.includes('nincs beállítva') ? 500 : 400 });
+    return NextResponse.json({ success: true, url: saved.url });
   } catch (error) {
     console.error('upload error:', error);
     await logSystemError('upload', error);

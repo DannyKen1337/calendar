@@ -36,6 +36,9 @@ const BAD = mkdtempSync(join(tmpdir(), 'tavern-e2e-rossz-'));
 mkdirSync(join(BAD, 'Hibas'));
 for (const n of ['a.jpg', 'b.jpg']) writeFileSync(join(BAD, 'Hibas', n), 'nem kép');
 const sentSize = (src) => +(String(src).match(/-(\d+)\.(jpg|png)$/)?.[1] || 0);
+// a feltöltött kép mérete a hamis tárhely címéből (...-<szélesség>x<magasság>-<bájt>.jpg); álló-e
+const portrait = (src) => { const m = /-(\d+)x(\d+)-\d+\.(jpg|png)$/.exec(String(src)); return !!m && +m[2] > +m[1]; };
+const mainSrc = (p) => p.$eval('[data-photo]', el => el.getAttribute('data-src'));
 
 const b = await browser();
 try {
@@ -45,7 +48,8 @@ try {
   await p.waitForSelector('input[type=file][multiple]', { timeout: 120000 });
   await (await p.$('input[type=file][multiple]')).uploadFile(BIG);
   await p.waitForFunction(() => document.querySelectorAll('[data-photo]').length > 0 || /legfeljebb 4 MB|nem tudtuk/i.test(document.body.innerText), { timeout: 60000 }).catch(() => {});
-  const src = await p.$eval('[data-photo] img', i => i.getAttribute('src')).catch(() => '');
+  // a rácsban a kisebb változat látszik; a feltöltött eredeti a data-src-ben
+  const src = await p.$eval('[data-photo]', el => el.getAttribute('data-src')).catch(() => '');
   const text = await p.evaluate(() => document.body.innerText);
   ok(!!src && !/legfeljebb 4 MB/i.test(text), `Főoldali fotók: a 4 MB fölötti fotó is felment, hiba nélkül (${src})`);
   ok(sentSize(src) > 0 && sentSize(src) <= 3.5 * 1024 * 1024 && /\.jpg$/.test(src), `Főoldali fotók: tömörítve ment fel (${(sentSize(src) / 1048576).toFixed(2)} MB JPEG)`);
@@ -58,21 +62,21 @@ try {
   await wait(100);
   ok(/rotate\(90deg\)/.test(await p.$eval('[data-kepszerkeszto] img', i => i.style.transform)), 'szerkesztés: az előnézet rögtön elfordul');
   await p.evaluate(() => [...document.querySelectorAll('[data-kepszerkeszto] button')].find(x => /^Kész$/.test(x.textContent)).click());
-  await p.waitForFunction((old) => document.querySelector('[data-photo] img')?.getAttribute('src') !== old && !document.querySelector('[data-kepszerkeszto][open]'), { timeout: 30000 }, src).catch(() => {});
-  const edited = await p.$eval('[data-photo] img', i => i.getAttribute('src'));
-  ok(/-200x300-\d+\.jpg$/.test(edited), `szerkesztés: jobbra forgatva, álló kép került a helyére (${edited})`);
+  await p.waitForFunction((old) => document.querySelector('[data-photo]')?.getAttribute('data-src') !== old && !document.querySelector('[data-kepszerkeszto][open]'), { timeout: 30000 }, src).catch(() => {});
+  const edited = await mainSrc(p);
+  ok(edited !== src && portrait(edited), `szerkesztés: jobbra forgatva, álló kép került a helyére (${edited})`);
   await p.evaluate(() => document.querySelector('[data-photo] [data-szerkeszt]').click());
   await p.waitForSelector('[data-kepszerkeszto][open]');
   await p.keyboard.press('Escape');
   await wait(200);
-  ok(!(await p.$('[data-kepszerkeszto]')) && (await p.$eval('[data-photo] img', i => i.getAttribute('src'))) === edited, 'szerkesztés: Esc-re bezárul, nem változik semmi');
+  ok(!(await p.$('[data-kepszerkeszto]')) && (await mainSrc(p)) === edited, 'szerkesztés: Esc-re bezárul, nem változik semmi');
   await p.evaluate(() => [...document.querySelectorAll('button')].find(x => /Mentés az előnézetbe/.test(x.textContent)).click());
   await p.waitForFunction(() => /Elmentve/.test(document.body.innerText), { timeout: 30000 }).catch(() => {});
   // mentés után rögtön kirakható, a mentés gomb mellől; utána ugyanarra a fülre tér vissza
   ok(!!(await p.$('[data-kirak-most]')), 'mentés után a mentés gomb mellett ott a „Kirakás az éles oldalra”');
   await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle2', timeout: 60000 }).catch(() => {}), p.click('[data-kirak-most]')]);
   const live = await db.collection('website_content').findOne({ _id: 'site' });
-  ok(/lap=gallery/.test(p.url()) && /Kirakva/.test(await p.evaluate(() => document.body.innerText)) && live?.gallery?.pictures?.length >= 1 && /-200x300-/.test(live.gallery.pictures[0].picture.src), `kirakva az éles oldalra, a Főoldali fotók fülön marad (${p.url().replace(BASE, '')})`);
+  ok(/lap=gallery/.test(p.url()) && /Kirakva/.test(await p.evaluate(() => document.body.innerText)) && live?.gallery?.pictures?.length >= 1 && portrait(live.gallery.pictures[0].picture.src), `kirakva az éles oldalra, a Főoldali fotók fülön marad (${p.url().replace(BASE, '')})`);
   const ph = await page(b, editor, 402, 874);
   await ph.goto(`${BASE}/weblapteszt/admin?lap=gallery`, { waitUntil: 'networkidle2' });
   await ph.evaluate(() => document.querySelector('[data-photo] [data-szerkeszt]')?.click());

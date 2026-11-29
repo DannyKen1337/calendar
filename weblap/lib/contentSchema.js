@@ -28,7 +28,8 @@ export const ALBUM_GAMES = [
   ['CyberPunk TCG', 'CyberPunk'], ['Társasjáték', 'Társasjáték'], ['Egyéb', 'Egyéb'],
 ].map(([value, label]) => ({ value, label }));
 // Egy album legfeljebb ennyi képet tartalmazhat
-export const ALBUM_MAX_PICTURES = 200;
+// albumonként (eseményenként) legfeljebb 10 kép (a tulajdonosok döntése, 2026-11-29)
+export const ALBUM_MAX_PICTURES = 10;
 const storeFields = (id) => object(STORE_LABELS[id], {
   name: text('Név', { max: 60 }),
   address: text('Cím'),

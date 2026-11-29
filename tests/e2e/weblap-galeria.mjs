@@ -11,7 +11,8 @@ const ids = (await db.collection('users').insertMany([
 ])).insertedIds;
 const editor = await token(ids[0], 'Galeria', 'admin');
 // a mappa: Események/<esemény>/<képek>, plusz egy nem kép fájl (a rendszer ideiglenes mappájában)
-const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
+// érvényes 1 × 1-es PNG (a képtároló ellenőrzi, hogy valódi kép-e)
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const DIR = join(mkdtempSync(join(tmpdir(), 'tavern-e2e-galeria-')), 'Események');
 for (const [folder, files] of [['Pokeween 2026-10-31', ['1.png', '2.png']], ['Riftbound Skirmish 2026-11-08', ['a.png']]]) {
   mkdirSync(join(DIR, folder), { recursive: true });
