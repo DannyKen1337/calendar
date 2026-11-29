@@ -16,7 +16,7 @@ const DAY = 24 * 3600 * 1000;
 // Az időzített feladatok (vercel.json) és hogy mennyi idő után számít késésnek, ha nem futott
 const JOBS = [
   { job: 'backup', label: 'Napi mentés (Google Drive)', schedule: 'Naponta 01:30 (UTC)', maxGapMs: 26 * 3600 * 1000, description: 'A teljes adatbázis (jelszavak nélkül) a Google Drive mentési mappájába; a legutóbbi 30 napi mentés marad' },
-  { job: 'cleanup', label: 'Heti takarítás', schedule: 'Hétfőnként 03:00 (UTC)', maxGapMs: 8 * DAY, description: 'Régi események, lejárt előrendelések, inaktív ligajátékosok, egy évnél régebbi levelek, üzenetszálak és naplóbejegyzések törlése (előtte mentés a Google Drive-ra, ha be van állítva)' },
+  { job: 'cleanup', label: 'Heti takarítás', schedule: 'Hétfőnként 03:00 (UTC)', maxGapMs: 8 * DAY, description: 'Régi események, lejárt előrendelések, inaktív ligajátékosok, egy évnél régebbi levelek, üzenetszálak, naplóbejegyzések, játékosok és tiltások törlése (előtte mentés a Google Drive-ra, ha be van állítva); a postafiók egy évnél régebbi levelei a Kukába' },
   { job: 'rgn-sync', label: 'Riftbound szinkron (napi)', schedule: 'Naponta 05:00 (UTC)', maxGapMs: 26 * 3600 * 1000, description: 'A külső oldalas események jelentkezőinek frissítése, új játékosok beemelése a ligákba' },
 ];
 const RATE_LIMITS = [

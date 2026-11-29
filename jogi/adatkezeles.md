@@ -127,7 +127,7 @@ A weboldal „Írj nekünk” és „Kérdésed van?” űrlapján küldött üz
 Kezelt adatok: név, e-mail cím, az üzenet tartalma, a levelezés adatai (feladó, címzett, időpont, tárgy).
 Cél: a megkeresés megválaszolása.
 Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a megkeresések megválaszolásához; ha a megkeresés szerződéshez kapcsolódik, b) pont.
-Időtartam: a leveleket a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek; a postafiókból is legfeljebb 12 hónap után töröljük őket.
+Időtartam: a leveleket a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek. A postafiókból a 12 hónapnál régebbi levelek (a beérkezettek és az elküldöttek is) hetente automatikusan a Kukába kerülnek, ahonnan a Gmail 30 nap múlva véglegesen törli őket.
 
 ### 4.8. Üzenetek a szervezőktől
 
