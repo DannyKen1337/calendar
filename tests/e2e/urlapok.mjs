@@ -68,7 +68,7 @@ try {
   await wait(150);
   ok(await invalid(p, 'input[autocomplete="tel"]'), 'előrendelés: a hibás telefonszám a mező elhagyásakor jelez');
   const sticky = await p.evaluate(() => { const x = document.querySelector('[data-osszeg]')?.closest('[data-sav-alul]'); return x ? getComputedStyle(x).position : null; });
-  ok(sticky === 'sticky' || sticky === 'fixed', 'előrendelés: telefonon az összeg és a gomb alul ragad');
+  ok(sticky === 'static', 'előrendelés: az összeg és a gomb az űrlap után, nem takarja az űrlapot');
   const s2 = await small(p);
   ok(s2.length === 0, `előrendelés: minden vezérlő legalább 44 px (${s2.slice(0, 4).join(' | ')})`);
   ok((await p.evaluate(() => document.documentElement.scrollWidth)) === 402, 'előrendelés: nincs vízszintes görgetés');
@@ -105,10 +105,10 @@ try {
   // beépített (a weboldal ablakában): kompakt, nagyjából egy képernyő, nagy fejléc nélkül
   const em = await page(b, null, 402, 780);
   await em.goto(`${BASE}/elorendeles?termek=${prodIds[0]}&embed=1`, { waitUntil: 'networkidle2' });
-  const emInfo = await em.evaluate(() => ({ h: document.documentElement.scrollHeight, h1: !!document.querySelector('h1')?.offsetParent, details: !!document.querySelector('details'), btn: (() => { const r = [...document.querySelectorAll('button')].find(x => x.type === 'submit').getBoundingClientRect(); return r.bottom <= innerHeight; })() }));
+  const emInfo = await em.evaluate(() => ({ h: document.documentElement.scrollHeight, h1: !!document.querySelector('h1')?.offsetParent, details: !!document.querySelector('details'), btn: (() => { const r = [...document.querySelectorAll('button')].find(x => x.type === 'submit').getBoundingClientRect(); const a = document.querySelector('[data-aszf]').closest('section').getBoundingClientRect(); return r.top >= a.bottom; })() }));
   ok(!emInfo.h1, 'beépítve: nincs nagy fejléc');
   ok(emInfo.h <= 1000, `beépítve: kevés görgetés (${emInfo.h} px magas oldal 780 px-es ablakban)`);
-  ok(emInfo.btn, 'beépítve: a beküldés gomb görgetés nélkül látszik');
+  ok(emInfo.btn, 'beépítve: a beküldés gomb az űrlap alatt van, nem takarja (a felhasználó kérése)');
   ok(emInfo.details, 'beépítve: az adatkezelési szöveg lenyitható');
   ok(await em.evaluate(() => [...document.querySelectorAll('a')].some(a => /Összes előrendelés/.test(a.textContent) && /embed=1/.test(a.getAttribute('href') || ''))), 'beépítve: az „Összes előrendelés” is beépítve marad');
   await em.screenshot({ path: `${SHOTS}urlap-elorendeles-beepitve.jpg`, quality: 60, fullPage: true });

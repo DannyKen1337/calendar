@@ -66,8 +66,8 @@
 .terms a { color: var(--accent); display: inline-flex; align-items: center; min-height: 44px; }
 .notice { padding: 12px 16px; border-radius: 14px; background: rgba(250, 173, 20, 0.12); color: #ffd591; box-shadow: inset 0 0 0 1px rgba(250, 173, 20, 0.35); font-size: 14px; }
 
-/* Alsó sáv: végösszeg és beküldés (telefonon a képernyő alján ragad) */
-.bottom { position: sticky; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 10px; margin: 0 -16px; padding: 12px 16px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(15, 11, 12, 0) 0%, rgba(15, 11, 12, 0.92) 22%, #0f0b0c 100%); }
+/* Alsó rész: végösszeg és beküldés, az űrlap után (nem ragad a képernyő aljára, nem takarja az űrlapot: a felhasználó kérése) */
+.bottom { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 max(14px, env(safe-area-inset-bottom)); }
 .secondary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0 20px; border: 1px solid rgba(229, 177, 93, 0.45); border-radius: 999px; background: transparent; color: var(--accent); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .secondary:hover:not(:disabled) { background: rgba(229, 177, 93, 0.1); }
 .secondary:disabled { cursor: progress; opacity: 0.6; }
@@ -117,7 +117,7 @@
 .privacyBox summary::-webkit-details-marker { display: none; }
 .privacyBox summary::after { content: '›'; margin-left: 8px; transition: transform 180ms ease; }
 .privacyBox[open] summary::after { transform: rotate(90deg); }
-.embed .bottom { margin: 0 -12px; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); }
+.embed .bottom { padding: 0 0 max(12px, env(safe-area-inset-bottom)); }
 
 /* „Kérdésed van? Írj nekünk” (components/PreorderContact.jsx) */
 .contactBtn { align-self: center; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid rgba(229, 177, 93, 0.45); border-radius: 999px; background: rgba(229, 177, 93, 0.06); color: #f3ece3; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 160ms ease, border-color 160ms ease; }

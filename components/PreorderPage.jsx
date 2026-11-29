@@ -15,7 +15,7 @@ const TERMS_URL = process.env.NEXT_PUBLIC_TERMS_URL || '/aszf';
 
 // Nyilvános előrendelő (feliratkozási) oldal. focusId: a megosztott linkben megadott termék (?termek=...),
 // ilyenkor csak az a termék látszik, előre kiválasztva. A felépítés a régi (1. mit kérsz, 2. elérhetőségek); az űrlap
-// elemei a FormKitből jönnek. A termékek egész kártyára kattintva választhatók, telefonon az összeg és a gomb alul ragad.
+// elemei a FormKitből jönnek. A termékek egész kártyára kattintva választhatók, az összeg és a gomb az űrlap után (nem ragad alulra).
 const DEFAULT_LOGO = '/jatekok/egyeb.png';
 const FIELDS = ['name', 'email', 'phone'];
 const LABELS = { items: 'Termék', name: 'Teljes név', email: 'E-mail cím', phone: 'Telefonszám' };
@@ -270,7 +270,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
           </label>
         </section>
 
-        {/* Telefonon alul ragad: végösszeg és beküldés */}
+        {/* Végösszeg és beküldés az űrlap után (nem ragad alulra) */}
         <div className={s.bottom} data-sav-alul>
           {totalPrice !== null && (
             <div className={s.total}>
