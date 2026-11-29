@@ -151,7 +151,7 @@ Időtartam: amíg a szerkesztő le nem veszi. Ha nem szeretné, hogy egy fotó a
 
 ### 4.11. Hírek a boltok Facebook-oldaláról
 
-A Hírek részben a boltok saját Facebook-oldalainak posztjai jelennek meg. A posztok képeit az Ön böngészője közvetlenül a Facebook (Meta Platforms) szervereiről tölti be, így a Meta a betöltéskor látja az Ön IP-címét. Az Adatkezelő ehhez nem használ sütit, és a Meta felé más adatot nem ad át.
+A Hírek részben a boltok saját Facebook-oldalainak posztjai jelennek meg. A posztokat és a képeiket a weboldal szervere tölti le a Facebookról (Meta Platforms), és onnan kapja meg az Ön böngészője, így a Meta az Ön IP-címét és más adatát nem látja. Ehhez sütit nem használunk.
 
 ### 4.12. Szervezői fiókok és napló
 
@@ -192,7 +192,7 @@ A weboldal működéséhez az alábbi szolgáltatókat vesszük igénybe. Ők az
 - MongoDB Inc. (MongoDB Atlas), a Microsoft Azure hollandiai adatközpontjában: az adatbázis, amely a 4. pontban felsorolt adatokat tárolja.
 - Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Drive (a biztonsági mentések), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).
 - ImgBB: a weboldalra feltöltött képek (események, Galéria, hírek) tárhelye.
-- Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak megjelenítése (4.11. pont).
+- Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak lekérése (4.11. pont); a látogatókról nem kap adatot.
 - Stripe Payments Europe Ltd.: az online fizetés (4.5. pont).
 
 A Vercel, a Google, a Meta, a Stripe és a MongoDB amerikai cégek vagy amerikai anyavállalatúak, ezért adatok harmadik országba (az Amerikai Egyesült Államokba) is kerülhetnek. Az adattovábbítás az EU–USA adatvédelmi keretrendszer (a tanúsított szolgáltatóknál, például a Vercelnél), illetve az Európai Bizottság által elfogadott általános adatvédelmi kikötések (GDPR 46. cikk) alapján történik.

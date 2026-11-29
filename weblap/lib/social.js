@@ -10,6 +10,7 @@
 // A lekérést a szerver 15 percig gyorsítótárazza; a képek URL-jei a Metánál pár nap után lejárnak, ezért nem mentjük el őket.
 import 'server-only';
 import { dedupeSharedPosts } from './socialDedupe.js';
+import { viaImageProxy } from './socialImage.js';
 
 // a tesztekhez a Graph API címe helyi hamis szerverre cserélhető (élesben nem)
 const TEST_GRAPH = process.env.NODE_ENV !== 'production' && process.env.META_GRAPH_TEST_BASE;
@@ -56,13 +57,14 @@ export async function getFacebookPosts(limit = 12) {
       // a profilkép (redirect=0: a kép címe JSON-ben); az alapértelmezett sziluettet nem használjuk
       graph(`${page.id}/picture`, { redirect: '0', width: '96', height: '96' }, page.token),
     ]);
-    const avatar = picture && !Array.isArray(picture) && picture.url && !picture.is_silhouette ? picture.url : null;
+    // a képek a saját szerverünkön át (weblap/lib/socialImage.js): a Meta nem látja a látogató IP-címét
+    const avatar = picture && !Array.isArray(picture) && picture.url && !picture.is_silhouette ? viaImageProxy(picture.url) : null;
     return (data || [])
       .filter(p => p.message || p.full_picture)
       .map(p => {
         const att = p.attachments?.data?.[0];
         const subs = (att?.subattachments?.data || []).map(a => a.media?.image?.src).filter(Boolean);
-        const images = subs.length ? subs : p.full_picture ? [p.full_picture] : [];
+        const images = (subs.length ? subs : p.full_picture ? [p.full_picture] : []).map(viaImageProxy);
         return { source: 'facebook', store: page.store, avatar, id: p.id, parentId: p.parent_id || null, text: p.message || '', image: images[0] || null, images, url: p.permalink_url, date: new Date(p.created_time).toISOString() };
       });
   }));
@@ -77,7 +79,7 @@ export async function getInstagramPosts(limit = 12) {
   // Videónál a borítókép, képnél a kép, albumnál (CAROUSEL_ALBUM) az összes kép
   const pic = (m) => (m.media_type === 'VIDEO' ? m.thumbnail_url || null : m.media_url || null);
   return (data || []).map(p => {
-    const images = (p.children?.data?.length ? p.children.data.map(pic) : [pic(p)]).filter(Boolean);
+    const images = (p.children?.data?.length ? p.children.data.map(pic) : [pic(p)]).filter(Boolean).map(viaImageProxy);
     return {
       source: 'instagram',
       id: p.id,

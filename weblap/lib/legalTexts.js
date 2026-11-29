@@ -879,7 +879,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A Hírek részben a boltok saját Facebook-oldalainak posztjai jelennek meg. A posztok képeit az Ön böngészője közvetlenül a Facebook (Meta Platforms) szervereiről tölti be, így a Meta a betöltéskor látja az Ön IP-címét. Az Adatkezelő ehhez nem használ sütit, és a Meta felé más adatot nem ad át."
+    "text": "A Hírek részben a boltok saját Facebook-oldalainak posztjai jelennek meg. A posztokat és a képeiket a weboldal szervere tölti le a Facebookról (Meta Platforms), és onnan kapja meg az Ön böngészője, így a Meta az Ön IP-címét és más adatát nem látja. Ehhez sütit nem használunk."
    },
    {
     "t": "h3",
@@ -941,7 +941,7 @@ export const LEGAL = {
      "MongoDB Inc. (MongoDB Atlas), a Microsoft Azure hollandiai adatközpontjában: az adatbázis, amely a 4. pontban felsorolt adatokat tárolja.",
      "Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Drive (a biztonsági mentések), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).",
      "ImgBB: a weboldalra feltöltött képek (események, Galéria, hírek) tárhelye.",
-     "Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak megjelenítése (4.11. pont).",
+     "Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak lekérése (4.11. pont); a látogatókról nem kap adatot.",
      "Stripe Payments Europe Ltd.: az online fizetés (4.5. pont)."
     ]
    },

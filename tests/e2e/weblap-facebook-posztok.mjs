@@ -3,7 +3,7 @@
 // alapértelmezett sziluettet adja, marad a betű). A boltok egymás posztjainak megosztása csak egyszer jelenik meg (az
 // eredeti marad). A Facebook-oldalak gombjai a blokk tetején. Hamis Graph API szerverrel (META_GRAPH_TEST_BASE, a run.mjs adja).
 import http from 'node:http';
-import { browser, page, ok, summary, wait, SHOTS, BASE } from './lib.mjs';
+import { browser, page, ok, summary, wait, settle, SHOTS, BASE } from './lib.mjs';
 
 const PIC = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#2b6"/></svg>');
 const IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#836"/></svg>');
@@ -33,6 +33,8 @@ const b = await browser();
 try {
   const p = await page(b, null, 1280, 900);
   await p.goto(`${BASE}/`, { waitUntil: 'networkidle2', timeout: 240000 });
+  // a frissen indult fejlesztői szerver az első fordítás után egyszer újratöltheti az oldalt: megvárjuk
+  await settle(p);
   // belépés: a képernyőn kívüli kártya rejtve vár; a képernyőre érve felúszik, a képe redőnyként nyílik, utána minden látszik
   const pending = await p.$eval('[data-nagy]', el => getComputedStyle(el).opacity === '0');
   await p.$eval('#hirek', el => el.scrollIntoView({ block: 'start' }));
@@ -65,6 +67,12 @@ try {
   await wait(400);
   await p.screenshot({ path: `${SHOTS}weblap-facebook-posztok.jpg`, quality: 60 });
   console.log('  böngészőhibák:', p.errs.join(' | ') || 'nincs');
+
+  // a képtovábbító (/api/fb-kep): csak a Meta képszervereiről, https-en; más címet nem kér le (SSRF ellen)
+  const proxy = async (u) => (await fetch(`${BASE}/api/fb-kep?u=${encodeURIComponent(u)}`)).status;
+  const st = await Promise.all(['https://evil.com/kep.jpg', 'http://scontent.xx.fbcdn.net/kep.jpg', 'https://fbcdn.net.evil.com/kep.jpg', 'http://127.0.0.1:25873/oldal-deb/posts', 'https://user:pw@scontent.xx.fbcdn.net/k.jpg'].map(proxy));
+  ok(st.every(s => s === 400), `a képtovábbító idegen címet nem kér le (${st.join(', ')})`);
+  ok((await fetch(`${BASE}/api/fb-kep`)).status === 400, 'cím nélkül 400');
 
   // csökkentett mozgásnál nincs belépő animáció, minden rögtön látszik
   const r = await page(b, null, 1280, 900);
