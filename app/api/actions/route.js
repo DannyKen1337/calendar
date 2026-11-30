@@ -12,6 +12,8 @@ import { canManageEvent, canManageStore, hasFeature, sanitizeCategories, sanitiz
 import { DECISIONS, tableBookingWhen } from '@/lib/tableBookings';
 import { normalizeOccupancy, sanitizeBooking, STORE_IDS } from '@/lib/occupancy';
 import { isMailConfigured, sendMail, appUrl, escapeHtml, mailLayout, mailButton } from '@/lib/mailer';
+import { sanitizeArrival, arrivalMail } from '@/lib/arrivalMail';
+import { defaultDecisionMail } from '@/lib/tableBookingMail';
 import { runCleanup } from '@/lib/cleanup';
 import { normalizeUsername } from '@/lib/attendance';
 import { isValidChangelogId } from '@/lib/changelog';
@@ -869,6 +871,15 @@ async function handlePOST(request) {
       if (!tableRequest) return NextResponse.json({ error: 'Ez a foglalás már nem létezik.' }, { status: 404 });
       if (!canManageStore(session, tableRequest.store)) return NextResponse.json({ error: 'Ennek a boltnak a foglalásait nem kezelheted.' }, { status: 403 });
 
+      // a döntésről szóló levél: a szervező az adminban szerkesztheti (tárgy, szöveg); ha nem küldi, az alapszöveg megy
+      // (lib/tableBookingMail.js; aláírás: lib/mailSignature.js)
+      const signer = session.displayName || session.username;
+      let decisionMail = null;
+      if (payload.mail) {
+        const checked = sanitizeArrival(payload.mail);
+        if (checked.error) return NextResponse.json({ error: checked.error }, { status: 400 });
+        decisionMail = { subject: checked.subject, body: checked.body.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '') };
+      }
       let storeBooking = null;
       if (payload.decision === 'accept') {
         if (tableRequest.date < budapestDateTime(Date.now()).slice(0, 10)) return NextResponse.json({ error: 'Ez az időpont már elmúlt.' }, { status: 400 });
@@ -887,19 +898,15 @@ async function handlePOST(request) {
       if (storeBooking) await db.collection('store_bookings').insertOne({ ...storeBooking, tableBookingId: String(tableRequest._id), createdBy: session.username, createdAt: new Date() });
       if (payload.decision === 'cancel') await db.collection('store_bookings').deleteMany({ tableBookingId: String(tableRequest._id) });
       const labels = { accept: 'Elfogadva', reject: 'Elutasítva', cancel: 'Lemondva' };
-      await addLog(db, session.username, 'ASZTALFOGLALÁS', `${labels[payload.decision]}: ${tableRequest.name} (${STORE_NAMES[tableRequest.store]}, ${tableBookingWhen(tableRequest)})`);
+      await addLog(db, session.username, 'ASZTALFOGLALÁS', `${labels[payload.decision]}: ${tableRequest.name} (${STORE_NAMES[tableRequest.store]}, ${tableBookingWhen(tableRequest)})${decisionMail ? ', saját levéllel' : ''}`);
 
       let mailSent = false;
       if (isMailConfigured()) {
-        const place = `<b>${escapeHtml(STORE_NAMES[tableRequest.store])}</b>, ${escapeHtml(tableBookingWhen(tableRequest))}`;
-        const texts = {
-          accept: ['Az asztalfoglalásodat elfogadtuk – Tavern', 'Foglalás visszaigazolva', `<p>Várunk: ${place}.</p>`],
-          reject: ['Az asztalfoglalásodat nem tudjuk teljesíteni – Tavern', 'Foglalás elutasítva', `<p>Sajnos ezt az időpontot nem tudjuk vállalni: ${place}. Próbálj másik időpontot választani!</p>`],
-          cancel: ['Az asztalfoglalásod lemondásra került – Tavern', 'Foglalás lemondva', `<p>Az alábbi foglalásodat lemondtuk: ${place}.</p>`],
-        }[payload.decision];
+        const mail = decisionMail || defaultDecisionMail(payload.decision, tableRequest, { seats: storeBooking?.seats, signer, base: appUrl(request) });
         try {
-          await sendMail({ to: tableRequest.email, subject: texts[0], html: mailLayout(texts[1], `<p>Kedves ${escapeHtml(tableRequest.name)}!</p>${texts[2]}`) });
+          await sendMail({ to: tableRequest.email, ...arrivalMail(mail, {}), fromName: `${signer} – Tavern` });
           mailSent = true;
+          await db.collection('table_bookings').updateOne({ _id: tableRequest._id }, { $set: { decisionMail: { ...mail, by: signer, at: new Date() } } });
         } catch (mailErr) {
           console.error('table booking decision mail error:', mailErr);
           await logSystemError('table booking decision mail', mailErr);

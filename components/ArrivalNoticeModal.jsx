@@ -11,9 +11,9 @@ import { arrivalMail, arrivalRecipients, defaultArrivalSubject, defaultArrivalBo
 // product: { id, name, arrivalNotice }; orders: a termék jelentkezői; canSend: van e-mail beállítás; post: (actionType, payload) => json | null
 const label = { color: '#baaaac', fontSize: 13, fontWeight: 700, display: 'block', marginBottom: 6 };
 
-export default function ArrivalNoticeModal({ product, orders, canSend, post, onClose, onSent }) {
+export default function ArrivalNoticeModal({ product, orders, canSend, signer = '', post, onClose, onSent }) {
   const [subject, setSubject] = useState(() => defaultArrivalSubject(product.name));
-  const [body, setBody] = useState(() => defaultArrivalBody(product.name, storesText(product)));
+  const [body, setBody] = useState(() => defaultArrivalBody(product.name, storesText(product), signer));
   const [skipHanded, setSkipHanded] = useState(true);
   const [skipNotified, setSkipNotified] = useState(true);
   const [sending, setSending] = useState(false);
@@ -78,7 +78,7 @@ export default function ArrivalNoticeModal({ product, orders, canSend, post, onC
               <Input.TextArea id="ertesites-szoveg" value={body} onChange={e => setBody(e.target.value)} maxLength={ARRIVAL_BODY_MAX} autoSize={{ minRows: 9, maxRows: 18 }} status={body.trim() ? undefined : 'error'} />
               <div style={{ color: '#9a8a8c', fontSize: 12, marginTop: 6 }}>A <b style={{ color: '#E0D6C8' }}>{'{név}'}</b> helyére a vásárló neve, a <b style={{ color: '#E0D6C8' }}>{'{darab}'}</b> helyére az előrendelt darabszám kerül. Üres sor: új bekezdés.</div>
             </div>
-            <Button size="small" type="text" icon={<UndoOutlined />} onClick={() => { setSubject(defaultArrivalSubject(product.name)); setBody(defaultArrivalBody(product.name, storesText(product))); }} style={{ color: '#9a8a8c', alignSelf: 'flex-start' }}>Alapszöveg visszaállítása</Button>
+            <Button size="small" type="text" icon={<UndoOutlined />} onClick={() => { setSubject(defaultArrivalSubject(product.name)); setBody(defaultArrivalBody(product.name, storesText(product), signer)); }} style={{ color: '#9a8a8c', alignSelf: 'flex-start' }}>Alapszöveg visszaállítása</Button>
           </div>
           <div>
             <span style={label}>Előnézet: így kapja meg {sample.name}</span>

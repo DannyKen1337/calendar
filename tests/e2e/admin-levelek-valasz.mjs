@@ -40,7 +40,7 @@ try {
   ok(!!m, 'a válasz kiment a feladónak');
   ok(m?.from?.address === 'bolt@teszt.hu' && m?.from?.name === 'Kata – Tavern', `a rendszer címéről, a belépett felhasználó nevével (${m?.from?.name} <${m?.from?.address}>)`);
   ok(m?.subject === 'Re: Mikor jön az ETB?' && m?.inReplyTo === '<v1@teszt>', `tárgy Re:-vel, az eredeti szálában (${m?.subject}, ${m?.inReplyTo})`);
-  ok(/Csütörtökön érkezik, utána átveheted\.\n\nKata\nTavern/.test(m?.text || '') && /> Mikor jön az ETB\?/.test(m?.text || '') && /Kata<br>Tavern/.test(m?.html || ''), 'aláírás alatta, és az eredeti levél idézve');
+  ok(/Csütörtökön érkezik, utána átveheted\.\n\nÜdv:\nKata\nTavern/.test(m?.text || '') && /> Mikor jön az ETB\?/.test(m?.text || '') && /Üdv:<br>Kata<br>Tavern/.test(m?.html || ''), 'aláírás alatta, és az eredeti levél idézve');
   const row = await db.collection('inbox_mails').findOne({ _id: '<v1@teszt>' });
   ok(row?.replies?.length === 1 && row.replies[0].by === 'Kata' && row.replies[0].to === 'bela@pelda.hu', 'a levélnél megjegyezve, ki és kinek válaszolt');
   ok(/Kata válaszolt/.test(await p.$eval('[data-elkuldott-valasz]', el => el.textContent).catch(() => '')) && await p.$eval('#valasz-szoveg', el => el.value) === '', 'a felületen látszik az elküldött válasz, a mező kiürül');

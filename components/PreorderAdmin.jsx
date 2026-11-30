@@ -388,6 +388,7 @@ export default function PreorderAdmin() {
           product={productById.get(arrival)}
           orders={ordersByProduct.get(arrival) || []}
           canSend={!!data.messaging?.send}
+          signer={data.me || ''}
           post={post}
           onClose={() => setArrival(null)}
           onSent={(res) => {

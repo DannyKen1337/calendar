@@ -6,6 +6,7 @@ import { hasFeature } from '@/lib/permissions';
 import { isMailConfigured, sendMail, appUrl } from '@/lib/mailer';
 import { adminPath } from '@/lib/adminGate';
 import { sanitizeArrival, arrivalMail } from '@/lib/arrivalMail';
+import { signatureText } from '@/lib/mailSignature';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
@@ -38,8 +39,8 @@ A naptár: ${base}/naptar
 Kérlek, reklámozzátok a közösségeitekben (Facebook-csoportok, Discord, a versenyek elején), és mostantól ezeket a linkeket osszátok meg.
 
 Köszönöm!
-${signer}
-Tavern`,
+
+${signatureText(signer)}`,
   };
 }
 

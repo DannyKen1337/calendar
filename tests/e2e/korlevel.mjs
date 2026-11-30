@@ -26,7 +26,7 @@ try {
   await p.evaluate(() => [...document.querySelectorAll('button')].find(x => /Levél a szervezőknek/.test(x.textContent))?.click());
   await p.waitForSelector('#korlevel-szoveg', { timeout: 15000 }).catch(() => {});
   const draft = await p.$eval('#korlevel-szoveg', el => el.value).catch(() => '');
-  ok(/admin felület új címe: http:\/\/localhost:3179\/admin/.test(draft) && /weboldalunk: http:\/\/localhost:3179\n/.test(draft) && /naptár: http:\/\/localhost:3179\/naptar/.test(draft) && /reklámozzátok/.test(draft) && /Tulaj Tamás\nTavern$/.test(draft), 'előre megírt levél: admin link, weboldal, naptár, reklámozás, a tulajdonos aláírásával');
+  ok(/admin felület új címe: http:\/\/localhost:3179\/admin/.test(draft) && /weboldalunk: http:\/\/localhost:3179\n/.test(draft) && /naptár: http:\/\/localhost:3179\/naptar/.test(draft) && /reklámozzátok/.test(draft) && /Üdv:\nTulaj Tamás\nTavern$/.test(draft), 'előre megírt levél: admin link, weboldal, naptár, reklámozás, a tulajdonos aláírásával');
   const recips = await p.$eval('[data-korlevel]', el => el.innerText);
   ok(/Címzettek: 2 szervező/.test(recips) && /Szervező Szilvi/.test(recips) && !/felfuggesztett|jatekos|Tulaj Tamás\n/.test(recips.split('Tárgy')[0]), 'címzettek: az aktív szervezők (nem a felfüggesztett, a játékos, a tulajdonos)');
   await p.screenshot({ path: `${SHOTS}korlevel.jpg`, quality: 60 });
@@ -44,7 +44,7 @@ try {
   // a „Beérkezett levelek” joggal egy szervező is küldhet: a tulajdonos is megkapja, a küldő aláírásával
   const postas = await token(ids[2], 'szerv2', 'admin');
   const g = await (await fetch(`${BASE}/api/staff-mail`, { headers: { Cookie: `tavern_session=${postas}` } })).json();
-  ok(g.recipients?.length === 2 && g.recipients.some(r => r.name === 'Tulaj Tamás') && g.recipients.some(r => r.name === 'Szervező Szilvi') && /Postás Pál\nTavern$/.test(g.body), `a joggal rendelkező szervezőnél: a tulajdonos is címzett, a saját aláírásával (${(g.recipients || []).map(r => r.name).join(', ')})`);
+  ok(g.recipients?.length === 2 && g.recipients.some(r => r.name === 'Tulaj Tamás') && g.recipients.some(r => r.name === 'Szervező Szilvi') && /Üdv:\nPostás Pál\nTavern$/.test(g.body), `a joggal rendelkező szervezőnél: a tulajdonos is címzett, a saját aláírásával (${(g.recipients || []).map(r => r.name).join(', ')})`);
   const before = (await smtp.mails()).length;
   const r2 = await fetch(`${BASE}/api/staff-mail`, { method: 'POST', headers: { Cookie: `tavern_session=${postas}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: 'Teszt', body: 'Szia {név}!' }) });
   ok(r2.status === 200, 'a joggal rendelkező szervező ki is küldheti');

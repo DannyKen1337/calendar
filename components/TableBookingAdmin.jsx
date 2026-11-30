@@ -1,8 +1,8 @@
 "use client";
 import { useState } from 'react';
-import { Popconfirm } from 'antd';
 import { STORES } from '@/app/components';
 import { eventDay } from '@/lib/occupancy';
+import TableBookingMailModal from '@/components/TableBookingMailModal';
 import s from './TableBookingAdmin.module.css';
 
 const DEFAULT_SEATS = 4;
@@ -14,17 +14,20 @@ const STATUS_LABELS = { accepted: 'Elfogadva', rejected: 'Elutasítva', cancelle
 function BookingCard({ b, app, todayKey }) {
   const [seats, setSeats] = useState(String(b.maxPeople || DEFAULT_SEATS));
   const [busy, setBusy] = useState(false);
+  // a döntés előtt megnyíló, szerkeszthető levél (components/TableBookingMailModal.jsx): accept | reject | cancel | null
+  const [mailFor, setMailFor] = useState(null);
   const eventsThatDay = (app.tournaments || []).filter(e => (e.store || 'debrecen') === b.store && eventDay(e) === b.date).length;
   const othersThatDay = (app.tableBookings || []).filter(o => o.status === 'accepted' && o.store === b.store && o.date === b.date && o.id !== b.id).length;
   const past = b.date < todayKey;
 
-  const decide = async (decision) => {
+  const decide = async (decision, mail) => {
     setBusy(true);
     try {
-      const res = await app.decideTableBooking(b.id, decision, decision === 'accept' ? { seats: Number(seats) } : {});
+      const res = await app.decideTableBooking(b.id, decision, { ...(decision === 'accept' ? { seats: Number(seats) } : {}), ...(mail && { mail }) });
       if (res) {
         const done = decision === 'accept' ? 'Foglalás elfogadva.' : decision === 'reject' ? 'Kérés elutasítva.' : 'Foglalás lemondva.';
-        app.messageApi?.success(res.mailSent ? `${done} Az e-mailt elküldtük.` : `${done} E-mailt nem küldtünk, értesítsd telefonon.`);
+        app.messageApi?.success(res.mailSent ? `${done} A levelet elküldtük.` : `${done} E-mailt nem küldtünk, értesítsd telefonon.`);
+        setMailFor(null);
       }
     } finally {
       setBusy(false);
@@ -44,6 +47,12 @@ function BookingCard({ b, app, todayKey }) {
       {b.status === 'pending' && <p className={s.quiet}>{past ? 'Ez az időpont már elmúlt. ' : ''}Aznap a boltban: {eventsThatDay} esemény, {othersThatDay} elfogadott foglalás.</p>}
       {b.status === 'accepted' && b.seats && <p className={s.quiet}>{b.seats} hely · {b.decidedBy}</p>}
       {b.status === 'rejected' && b.decidedBy && <p className={s.quiet}>{b.decidedBy}</p>}
+      {b.decisionMail && (
+        <details className={s.sent} data-foglalas-level-kiment>
+          <summary>Elküldött levél · {b.decisionMail.by}</summary>
+          <b>{b.decisionMail.subject}</b>{'\n'}{b.decisionMail.body}
+        </details>
+      )}
       {b.status === 'pending' && (
         <div className={s.actions}>
           {!past && (
@@ -56,20 +65,20 @@ function BookingCard({ b, app, todayKey }) {
                 </label>
                 <button type="button" className={s.step} aria-label="Eggyel több hely" disabled={busy || Number(seats) >= 500} onClick={() => setSeats(v => String(Math.min(500, (Number(v) || 0) + 1)))}>+</button>
               </div>
-              <button type="button" className={s.accept} disabled={busy} onClick={() => decide('accept')}>Elfogadás</button>
+              <button type="button" className={s.accept} disabled={busy} onClick={() => setMailFor('accept')} data-foglalas-elfogad>Elfogadás</button>
             </>
           )}
-          <Popconfirm title="Elutasítod ezt a kérést?" okText="Elutasítás" cancelText="Mégse" okButtonProps={{ danger: true }} onConfirm={() => decide('reject')}>
-            <button type="button" className={s.reject} disabled={busy}>Elutasítás</button>
-          </Popconfirm>
+          <button type="button" className={s.reject} disabled={busy} onClick={() => setMailFor('reject')} data-foglalas-elutasit>Elutasítás</button>
         </div>
       )}
       {b.status === 'accepted' && !past && (
         <div className={s.actions}>
-          <Popconfirm title="Lemondod ezt a foglalást?" description="A naptárból is eltűnik." okText="Lemondás" cancelText="Mégse" okButtonProps={{ danger: true }} onConfirm={() => decide('cancel')}>
-            <button type="button" className={s.reject} disabled={busy}>Foglalás lemondása</button>
-          </Popconfirm>
+          <button type="button" className={s.reject} disabled={busy} onClick={() => setMailFor('cancel')} data-foglalas-lemond>Foglalás lemondása</button>
         </div>
+      )}
+      {mailFor && (
+        <TableBookingMailModal booking={b} decision={mailFor} seats={Number(seats)} signer={app.userDisplayName || app.userName} canSend={!!app.messaging?.send}
+          busy={busy} onClose={() => setMailFor(null)} onConfirm={(mail) => decide(mailFor, mail)} />
       )}
     </article>
   );
