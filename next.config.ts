@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   // A weboldal (app/(weblap)) hírszerkesztőjében a feltöltött kép (legfeljebb 4 MB) az űrlappal megy fel
   experimental: {
+    // a Tavern 404-es oldala (app/global-not-found.js): két gyökér-layout van, ezért egy közös, teljes HTML-oldal kell
+    globalNotFound: true,
     serverActions: { bodySizeLimit: "5mb" },
     // Az e2e tesztszerver (tests/e2e/server.mjs) lemezes Turbopack-gyorsítótár nélkül fut: egy félbehagyott vagy régi
     // gyorsítótárral a fejlesztői szerver minden oldalt újra és újra betölt, és a tesztek elakadnak
@@ -25,6 +27,10 @@ const nextConfig: NextConfig = {
       { source: "/weblapteszt/hirek/:path*", destination: "/hirek/:path*", permanent: true },
       { source: "/weblapteszt/galeria", destination: "/galeria", permanent: true },
       { source: "/weblapteszt/galeria/:path*", destination: "/galeria/:path*", permanent: true },
+      // A régi webshop (megszűnt, 2026-11-30) címei a tavern.hu-n (Google-találatok, könyvjelzők): egyelőre az előrendelésre,
+      // a webshop naptár oldala a naptárra. Ideiglenes (307), hogy később máshova is mutathasson.
+      { source: "/page/naptar", destination: "/naptar", permanent: false },
+      ...["/page/:path*", "/category/:path*", "/categories/:path*", "/product/:path*", "/products/:path*", "/termek/:path*", "/termekek/:path*", "/shop/:path*", "/webshop/:path*", "/cart", "/kosar", "/checkout", "/penztar", "/search", "/kereses"].map(source => ({ source, destination: "/elorendeles", permanent: false })),
     ];
   },
   headers() {

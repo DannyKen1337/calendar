@@ -1,7 +1,7 @@
 import { getTavernDb } from '@/lib/mongodb';
 import { logSystemError } from '@/lib/systemLog';
 import { verifyOwner } from '@/lib/auth';
-import { buildDbDump } from '@/lib/dbDump';
+import { buildDbDump, dumpToText } from '@/lib/dbDump';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +20,7 @@ export async function GET() {
 
     const dbDump = await buildDbDump(db);
 
-    return new Response(JSON.stringify(dbDump, null, 2), {
+    return new Response(dumpToText(dbDump, 2), {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',

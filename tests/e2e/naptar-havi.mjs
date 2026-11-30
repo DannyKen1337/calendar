@@ -25,6 +25,11 @@ const pickStore = async (p) => {
   await wait(500);
 };
 
+// a hónap utolsó napján a holnapi események már a következő hónapban vannak: oda lapoz
+const toEventMonth = async (pg, offset = 1) => {
+  const t = new Date(); t.setDate(t.getDate() + offset);
+  if (t.getMonth() !== new Date().getMonth()) { await pg.click('[aria-label="Következő hónap"]').catch(() => {}); await wait(500); }
+};
 const b = await browser();
 try {
   // vendég: már ő is az új kinézetet kapja; betöltés közben a hónap váza látszik
@@ -48,6 +53,7 @@ try {
   p = await page(ctx, tok, 402, 874);
   await p.goto(`${BASE}/naptar`, { waitUntil: 'networkidle2', timeout: 240000 });
   await pickStore(p);
+  await toEventMonth(p);
   ok(!!(await p.$('[data-uj-naptar]')), 'tulajdonos: új kinézet');
   const small = await smallOnes(p);
   ok(small.length === 0, `1. minden vezérlő legalább 44 px (${small.slice(0, 5).join(' | ')})`);
@@ -74,6 +80,8 @@ try {
   await p.evaluate(() => [...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Kész').click());
   await wait(600);
 
+  // (ha a hónap utolsó napja van, előbb vissza a mai hónapra: ott a mai, üres nap)
+  { const t = new Date(); t.setDate(t.getDate() + 1); if (t.getMonth() !== new Date().getMonth()) { await p.click('[aria-label="Előző hónap"]').catch(() => {}); await wait(500); const td = await p.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }); await p.click(`[data-day="${td}"]`).catch(() => {}); await wait(400); } }
   // 3. ma zárva (kedd) vagy nincs esemény: ugrás a következőre; az eseménysoron telítettség
   const next = await p.$('button[data-kovetkezo]');
   ok(!!next, '3. üres napon: „Következő esemény” gomb');

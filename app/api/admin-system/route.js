@@ -17,6 +17,7 @@ const DAY = 24 * 3600 * 1000;
 const JOBS = [
   { job: 'backup', label: 'Napi mentés', schedule: 'Naponta 01:30 (UTC)', maxGapMs: 26 * 3600 * 1000, description: 'A teljes adatbázis (jelszavak nélkül) a zárt mentési tárhelyre; a legutóbbi 30 napi mentés marad' },
   { job: 'cleanup', label: 'Heti takarítás', schedule: 'Hétfőnként 03:00 (UTC)', maxGapMs: 8 * DAY, description: 'Régi események, lejárt előrendelések, inaktív ligajátékosok, egy évnél régebbi levelek, üzenetszálak, naplóbejegyzések, játékosok és tiltások törlése (előtte mentés a zárt mentési tárhelyre); a postafiók egy évnél régebbi levelei a Kukába' },
+  { job: 'hibak', label: 'Napi hibaösszesítő', schedule: 'Naponta 06:00 (UTC)', maxGapMs: 26 * 3600 * 1000, description: 'Ha az előző óta új szerverhiba jött, levél a tulajdonosnak (ERROR_DIGEST_TO)' },
   { job: 'rgn-sync', label: 'Riftbound szinkron (napi)', schedule: 'Naponta 05:00 (UTC)', maxGapMs: 26 * 3600 * 1000, description: 'A külső oldalas események jelentkezőinek frissítése, új játékosok beemelése a ligákba' },
 ];
 const RATE_LIMITS = [

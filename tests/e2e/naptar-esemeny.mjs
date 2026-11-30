@@ -12,6 +12,11 @@ const ids = (await db.collection('tournaments').insertMany([
 const opId = String(ids[0]);
 const EMOJI = /\p{Extended_Pictographic}/u;
 
+// a hónap utolsó napján a holnapi események már a következő hónapban vannak: oda lapoz
+const toEventMonth = async (pg, offset = 1) => {
+  const t = new Date(); t.setDate(t.getDate() + offset);
+  if (t.getMonth() !== new Date().getMonth()) { await pg.click('[aria-label="Következő hónap"]').catch(() => {}); await wait(500); }
+};
 const b = await browser();
 try {
   // Google-jelölés
@@ -54,6 +59,7 @@ try {
   await dsk.evaluateOnNewDocument(() => { try { localStorage.setItem('tavern_selected_store', 'jatekceh'); } catch { /* */ } });
   await dsk.goto(`${BASE}/naptar`, { waitUntil: 'networkidle2' });
   await dsk.waitForSelector('[aria-label="Előző hónap"]', { timeout: 30000 });
+  await toEventMonth(dsk);
   const strips = await dsk.evaluate(() => [...document.querySelectorAll('[data-day] button')].map(x => x.textContent).join(' | '));
   ok(!EMOJI.test(strips) && !/Megjelenés|Különleges/.test(strips), `naptár: a különleges esemény sávján nincs kiírva a típus (${strips.slice(0, 60)})`);
   const glow = await dsk.evaluate(() => { const x = [...document.querySelectorAll('[data-day] button')].find(b => b.textContent.includes('19:00')); const cs = x && getComputedStyle(x); return cs ? { anim: cs.animationName, border: cs.borderTopWidth } : null; });
@@ -63,6 +69,7 @@ try {
   await ph.evaluateOnNewDocument(() => { try { localStorage.setItem('tavern_selected_store', 'jatekceh'); } catch { /* */ } });
   await ph.goto(`${BASE}/naptar`, { waitUntil: 'networkidle2' });
   await ph.waitForSelector('[aria-label="Előző hónap"]', { timeout: 30000 });
+  await toEventMonth(ph);
   const tomorrow = await ph.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   await ph.click(`[data-day="${tomorrow}"]`).catch(() => {});
   await wait(400);
