@@ -31,7 +31,7 @@ if (-not (Test-Path $EnvFile)) {
     'MONGODB_URI=',
     'MONGODB_DB=TavernTeszt',
     'TEST_ENV=1',
-    'TEST_USERS=admin2,TavernAdmin',
+    'TEST_USERS=admin.DannyKen,TavernAdmin',
     "JWT_SECRET=$(New-Secret)",
     "TEST_SETUP_SECRET=$(New-Secret)",
     '# Ha a tesztben kimenő leveleket is látni szeretnéd, ide írd a saját címed (különben nem megy ki levél):',
