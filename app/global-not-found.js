@@ -41,11 +41,14 @@ export default async function GlobalNotFound() {
           <p className="kod" aria-hidden="true">404</p>
           <h1>Ezt az oldalt nem találjuk</h1>
           <p>Lehet, hogy elköltözött, vagy elírás van a címben. Innen biztosan továbbjutsz:</p>
+          {/* sima linkek: a 404-es oldal a layoutokon kívül van, innen teljes oldalbetöltéssel megyünk tovább */}
+          {/* eslint-disable @next/next/no-html-link-for-pages */}
           <nav aria-label="Tovább">
             <a className="fo" href="/naptar">Naptár</a>
             <a className="mas" href="/elorendeles">Előrendelés</a>
             <a className="mas" href="/">Főoldal</a>
           </nav>
+          {/* eslint-enable @next/next/no-html-link-for-pages */}
         </main>
         <TestBadge />
       </body>
