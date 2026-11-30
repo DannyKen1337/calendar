@@ -13,6 +13,7 @@ import { normalizeOccupancy } from '@/lib/occupancy';
 import { THREADS, messagingStatus } from '@/lib/messages';
 import { syncMailbox } from '@/lib/mailboxSync';
 import { appUrl } from '@/lib/mailer';
+import { unreadInboxFilter } from '@/lib/inboxUnread';
 
 export const dynamic = 'force-dynamic';
 
@@ -99,6 +100,8 @@ export async function GET(request) {
         occupancy: showOccupancy ? occupancy : { enabled: false, public: false, capacity: {} },
         bookings,
         tableBookings,
+        // az admin tetején a felhívás (components/AdminAlerts.jsx): az új levelek száma, a „Beérkezett levelek” joggal
+        inbox: hasFeature(session, 'mailbox') ? { unread: await db.collection('inbox_mails').countDocuments(unreadInboxFilter(session.id)) } : null,
         serverTime: Date.now()
     });
   } catch (error) {

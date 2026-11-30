@@ -8,6 +8,7 @@ import { appUrl, isMailConfigured, sendMail } from '@/lib/mailer';
 import { contactRecipient } from '@/lib/contactMail';
 import { replyRecipient, buildReply, fromNameFor, REPLY_MAX } from '@/lib/inboxReply';
 import { INBOX, syncMailbox, mailboxStatus } from '@/lib/mailboxSync';
+import { isUnreadInbox } from '@/lib/inboxUnread';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,11 +26,13 @@ export async function GET(request) {
     if (id) {
       const m = await col.findOne({ _id: id });
       if (!m) return NextResponse.json({ error: 'A levél nem található.' }, { status: 404 });
+      // megnyitva: ennek a felhasználónak már nem új (lib/inboxUnread.js)
+      await col.updateOne({ _id: id }, { $addToSet: { readBy: String(session.id) } });
       return NextResponse.json({ mail: { ...publicMail(m, true), replyTo: m.replyTo || null, replyToAddress: replyRecipient(m, ownAddresses())?.address || null, canSend: isMailConfigured(), replies: (m.replies || []).map(r => ({ at: r.at, by: r.byName || r.by, to: r.to, text: r.text })) } });
     }
     after(() => syncMailbox(db, appUrl(request), { minGapMs: 30000 }).catch(() => {}));
-    const mails = await col.find({}, { projection: { text: { $substrCP: ['$text', 0, 160] }, from: 1, to: 1, subject: 1, date: 1, attachments: 1, tooBig: 1, threadId: 1, replies: { $size: { $ifNull: ['$replies', []] } } } }).sort({ date: -1 }).limit(200).toArray();
-    return NextResponse.json({ mails: mails.map(m => publicMail(m, false)), status: await mailboxStatus(db), me: session.displayName || session.username });
+    const mails = await col.find({}, { projection: { text: { $substrCP: ['$text', 0, 160] }, from: 1, to: 1, subject: 1, date: 1, attachments: 1, tooBig: 1, threadId: 1, storedAt: 1, readBy: 1, replies: { $size: { $ifNull: ['$replies', []] } } } }).sort({ date: -1 }).limit(200).toArray();
+    return NextResponse.json({ mails: mails.map(m => ({ ...publicMail(m, false), unread: isUnreadInbox(m, session.id) })), status: await mailboxStatus(db), me: session.displayName || session.username });
   } catch (error) {
     console.error('inbox GET error:', error);
     await logSystemError('inbox GET', error);

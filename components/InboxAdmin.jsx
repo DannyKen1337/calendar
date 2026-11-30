@@ -52,7 +52,8 @@ export default function InboxAdmin() {
     return () => { alive = false; };
   }, [openId]);
 
-  const open = (id) => { setMail(null); setReplyText(''); setReplyError(''); setOpenId(id); router.replace(id ? `/admin/levelek?level=${encodeURIComponent(id)}` : '/admin/levelek', { scroll: false }); };
+  // megnyitva már nem új (a szerver is megjelöli: lib/inboxUnread.js)
+  const open = (id) => { setData(d => (d?.mails ? { ...d, mails: d.mails.map(x => (x.id === id ? { ...x, unread: false } : x)) } : d)); setMail(null); setReplyText(''); setReplyError(''); setOpenId(id); router.replace(id ? `/admin/levelek?level=${encodeURIComponent(id)}` : '/admin/levelek', { scroll: false }); };
 
   const sendReply = async () => {
     if (replying || !replyText.trim()) return;
@@ -87,14 +88,17 @@ export default function InboxAdmin() {
             className="w-full text-left flex flex-col gap-1 px-4 py-3 border-b border-[#2a2022] last:border-b-0"
             style={{ minHeight: 64, background: m.id === openId ? '#2a2022' : 'transparent', color: '#E0D6C8' }}>
             <span className="flex items-center justify-between gap-2">
-              <b style={{ color: '#E5B15D', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{who(m.from)}</b>
+              <b style={{ color: '#E5B15D', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 8 }}>
+                {m.unread && <span data-uj-level aria-label="Új" style={{ flex: 'none', width: 9, height: 9, borderRadius: '50%', background: '#ef7b74' }} />}
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{who(m.from)}</span>
+              </b>
               <span style={{ color: '#9a8a8c', fontSize: 12, whiteSpace: 'nowrap' }}>{when(m.date)}</span>
             </span>
             <span className="flex items-center gap-2" style={{ color: '#baaaac', fontSize: 13, minWidth: 0 }}>
               {m.reply && <Tag color="gold" style={{ margin: 0, fontSize: 11 }}>Válasz szervezőnek</Tag>}
               {m.answered && <Tag color="green" style={{ margin: 0, fontSize: 11 }} data-megvalaszolva>Megválaszolva</Tag>}
               {m.attachments.length > 0 && <PaperClipOutlined aria-label="Mellékletes" />}
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{m.subject || '(nincs tárgy)'}</span>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, ...(m.unread && { color: '#f3ece3', fontWeight: 800 }) }}>{m.subject || '(nincs tárgy)'}</span>
             </span>
             {m.snippet && <span style={{ color: '#9a8a8c', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.snippet}</span>}
           </button>

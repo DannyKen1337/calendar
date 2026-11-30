@@ -25,6 +25,7 @@ import { Fab, PullToRefresh } from '@/components/PhoneApp';
 import s from './AdminApp.module.css';
 import PushToggle from './PushToggle';
 import StaffMailModal from './StaffMailModal';
+import AdminAlerts from './AdminAlerts';
 
 // Az admin felület (tulajdonos és szervezők): egyszerű és gyors, telefonra (iPhone, Safari web app) és gépre.
 // Fülek: Események (hónaponként, ez a kezdőoldal), Telítettség (napi telítettség, kézi helyfoglalás; a tulajdonosnak a modul
@@ -94,6 +95,7 @@ export default function AdminApp({ app, onShowChangelog, unseenCount }) {
   const tabs = TABS.filter(t => (t[0] !== 'telitettseg' || isOwner || occ.enabled) && (t[0] !== 'foglalasok' || has('tableBookings')));
   const pendingTables = (app.tableBookings || []).filter(b => b.status === 'pending').length;
   const unreadMessages = app.messaging?.unread || 0; // olvasatlan válaszok a saját üzeneteimre
+  const unreadInbox = app.inbox?.unread || 0; // új levelek a postafiókban (a „Beérkezett levelek” joggal)
   // A fülnek saját címe van (/admin?lap=foglalasok), így linkként is megnyitható; cím nélkül az utoljára nézett fül
   const [savedTab, setTab] = useState(() => {
     if (typeof window === 'undefined') return 'esemenyek';
@@ -572,6 +574,12 @@ export default function AdminApp({ app, onShowChangelog, unseenCount }) {
         </nav>
 
         <main key={tab} className={`${s.main} admin-screen-in`}>
+          {/* nagy felhívás, ha új dolog vár (a saját fülén a foglalás sora nem kell) */}
+          <AdminAlerts items={[
+            { key: 'foglalas', count: tab === 'foglalasok' ? 0 : pendingTables, text: pendingTables === 1 ? 'Új asztalfoglalási kérés' : `${pendingTables} új asztalfoglalási kérés`, hint: 'Fogadd el vagy utasítsd el', href: tabHref('foglalasok'), onClick: () => goTab('foglalasok') },
+            { key: 'uzenet', count: unreadMessages, text: unreadMessages === 1 ? 'Új válasz az üzenetedre' : `${unreadMessages} új válasz az üzeneteidre`, hint: 'Üzenetek', href: '/admin/uzenetek' },
+            { key: 'level', count: unreadInbox, text: unreadInbox === 1 ? 'Új levél érkezett' : `${unreadInbox} új levél érkezett`, hint: 'Beérkezett levelek', href: '/admin/levelek' },
+          ]} />
           {tab === 'esemenyek' && eventsView()}
           {tab === 'foglalasok' && (<><h1 className={s.title}>Asztalfoglalások</h1><TableBookingAdmin app={app} todayKey={todayKey} /></>)}
           {tab === 'telitettseg' && (<><h1 className={s.title}>Napi telítettség</h1><OccupancyManager app={app} /></>)}
