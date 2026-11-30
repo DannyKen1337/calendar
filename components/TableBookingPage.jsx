@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { STORE_NAMES } from '@/lib/permissions';
 import { storeHoursOn, TABLE_NOTE_MAX, TABLE_MAX_PEOPLE } from '@/lib/tableBookings';
 import s from './TableBookingPage.module.css';
-// az adatkezelési tájékoztató (a weboldalon: /adatkezeles; NEXT_PUBLIC_PRIVACY_URL felülírhatja)
+// a jogi oldalak (a weboldalon: /adatkezeles, /aszf; NEXT_PUBLIC_PRIVACY_URL / NEXT_PUBLIC_TERMS_URL felülírhatja)
 const PRIVACY_URL = process.env.NEXT_PUBLIC_PRIVACY_URL || '/adatkezeles';
+const TERMS_URL = process.env.NEXT_PUBLIC_TERMS_URL || '/aszf';
 // a kis jogi linkek is legalább 44 px magasan koppinthatók (a szöveg sorában)
 const TAP = { display: 'inline-flex', alignItems: 'center', minHeight: 44 };
 
@@ -138,6 +139,10 @@ export default function TableBookingPage({ maintenance = false, initialStore = '
           <p className={s.privacy}>
             Az adataidat csak a bolt munkatársai látják, és kizárólag a foglalás intézéséhez használjuk. Az időpont után legfeljebb két hónappal töröljük őket.
             {' '}<a style={TAP} href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató</a>
+          </p>
+          {/* az ÁSZF: pipa nélkül, egy kis sor (a tulajdonosok kérése: minél kevésbé tolakodó; 2026-11-30) */}
+          <p className={s.privacy} data-aszf-sor>
+            A foglalással elfogadod az <a style={TAP} href={TERMS_URL} target="_blank" rel="noopener noreferrer">ÁSZF</a>-et.
           </p>
         </form>
       </div>

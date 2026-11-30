@@ -68,6 +68,8 @@ try {
   ok(pre.links.includes('/adatkezeles') && pre.links.includes('/aszf') && pre.boxes === 1 && /Elfogadom az ÁSZF-et/.test(pre.label), `előrendelés: az adatkezelési link és az „Elfogadom az ÁSZF-et” pipa ott van (${pre.label})`);
   await p.goto(`${BASE}/asztalfoglalas`, { waitUntil: 'networkidle2' });
   ok(await p.$$eval('a[href="/adatkezeles"]', a => a.length) >= 1, 'asztalfoglalás: az adatkezelési link ott van');
+  const tb = await p.evaluate(() => { const r = document.querySelector('[data-aszf-sor]'); const a = r?.querySelector('a'); return { text: r?.textContent || '', href: a?.getAttribute('href'), h: a?.getBoundingClientRect().height || 0, boxes: document.querySelectorAll('form input[type=checkbox]').length }; });
+  ok(/A foglalással elfogadod az ÁSZF-et/.test(tb.text) && tb.href === '/aszf' && tb.h >= 44 && tb.boxes === 0, `asztalfoglalás: „A foglalással elfogadod az ÁSZF-et” sor, pipa nélkül, 44 px-es link (${tb.text})`);
 
   // telefonon
   const ph = await page(b, null, 402, 874);
