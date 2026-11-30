@@ -1,0 +1,10 @@
+{
+  // A tesztkörnyezet (http://localhost:3100, előtte: asztali „Tavern teszt” › „1. Indítás”) a VS Code-on belül, a
+  // Microsoft Edge Tools bővítménnyel: Futtatás és hibakeresés (Ctrl/Cmd+Shift+D) › válaszd ki, és ▶. A böngészősáv
+  // eszközválasztójában az iPhone-t választva telefonként látszik; a mentett változás magától frissül.
+  "version": "0.2.0",
+  "configurations": [
+    { "type": "vscode-edge-devtools.debug", "request": "launch", "name": "Tavern teszt – admin", "url": "http://localhost:3100/admin" },
+    { "type": "vscode-edge-devtools.debug", "request": "launch", "name": "Tavern teszt – weboldal", "url": "http://localhost:3100/" }
+  ]
+}

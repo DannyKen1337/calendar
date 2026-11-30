@@ -1,0 +1,4 @@
+{
+  // Microsoft Edge Tools: a bővítmény saját ikonjáról indítva is a tesztkörnyezet nyílik meg
+  "vscode-edge-devtools.defaultUrl": "http://localhost:3100/admin"
+}
