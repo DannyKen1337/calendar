@@ -1,4 +1,4 @@
-// A Windowsos tesztkörnyezet asztali ikonjai (scripts/ikonok/*.ico): egyszerű, egymástól jól megkülönböztethető jelek.
+// A tesztkörnyezet asztali ikonjai (Windows: scripts/ikonok/*.ico, Mac: *.png): egyszerű, egymástól jól megkülönböztethető jelek.
 // Indító: zöld „lejátszás”, admin: arany fogaskerék, weboldal: kék földgömb; az iPhone-os változatok ugyanezek egy
 // telefon keretében; a mappa: arany „T” a Tavern sötét színén. Újragenerálás: node scripts/ikonok/keszit.mjs
 // (a sharp a projekt függősége). Az .ico PNG-képeket tartalmaz (Windows Vista óta támogatott).
@@ -51,5 +51,7 @@ function ico(pngs) {
 for (const [name, svg] of Object.entries(ICONS)) {
   const pngs = await Promise.all(SIZES.map(async (size) => ({ size, data: await sharp(Buffer.from(svg), { density: 384 }).resize(size, size).png().toBuffer() })));
   writeFileSync(`${DIR}${name}.ico`, ico(pngs));
+  // a Macnek (scripts/mac-ikonok.sh): egy 512 px-es PNG
+  writeFileSync(`${DIR}${name}.png`, await sharp(Buffer.from(svg), { density: 768 }).resize(512, 512).png().toBuffer());
   console.log(name);
 }
