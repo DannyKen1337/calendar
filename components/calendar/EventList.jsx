@@ -5,7 +5,7 @@ import { S } from '@/app/styles';
 import { getGameColor } from '@/lib/gameConfig';
 import { getEventTypeConfig, isSpecialEvent } from '@/lib/eventTypes';
 import { rgnEventId } from '@/lib/rgn';
-import { AttendeeNames, EventTypeTag, OtherStoreTag, defaultLogoUrl, getCategoryImage } from './shared';
+import { AttendeeNames, EventTypeTag, OtherStoreTag, defaultLogoUrl, getCategoryImage, specialVars } from './shared';
 
 const { Title, Text } = Typography;
 

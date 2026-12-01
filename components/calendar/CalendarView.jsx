@@ -5,7 +5,7 @@ import { CalendarOutlined, CloseOutlined, LeftOutlined, RightOutlined, StarFille
 import { S } from '@/app/styles';
 import { getGameColor } from '@/lib/gameConfig';
 import { getEventTypeConfig, isSpecialEvent } from '@/lib/eventTypes';
-import { AttendeeNames, EventTypeTag, OtherStoreTag, STORES, otherStore, tavernTheme } from './shared';
+import { AttendeeNames, EventTypeTag, OtherStoreTag, STORES, otherStore, tavernTheme, specialVars } from './shared';
 import { PublicModals } from './PublicModals';
 import { EventList } from './EventList';
 
