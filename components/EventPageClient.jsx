@@ -105,7 +105,7 @@ export default function EventPageClient({ eventId, initialEvent, maintenance = f
               </div>
               <span className={s.meter} data-sav aria-hidden="true"><span style={{ width: `${evt.max_players ? Math.min(100, (evt.current_players / evt.max_players) * 100) : 0}%` }} /></span>
               {active.length > 0 && <AttendeeNames attendees={active} />}
-              {queued.length > 0 && <><p className={s.label}>Várólistán</p><AttendeeNames attendees={queued} /></>}
+              {queued.length > 0 && <><p className={s.label}>Várólistán</p><AttendeeNames attendees={queued} numbered /></>}
             </section>
           )}
 

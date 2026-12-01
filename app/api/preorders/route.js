@@ -5,7 +5,8 @@ import { getTavernDb } from '@/lib/mongodb';
 import { consumeRateLimit, isValidEmail } from '@/lib/rateLimit';
 import { normalizePhone, normalizeQuantity, phoneKey, productStock, productLimit, stripeCheckoutUrl, storeLabel, storesText, asksPickup, resolvePickupStore, PREORDER_MAX_ITEMS } from '@/lib/preorders';
 import { toObjectId } from '@/lib/preorderData';
-import { isMailConfigured, sendMail } from '@/lib/mailer';
+import { isMailConfigured, sendMail, appUrl } from '@/lib/mailer';
+import { newPreorderToken, preorderCancelLink } from '@/lib/preorderCancel';
 import { preorderMail } from '@/lib/preorderMail';
 import { refreshPublic, TAG } from '@/lib/publicCache';
 
@@ -114,7 +115,7 @@ async function handlePOST(request) {
     for (const p of products) {
       const upsert = () => orders.findOneAndUpdate(
         { productId: String(p._id), email },
-        { $set: { name, phone, phoneKey: pKey, quantity: items.get(String(p._id)), ...(asksPickup(p) && pickup.store ? { pickupStore: pickup.store } : {}), updatedAt: now, termsAcceptedAt: now, ...(buyNow ? { checkoutAt: now } : {}) }, $setOnInsert: { productId: String(p._id), email, date: now } },
+        { $set: { name, phone, phoneKey: pKey, quantity: items.get(String(p._id)), ...(asksPickup(p) && pickup.store ? { pickupStore: pickup.store } : {}), updatedAt: now, termsAcceptedAt: now, ...(buyNow ? { checkoutAt: now } : {}) }, $setOnInsert: { productId: String(p._id), email, date: now, cancelToken: newPreorderToken() } },
         { upsert: true, returnDocument: 'before' }
       );
       // Két párhuzamos beküldésnél (dupla kattintás) az egyedi index miatt az egyik upsert ütközhet: ilyenkor még egyszer próbáljuk, akkor már frissít
@@ -142,10 +143,19 @@ async function handlePOST(request) {
       checkoutUrl = stripeCheckoutUrl(products[0].stripeUrl, { email, ref: row ? String(row._id) : '' });
     }
 
+    // lemondó link termékenként (lib/preorderCancel.js); a régi, token nélküli sor most kap egyet
+    const cancelUrl = new Map();
+    for (const p of products) {
+      const r = await orders.findOne({ productId: String(p._id), email }, { projection: { cancelToken: 1 } });
+      let t = r?.cancelToken;
+      if (r && !t) { t = newPreorderToken(); await orders.updateOne({ _id: r._id }, { $set: { cancelToken: t } }); }
+      if (t) cancelUrl.set(String(p._id), preorderCancelLink(appUrl(request), t));
+    }
+
     let mailSent = false;
     if (isMailConfigured()) {
       try {
-        await sendMail({ to: email, ...preorderMail({ name, items: products.map(p => ({ name: p.name, category: p.category, stores: asksPickup(p) && pickup.store ? storeLabel(pickup.store) : storesText(p), quantity: items.get(String(p._id)) })), checkoutUrl }) });
+        await sendMail({ to: email, ...preorderMail({ name, items: products.map(p => ({ name: p.name, category: p.category, stores: asksPickup(p) && pickup.store ? storeLabel(pickup.store) : storesText(p), quantity: items.get(String(p._id)), cancelUrl: cancelUrl.get(String(p._id)) || null })), checkoutUrl }) });
         mailSent = true;
       } catch (mailErr) {
         console.error('preorder mail error:', mailErr);

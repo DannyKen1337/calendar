@@ -254,6 +254,7 @@ export default function PreorderAdmin() {
                 ? p.stores.map(id => <Tag key={id} icon={<ShopOutlined />} style={{ margin: 0 }} data-termek-bolt={id}>{storeLabel(id)}</Tag>)
                 : <Tag icon={<ShopOutlined />} style={{ margin: 0, color: '#9a8a8c' }}>Minden bolt</Tag>}
               {p.arrivalNotice && <Tag color="gold" icon={<NotificationOutlined />} style={{ margin: 0 }} title={`${formatHu(p.arrivalNotice.at)} – ${p.arrivalNotice.by}`} data-ertesitve>Értesítve ({p.arrivalNotice.count} fő)</Tag>}
+              {p.arrivalByStore && Object.entries(p.arrivalByStore).map(([id, n]) => <Tag key={id} color="gold" icon={<ShopOutlined />} style={{ margin: 0 }} title={`${formatHu(n.at)} – ${n.by}`} data-ertesitve-bolt={id}>Megérkezett: {storeLabel(id)} ({n.count} fő)</Tag>)}
               {p.stripeUrl && <Tag color="purple" icon={<CreditCardOutlined />} style={{ margin: 0 }} title={p.stripeUrl} data-stripe-cimke>Megveszem most gomb</Tag>}
             </div>
             <div style={{ color: '#9a8a8c', fontSize: 13, marginTop: 2 }}>

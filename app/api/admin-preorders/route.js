@@ -3,7 +3,7 @@ import { logSystemError } from '@/lib/systemLog';
 import { getTavernDb } from '@/lib/mongodb';
 import { verifyAdmin } from '@/lib/auth';
 import { canManageCategory, hasFeature, seesPersonalData, canMessage } from '@/lib/permissions';
-import { sanitizeProductInput, productStock, productPrice, productStores, storesText, storeLabel, PREORDER_GAMES } from '@/lib/preorders';
+import { sanitizeProductInput, productStock, productPrice, productStores, storesText, storeLabel, pickupOptions, PREORDER_GAMES } from '@/lib/preorders';
 import { toObjectId } from '@/lib/preorderData';
 import { messagingStatus } from '@/lib/messages';
 import { isMailConfigured, sendMail } from '@/lib/mailer';
@@ -36,7 +36,7 @@ export async function GET() {
       : [];
 
     return NextResponse.json({
-      products: products.map(p => ({ id: String(p._id), name: p.name, category: p.category, description: p.description || '', releaseDate: p.releaseDate || '', stock: productStock(p), price: productPrice(p), stripeUrl: p.stripeUrl || '', stores: productStores(p), pickupChoice: p.pickupChoice === true, perPersonLimit: Number.isInteger(p.perPersonLimit) ? p.perPersonLimit : null, isOpen: !!p.isOpen, arrivalNotice: p.arrivalNotice || null, createdAt: p.createdAt, createdBy: p.createdBy || '' })),
+      products: products.map(p => ({ id: String(p._id), name: p.name, category: p.category, description: p.description || '', releaseDate: p.releaseDate || '', stock: productStock(p), price: productPrice(p), stripeUrl: p.stripeUrl || '', stores: productStores(p), pickupChoice: p.pickupChoice === true, arrivalByStore: p.arrivalByStore || null, perPersonLimit: Number.isInteger(p.perPersonLimit) ? p.perPersonLimit : null, isOpen: !!p.isOpen, arrivalNotice: p.arrivalNotice || null, createdAt: p.createdAt, createdBy: p.createdBy || '' })),
       // 1. szint: e-mail és telefon nélkül (a rendszeren keresztül írhat nekik: hasEmail); 2. szint: minden adat
       messaging: { personalData: seesPersonalData(session), canMessage: canMessage(session), ...messagingStatus() },
       me: session.displayName || session.username, // a levelek aláírásához (lib/mailSignature.js)
@@ -151,8 +151,11 @@ async function handlePOST(request) {
       const mail = sanitizeArrival(payload);
       if (mail.error) return NextResponse.json({ error: mail.error }, { status: 400 });
       const orders = await db.collection('preorders').find({ productId: String(existing._id) }).sort({ date: 1 }).toArray();
-      const recipients = arrivalRecipients(orders, { skipHanded: payload.skipHanded !== false, skipNotified: payload.skipNotified !== false });
-      if (!recipients.length) return NextResponse.json({ error: 'Nincs kinek kiküldeni (mindenki megkapta már, vagy átvette).' }, { status: 400 });
+      // boltonként (2026-12-01): csak azok, akik ezt a boltot választották (a termék boltjai közül)
+      const store = typeof payload.store === 'string' && payload.store ? payload.store : '';
+      if (store && !(existing.pickupChoice === true && pickupOptions([existing]).includes(store))) return NextResponse.json({ error: 'Ennél a terméknél ez a bolt nem választható.' }, { status: 400 });
+      const recipients = arrivalRecipients(orders, { skipHanded: payload.skipHanded !== false, skipNotified: payload.skipNotified !== false, store });
+      if (!recipients.length) return NextResponse.json({ error: store ? `A(z) ${storeLabel(store)} boltban nincs kinek kiküldeni (mindenki megkapta már, vagy átvette).` : 'Nincs kinek kiküldeni (mindenki megkapta már, vagy átvette).' }, { status: 400 });
       // Napi felső határ (a postafiók küldési korlátja miatt): ami ma már nem fér bele, holnap folytatható
       const sentToday = await db.collection('rate_limits').countDocuments({ key: 'arrival-mail', at: { $gte: new Date(Date.now() - 24 * 3600 * 1000) } });
       const room = Math.max(0, ARRIVAL_DAILY_MAX - sentToday);
@@ -174,9 +177,9 @@ async function handlePOST(request) {
           }
         }));
       }
-      if (sent) await products.updateOne({ _id: existing._id }, { $set: { arrivalNotice: { at: new Date(), by: session.username, count: sent + (existing.arrivalNotice?.count || 0) } } });
+      if (sent) await products.updateOne({ _id: existing._id }, { $set: { arrivalNotice: { at: new Date(), by: session.username, count: sent + (existing.arrivalNotice?.count || 0) }, ...(store ? { [`arrivalByStore.${store}`]: { at: new Date(), by: session.username, count: sent + (existing.arrivalByStore?.[store]?.count || 0) } } : {}) } });
       const later = recipients.length - batch.length;
-      await addLog(db, session.username, 'ELŐRENDELÉS ÉRTESÍTÉS', `Megérkezett: ${existing.name} – ${sent} levél kiment${failed.length ? `, ${failed.length} nem (${failed.join(', ')})` : ''}${later ? `, ${later} a napi korlát miatt holnapra maradt` : ''}`);
+      await addLog(db, session.username, 'ELŐRENDELÉS ÉRTESÍTÉS', `Megérkezett${store ? ` (${storeLabel(store)})` : ''}: ${existing.name} – ${sent} levél kiment${failed.length ? `, ${failed.length} nem (${failed.join(', ')})` : ''}${later ? `, ${later} a napi korlát miatt holnapra maradt` : ''}`);
       return NextResponse.json({ success: true, sent, failed, later });
     }
 

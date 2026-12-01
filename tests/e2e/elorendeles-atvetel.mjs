@@ -123,6 +123,29 @@ try {
   await ad.waitForSelector('#ertesites-szoveg', { timeout: 10000 }).catch(() => {});
   const body = await ad.$eval('#ertesites-szoveg', i => i.value).catch(() => '');
   ok(body.includes('átveheted itt: {bolt}.'), 'a „Megérkezett” alapszövegben a {bolt} helyőrző');
+
+  // boltonként: ha előbb csak Miskolcra érkezik meg, csak az ottaniak kapják meg
+  const storeOpts = await ad.$$eval('[data-ertesites-bolt-opcio]', els => els.map(e => e.dataset.ertesitesBoltOpcio));
+  ok(storeOpts.join(',') === 'debrecen,miskolc', `az ablakban választható, melyik boltba érkezett meg (${storeOpts.join(', ')})`);
+  await ad.evaluate(() => document.querySelector('[data-ertesites-bolt-opcio="miskolc"]')?.closest('label')?.click());
+  await wait(300);
+  const miskolcRows = await db.collection('preorders').find({ productId: A, pickupStore: 'miskolc' }).toArray();
+  const debRows = await db.collection('preorders').find({ productId: A, pickupStore: 'debrecen' }).toArray();
+  ok(new RegExp(`Címzettek: ${miskolcRows.length} fő \\(Tavern Miskolc\\)`).test(await ad.$eval('[data-ertesites]', e => e.textContent)), `Miskolcot választva csak az ottani ${miskolcRows.length} címzett`);
+  await ad.screenshot({ path: `${SHOTS}elorendeles-ertesites-bolt.jpg`, quality: 60 });
+  const adminPost = (payload) => fetch(`${BASE}/api/admin-preorders`, { method: 'POST', headers: { Cookie: `tavern_session=${tok}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ actionType: 'SEND_ARRIVAL_NOTICE', payload }) });
+  ok((await adminPost({ productId: A, subject: 'Megérkezett', body, store: 'jatekceh' })).status === 400, 'olyan boltra, ahol a termék nem vehető át, nem küldhető');
+  ok((await adminPost({ productId: A, subject: 'Megérkezett', body, store: 'miskolc' })).status === 200, 'a miskolci értesítő kiment');
+  for (let i = 0; i < 25; i++) { if ((await smtp.mails()).filter(x => /Megérkezett/.test(x.subject)).length >= miskolcRows.length) break; await wait(200); }
+  const arrived = (await smtp.mails()).filter(x => /Megérkezett/.test(x.subject));
+  ok(miskolcRows.every(r => arrived.some(m => m.to.includes(r.email))) && !debRows.some(r => arrived.some(m => m.to.includes(r.email))) && !arrived.some(m => m.to.includes('rezso@pelda.hu')), 'csak a miskolci átvevők kapták meg (a debreceniek és a bolt nélküliek nem)');
+  ok((await db.collection('preorder_products').findOne({ name: 'Gift of the Rift' }))?.arrivalByStore?.miskolc?.count === miskolcRows.length, 'a terméken boltonként megjegyezve');
+  await ad.keyboard.press('Escape');
+  await ad.reload({ waitUntil: 'networkidle2' });
+  await ad.waitForSelector('[data-ertesitve-bolt="miskolc"]', { timeout: 20000 }).catch(() => {});
+  ok(/Megérkezett: Tavern Miskolc/.test(await ad.$eval('[data-ertesitve-bolt="miskolc"]', e => e.textContent).catch(() => '')), 'a kártyán: „Megérkezett: Tavern Miskolc” címke');
+
+  // később mindenkinek (aki már megkapta, alapból kimarad)
   const sent = await fetch(`${BASE}/api/admin-preorders`, { method: 'POST', headers: { Cookie: `tavern_session=${tok}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ actionType: 'SEND_ARRIVAL_NOTICE', payload: { productId: A, subject: 'Megérkezett', body } }) });
   ok(sent.status === 200, 'az értesítő kiment');
   const mm = await mailTo(smtp, miskolcBuyer).then(async () => { let m = null; for (let i = 0; i < 50 && !m; i++) { m = (await smtp.mails()).find(x => x.to.includes(miskolcBuyer) && /Megérkezett/.test(x.subject)); if (!m) await wait(200); } return m; });

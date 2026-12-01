@@ -1,8 +1,8 @@
 "use client";
 import { useState } from 'react';
-import { Modal, Input, Checkbox, Button, Popconfirm, Alert, Tag } from 'antd';
+import { Modal, Input, Checkbox, Button, Popconfirm, Alert, Tag, Radio } from 'antd';
 import { CloseOutlined, SendOutlined, UndoOutlined } from '@ant-design/icons';
-import { storesText, productStores, storeLabel } from '@/lib/preorders';
+import { storesText, productStores, storeLabel, pickupOptions } from '@/lib/preorders';
 import { arrivalMail, arrivalRecipients, recipientStore, defaultArrivalSubject, defaultArrivalBody, ARRIVAL_SUBJECT_MAX, ARRIVAL_BODY_MAX } from '@/lib/arrivalMail';
 
 // „Megérkezett” értesítő egy termék előrendelőinek: előre megírt, szerkeszthető levél élő előnézettel (pontosan az, ami
@@ -17,17 +17,20 @@ export default function ArrivalNoticeModal({ product, orders, canSend, signer = 
   const [skipHanded, setSkipHanded] = useState(true);
   const [skipNotified, setSkipNotified] = useState(true);
   const [sending, setSending] = useState(false);
+  // Boltonként (2026-12-01): ha a termék előbb csak az egyik boltba érkezik meg, csak az ottani vásárlók kapják meg ('' = mindenki)
+  const storeOptions = product.pickupChoice === true ? pickupOptions([product]) : [];
+  const [store, setStore] = useState('');
 
   const handedCount = orders.filter(o => o.handedOverAt).length;
   const notifiedCount = orders.filter(o => o.arrivalMailAt).length;
-  const recipients = arrivalRecipients(orders, { skipHanded, skipNotified });
+  const recipients = arrivalRecipients(orders, { skipHanded, skipNotified, store });
   const sample = recipients[0] || orders[0] || { name: 'Minta Vásárló', quantity: 1 };
   const preview = arrivalMail({ subject, body }, { name: sample.name, quantity: sample.quantity, store: recipientStore(sample, storesText(product), storeLabel) });
   const empty = !subject.trim() || !body.trim();
 
   const send = async () => {
     setSending(true);
-    const res = await post('SEND_ARRIVAL_NOTICE', { productId: product.id, subject, body, skipHanded, skipNotified });
+    const res = await post('SEND_ARRIVAL_NOTICE', { productId: product.id, subject, body, skipHanded, skipNotified, ...(store ? { store } : {}) });
     setSending(false);
     if (res) onSent(res);
   };
@@ -54,8 +57,21 @@ export default function ArrivalNoticeModal({ product, orders, canSend, signer = 
           <Alert type="info" showIcon title={`Erről a termékről már ment ki értesítő (${new Date(product.arrivalNotice.at).toLocaleString('hu-HU', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}, ${product.arrivalNotice.by}).`} />
         )}
 
+        {storeOptions.length > 1 && (
+          <div data-ertesites-bolt>
+            <span style={label} id="ertesites-bolt-cim">Melyik boltba érkezett meg?</span>
+            <Radio.Group value={store} onChange={e => setStore(e.target.value)} optionType="button" buttonStyle="solid" aria-labelledby="ertesites-bolt-cim"
+              options={[{ value: '', label: 'Mindegyik boltba' }, ...storeOptions.map(id => {
+                const n = orders.filter(o => o.pickupStore === id).length;
+                const done = product.arrivalByStore?.[id];
+                return { value: id, label: <span data-ertesites-bolt-opcio={id}>{storeLabel(id)} ({n} fő){done ? ' · már értesítve' : ''}</span> };
+              })]} />
+            <div style={{ color: '#9a8a8c', fontSize: 12, marginTop: 6 }}>Ha a termék előbb csak az egyik boltba érkezik meg, válaszd azt: csak az ott átvevők kapják meg a levelet. A többiek később, amikor hozzájuk is megérkezik.</div>
+          </div>
+        )}
+
         <div>
-          <span style={label}>Címzettek: {recipients.length} fő</span>
+          <span style={label}>Címzettek: {recipients.length} fő{store ? ` (${storeLabel(store)})` : ''}</span>
           <div className="flex flex-wrap gap-1" data-ertesites-cimzettek>
             {recipients.slice(0, 30).map(o => <Tag key={o.id} style={{ margin: 0 }}>{o.name}{o.quantity > 1 ? ` (${o.quantity} db)` : ''}</Tag>)}
             {recipients.length > 30 && <Tag style={{ margin: 0 }}>+{recipients.length - 30} további</Tag>}

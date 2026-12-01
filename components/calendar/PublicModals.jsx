@@ -53,7 +53,7 @@ export const PublicModals = ({ app }) => {
                 <div className="bg-[#2B1A1C] p-4 rounded-xl border border-[#4A2E33] mt-4">
                   <strong style={{ color: '#E5B15D' }}>Jelentkeztek ({active.length}):</strong>
                   {active.length > 0 ? <AttendeeNames attendees={active} /> : <p style={{ color: '#6b7280', fontStyle: 'italic', margin: '6px 0 0' }}>Még senki.</p>}
-                  {queued.length > 0 && (<><strong style={{ color: '#baaaac', display: 'block', marginTop: 12 }}>Várólistán ({queued.length}):</strong><AttendeeNames attendees={queued} /></>)}
+                  {queued.length > 0 && (<><strong style={{ color: '#baaaac', display: 'block', marginTop: 12 }}>Várólistán ({queued.length}):</strong><AttendeeNames attendees={queued} numbered /></>)}
                 </div>
               );
             })()}
