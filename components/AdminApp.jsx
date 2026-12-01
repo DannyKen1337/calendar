@@ -578,7 +578,7 @@ export default function AdminApp({ app, onShowChangelog, unseenCount }) {
           <AdminAlerts items={[
             { key: 'foglalas', count: tab === 'foglalasok' ? 0 : pendingTables, text: pendingTables === 1 ? 'Új asztalfoglalási kérés' : `${pendingTables} új asztalfoglalási kérés`, hint: 'Fogadd el vagy utasítsd el', href: tabHref('foglalasok'), onClick: () => goTab('foglalasok') },
             { key: 'uzenet', count: unreadMessages, text: unreadMessages === 1 ? 'Új válasz az üzenetedre' : `${unreadMessages} új válasz az üzeneteidre`, hint: 'Üzenetek', href: '/admin/uzenetek' },
-            { key: 'level', count: unreadInbox, text: unreadInbox === 1 ? 'Új levél érkezett' : `${unreadInbox} új levél érkezett`, hint: 'Beérkezett levelek', href: '/admin/levelek' },
+            { key: 'level', count: unreadInbox, text: unreadInbox === 1 ? 'Új levél érkezett' : `${unreadInbox} új levél érkezett`, hint: 'Beérkezett levelek', href: '/admin/levelek', persistent: !!app.inbox?.persistent },
           ]} />
           {tab === 'esemenyek' && eventsView()}
           {tab === 'foglalasok' && (<><h1 className={s.title}>Asztalfoglalások</h1><TableBookingAdmin app={app} todayKey={todayKey} /></>)}

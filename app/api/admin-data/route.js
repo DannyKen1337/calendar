@@ -14,6 +14,8 @@ import { THREADS, messagingStatus } from '@/lib/messages';
 import { syncMailbox } from '@/lib/mailboxSync';
 import { appUrl } from '@/lib/mailer';
 import { unreadInboxFilter } from '@/lib/inboxUnread';
+import { ObjectId } from 'mongodb';
+const oid = (id) => (ObjectId.isValid(String(id)) && String(id).length === 24 ? new ObjectId(String(id)) : null);
 
 export const dynamic = 'force-dynamic';
 
@@ -101,7 +103,11 @@ export async function GET(request) {
         bookings,
         tableBookings,
         // az admin tetején a felhívás (components/AdminAlerts.jsx): az új levelek száma, a „Beérkezett levelek” joggal
-        inbox: hasFeature(session, 'mailbox') ? { unread: await db.collection('inbox_mails').countDocuments(unreadInboxFilter(session.id)) } : null,
+        // persistent: a tulajdonos beállítása a fióknál (Felhasználók): a levelek felhívása nem rejthető el
+        inbox: hasFeature(session, 'mailbox') ? {
+          unread: await db.collection('inbox_mails').countDocuments(unreadInboxFilter(session.id)),
+          persistent: !!(oid(session.id) && (await db.collection('users').findOne({ _id: oid(session.id) }, { projection: { mailAlertPersistent: 1 } }))?.mailAlertPersistent),
+        } : null,
         serverTime: Date.now()
     });
   } catch (error) {

@@ -69,7 +69,7 @@ export async function GET() {
         // Régi, egyénileg beállított jogok (csak amíg a felhasználó nem kap csoportot)
         legacy: usesGroups(u) ? null : { allowedCategories: Array.isArray(u.allowedCategories) ? u.allowedCategories : null, allowedStores: Array.isArray(u.allowedStores) ? u.allowedStores : null, features: u.features || [] },
         access: effectiveAccess(u, groupsById),
-        disabled: !!u.disabled, mustChangePassword: !!u.mustChangePassword, ...(locks && { locked: isUserLocked(locks, u) }),
+        disabled: !!u.disabled, mustChangePassword: !!u.mustChangePassword, mailAlertPersistent: !!u.mailAlertPersistent, ...(locks && { locked: isUserLocked(locks, u) }),
         lastLoginAt: u.lastLoginAt || null, createdAt: u.createdAt || null, createdBy: u.createdBy || '',
       })),
       groups: [...groupsById.values()]
@@ -237,6 +237,18 @@ export async function POST(request) {
       }
       await users.updateOne({ _id: target._id }, fullName ? { $set: { fullName } } : { $unset: { fullName: '' } });
       await addLog(db, session.username, 'FIÓK', `${target.username} teljes neve: ${fullName || '(törölve)'}`);
+      return NextResponse.json({ success: true });
+    }
+
+    // Az új levelek felhívása nem rejthető el ennél a fióknál (csak a tulajdonos; components/AdminAlerts.jsx)
+    if (actionType === 'SET_MAIL_ALERT') {
+      if (!isOwner) return bad('Ezt csak a tulajdonos állíthatja be.', 403);
+      const o = oid(payload.userId);
+      const target = o ? await users.findOne({ _id: o }) : null;
+      if (!target) return bad('A felhasználó nem található.', 404);
+      const on = payload.persistent === true;
+      await users.updateOne({ _id: target._id }, on ? { $set: { mailAlertPersistent: true } } : { $unset: { mailAlertPersistent: '' } });
+      await addLog(db, session.username, 'FIÓK', `${target.username}: az új levelek felhívása ${on ? 'nem rejthető el' : 'elrejthető'}`);
       return NextResponse.json({ success: true });
     }
 

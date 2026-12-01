@@ -8,19 +8,23 @@ import s from './AdminAlerts.module.css';
 // szín; 44 px fölötti, egész soros linkek; nem lebeg a tartalom fölött; a felolvasónak teljes mondatban, aria-live):
 // új asztalfoglalási kérés (az „Asztalfoglalás” joggal), új válasz a saját üzeneteimre, új levél a postafiókban (a
 // „Beérkezett levelek” joggal). A „Később” elrejti, amíg nem jön újabb (a darabszámok szerint, böngészőlaponként).
-// items: [{ key, count, text, hint, href, onClick? }] – csak a count > 0 sorok látszanak.
+// persistent: ez a sor nem rejthető el (a tulajdonos beállítása a fióknál, pl. a levelekhez: amíg meg nem nyitja vagy
+// valaki nem válaszol rá); ha csak ilyen sor van, nincs „Később” gomb.
+// items: [{ key, count, text, hint, href, onClick?, persistent? }] – csak a count > 0 sorok látszanak.
 const ICONS = { foglalas: CalendarOutlined, uzenet: MailOutlined, level: InboxOutlined };
 const HIDE_KEY = 'tavern-felhivas-rejtve';
 
 export default function AdminAlerts({ items }) {
-  const shown = items.filter(i => i.count > 0);
-  const sig = shown.map(i => `${i.key}:${i.count}`).join('|');
+  const active = items.filter(i => i.count > 0);
+  const hideable = active.filter(i => !i.persistent);
+  const sig = hideable.map(i => `${i.key}:${i.count}`).join('|');
   const [hidden, setHidden] = useState(null);
   // a böngészőlap tárolója csak a böngészőben olvasható: első rajzolás után
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { try { setHidden(sessionStorage.getItem(HIDE_KEY)); } catch { setHidden(''); } }, []);
   // egy új dolog (nagyobb darabszám) újra megjeleníti: a rejtés csak pontosan erre az állapotra szól
-  const dismissed = hidden !== null && hidden === sig;
+  const dismissed = hidden !== null && sig !== '' && hidden === sig;
+  const shown = dismissed ? active.filter(i => i.persistent) : active;
   const total = shown.reduce((n, i) => n + i.count, 0);
   const summary = shown.map(i => i.text).join(', ');
 
@@ -28,12 +32,12 @@ export default function AdminAlerts({ items }) {
 
   return (
     <div aria-live="polite" aria-atomic="true">
-      {shown.length > 0 && !dismissed && (
+      {shown.length > 0 && (
         <section className={s.box} aria-label={`Új teendők: ${summary}`} data-felhivas>
           <header className={s.head}>
             <span className={s.dot} aria-hidden="true" />
             <h2 className={s.title}>{total === 1 ? 'Új teendő vár rád' : `${total} új teendő vár rád`}</h2>
-            <button type="button" className={s.later} onClick={hide} data-felhivas-kesobb>Később</button>
+            {!dismissed && hideable.length > 0 && <button type="button" className={s.later} onClick={hide} data-felhivas-kesobb>Később</button>}
           </header>
           <ul className={s.list}>
             {shown.map(i => {

@@ -67,6 +67,33 @@ try {
   const after = await (await fetch(`${BASE}/api/admin-data`, { headers: { Cookie: `tavern_session=${own}` } })).json();
   ok(after.inbox?.unread === 1, `megnyitás után eggyel kevesebb új levél (${after.inbox?.unread})`);
 
+  // megválaszolt levél senkinek nem új (2026-12-01)
+  await db.collection('inbox_mails').updateOne({ _id: '<uj2@teszt>' }, { $push: { replies: { at: new Date(), by: 'masvalaki', to: 'o@pelda.hu', text: 'Szia!' } } });
+  const answered = await (await fetch(`${BASE}/api/admin-data`, { headers: { Cookie: `tavern_session=${own}` } })).json();
+  ok(answered.inbox?.unread === 0 && answered.inbox?.persistent === false, `a megválaszolt levél már nem új (${answered.inbox?.unread})`);
+
+  // „nem rejthető el” (a tulajdonos kapcsolja be a fióknál): a levél sora a „Később” után is ott marad
+  const mailer = (await db.collection('users').insertOne({ username: 'LevelesSzervezo', email: 'l@pelda.hu', password: 'x', role: 'admin', features: ['mailbox'], lastSeenChangelog: '9999' })).insertedId;
+  const up = await page(b, own, 1280, 900);
+  await up.goto(`${BASE}/admin/felhasznalok`, { waitUntil: 'networkidle2' });
+  await up.waitForSelector('[data-levelfelhivas]', { timeout: 30000 }).catch(() => {});
+  await up.evaluate(() => { const l = [...document.querySelectorAll('[data-levelfelhivas]')][0]; l?.querySelector('button[role="switch"], .ant-switch')?.click(); });
+  await wait(1200);
+  ok(!!(await db.collection('users').findOne({ _id: mailer }))?.mailAlertPersistent, 'a tulajdonos a Felhasználók oldalon bekapcsolja a levelezési joggal rendelkező fióknál');
+  await db.collection('inbox_mails').insertOne({ _id: '<uj3@teszt>', from: { name: 'Harmadik', address: 'h@pelda.hu' }, to: [], subject: 'Harmadik kérdés', date: new Date(), storedAt: new Date(), text: 'Szia!', attachments: [] });
+  const mp = await page(b, await token(mailer, 'LevelesSzervezo', 'admin'), 402, 874);
+  await mp.goto(`${BASE}/admin`, { waitUntil: 'networkidle2' });
+  await mp.waitForSelector('[data-felhivas]', { timeout: 30000 }).catch(() => {});
+  ok(!!(await mp.$('[data-felhivas-sor="level"]')) && !(await mp.$('[data-felhivas-kesobb]')), 'nála a levél sora látszik, és nincs „Később” gomb (nem rejthető el)');
+  await mp.reload({ waitUntil: 'networkidle2' });
+  await wait(1500);
+  ok(!!(await mp.$('[data-felhivas-sor="level"]')), 'újratöltve is ott van');
+  // (nála két új levél van: az első és a harmadik; mindkettőt megnyitja)
+  for (const id of ['<uj1@teszt>', '<uj3@teszt>']) await fetch(`${BASE}/api/inbox?id=${encodeURIComponent(id)}`, { headers: { Cookie: `tavern_session=${await token(mailer, 'LevelesSzervezo', 'admin')}` } });
+  await mp.reload({ waitUntil: 'networkidle2' });
+  await wait(1500);
+  ok(!(await mp.$('[data-felhivas]')), 'miután megnyitotta az új leveleit, eltűnik');
+
   // jog nélkül: se foglalás, se levél sor (a saját üzenet válasza nélkül nincs felhívás)
   const sp = await page(b, await token(org, 'SimaSzervezo', 'admin'), 402, 874);
   await sp.goto(`${BASE}/admin`, { waitUntil: 'networkidle2' });

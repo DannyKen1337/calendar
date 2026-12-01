@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ConfigProvider, Button, Modal, Form, Input, Tag, Popconfirm, Typography, Checkbox, Tabs, Segmented, Select, message, Empty, Alert } from 'antd';
+import { ConfigProvider, Button, Modal, Form, Input, Tag, Popconfirm, Typography, Checkbox, Tabs, Segmented, Select, message, Empty, Alert, Switch } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, CloseOutlined, SearchOutlined, UserAddOutlined, TeamOutlined, KeyOutlined, StopOutlined, CheckCircleOutlined, CopyOutlined, SwapOutlined, UnlockOutlined } from '@ant-design/icons';
 import { adminTheme } from '@/components/AdminPage';
 import { GAME_CONFIG, getGameColor } from '@/lib/gameConfig';
@@ -327,6 +327,12 @@ export default function UserAdmin({ currentUserId }) {
                   : <Tag color="warning" style={{ margin: 0 }}>Egyéni jogok (régi beállítás)</Tag>}
               </div>
             </div>
+            {data.isOwner && u.access.features.includes('mailbox') && (
+              <label className="flex items-center gap-2" style={{ color: '#E0D6C8', fontSize: 13, minHeight: 44, cursor: 'pointer' }} data-levelfelhivas>
+                <Switch size="small" checked={!!u.mailAlertPersistent} onChange={(on) => simple('SET_MAIL_ALERT', { userId: u.id, persistent: on }, on ? 'Az új levelek felhívása nála nem rejthető el.' : 'Az új levelek felhívása nála elrejthető.')} />
+                <span>Az új levelek felhívása nem rejthető el <span style={{ color: '#9a8a8c' }}>(amíg meg nem nyitja, vagy valaki nem válaszol rá)</span></span>
+              </label>
+            )}
             <details>
               <summary style={{ color: '#9a8a8c', fontSize: 13, cursor: 'pointer' }}>Tényleges jogok</summary>
               <div className="mt-2"><AccessTags access={u.access} /></div>
