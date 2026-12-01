@@ -28,6 +28,20 @@ try {
   await wait(300);
   ok(p.errs.length === 0, `nincs böngészőhiba / CSP-sértés (${p.errs.join(' | ') || 'nincs'})`);
 
+  // --- a ligák kikerültek az „árnyékból” (2026-12-01): gomb a naptár fejlécében, a ligaoldal indexelhető ---
+  const cal = await page(b, null, 402, 874);
+  await cal.evaluateOnNewDocument(() => { try { localStorage.setItem('tavern_selected_store', 'debrecen'); } catch { /* */ } });
+  await cal.goto(`${BASE}/naptar`, { waitUntil: 'networkidle2' });
+  await cal.waitForSelector('[data-ligak-link]', { timeout: 30000 }).catch(() => {});
+  const lg = await cal.$eval('[data-ligak-link]', a => ({ href: a.getAttribute('href'), h: a.getBoundingClientRect().height, right: innerWidth - a.getBoundingClientRect().right })).catch(() => null);
+  ok(lg?.href === '/liga' && lg.h >= 44 && lg.right < 40, `„Ligák” gomb a naptár fejlécében, jobbra (${JSON.stringify(lg)})`);
+  ok((await cal.evaluate(() => document.documentElement.scrollWidth)) === 402, 'a gombbal sincs vízszintes görgetés telefonon');
+  await cal.screenshot({ path: `${SHOTS}naptar-ligak-gomb.jpg`, quality: 60, clip: { x: 0, y: 0, width: 402, height: 300 } });
+  const emb = await (await fetch(`${BASE}/embed?store=debrecen`)).text();
+  ok(!/data-ligak-link/.test(emb), 'a beágyazott naptárban nincs');
+  const ligaHtml = await (await fetch(`${BASE}/liga`)).text();
+  ok(!/<meta name="robots" content="noindex/.test(ligaHtml), 'a ligaoldal indexelhető (nincs noindex)');
+
   // --- a megszűnt webshop régi címei ---
   for (const [from, to] of [['/page/naptar', '/naptar'], ['/category/pokemon-tcg', '/elorendeles'], ['/category/one-piece-tcg/1/stock', '/elorendeles'], ['/page/r%C3%B3lunk', '/elorendeles'], ['/page/offers', '/elorendeles'], ['/product/etb-123', '/elorendeles'], ['/cart', '/elorendeles']]) {
     const res = await fetch(`${BASE}${from}`, { redirect: 'manual' });
@@ -36,9 +50,9 @@ try {
 
   // --- oldaltérkép és robots.txt ---
   const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
-  ok(/<loc>[^<]*\/naptar<\/loc>/.test(sm) && /<loc>[^<]*\/elorendeles<\/loc>/.test(sm) && sm.includes(`/esemeny/${future}`) && !sm.includes(`/esemeny/${past}`) && !/\/admin|\/api\/|\/liga/.test(sm), 'az oldaltérképben a főbb oldalak és a közelgő esemény (a régi, az admin, az API és a ligák nem)');
+  ok(/<loc>[^<]*\/naptar<\/loc>/.test(sm) && /<loc>[^<]*\/elorendeles<\/loc>/.test(sm) && sm.includes(`/esemeny/${future}`) && !sm.includes(`/esemeny/${past}`) && !/\/admin|\/api\//.test(sm) && /<loc>[^<]*\/liga<\/loc>/.test(sm), 'az oldaltérképben a főbb oldalak, a ligák és a közelgő esemény (a régi, az admin és az API nem)');
   const rb = await (await fetch(`${BASE}/robots.txt`)).text();
-  ok(/Sitemap: .*\/sitemap\.xml/.test(rb) && /Disallow: \/api\//.test(rb) && /Disallow: \/admin/.test(rb), 'robots.txt: az oldaltérkép, az API és az admin tiltva');
+  ok(/Sitemap: .*\/sitemap\.xml/.test(rb) && /Disallow: \/api\//.test(rb) && /Disallow: \/admin/.test(rb) && !/Disallow: \/liga/.test(rb), 'robots.txt: az oldaltérkép, az API és az admin tiltva, a ligák nem');
 } finally {
   await b.close(); await client.close(); summary();
 }

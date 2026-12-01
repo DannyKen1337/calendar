@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Grid, ConfigProvider, Drawer } from 'antd';
-import { SearchOutlined, CloseCircleFilled, CloseOutlined, DownOutlined } from '@ant-design/icons';
+import { SearchOutlined, CloseCircleFilled, CloseOutlined, DownOutlined, TrophyOutlined } from '@ant-design/icons';
 import { useCalendar } from '@/app/useCalendar';
 import { SearchResults, EventList, PublicModals, STORES, tavernTheme } from '@/app/components';
 import MonthCalendar from '@/components/MonthCalendar';
@@ -175,7 +175,11 @@ function PublicCalendarView({ app, embed, fixedStore }) {
         )}
 
         <header className={s.head}>
-          <h1 className={s.title}>{currentStore?.name}</h1>
+          <div className={s.headRow}>
+            <h1 className={s.title}>{currentStore?.name}</h1>
+            {/* a ligák ranglistái (2026-12-01: kikerültek az „árnyékból”); a beágyazott naptárban nincs */}
+            {!embed && <a className={s.leagues} href="/liga" data-ligak-link><TrophyOutlined aria-hidden="true" /><span>Ligák</span></a>}
+          </div>
           <p className={s.sub}>Eseménynaptár{hoursText}</p>
         </header>
 

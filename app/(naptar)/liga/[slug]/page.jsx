@@ -11,7 +11,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const league = await getPublishedLeagueBySlug(slug).catch(() => null);
   // Egyelőre nem hirdetjük: csak az elküldött linkkel érhető el
-  return { title: league ? `${league.name} – Tavern` : 'Liga – Tavern', robots: { index: false, follow: false } };
+  return { title: league ? `${league.name} – Tavern` : 'Liga – Tavern' };
 }
 
 const formatDay = (iso) => (iso ? new Date(iso).toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric' }) : '');
