@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { getGameConfig, getGameColor } from '@/lib/gameConfig';
-import { groupByGame, maxSelectable, formatPrice, storesText } from '@/lib/preorders';
+import { groupByGame, maxSelectable, formatPrice, storesText, pickupOptions, storeLabel } from '@/lib/preorders';
 import { Field, Progress, ErrorSummary, SubmitButton, Success, ICONS } from '@/components/FormKit';
 import PreorderContact from '@/components/PreorderContact';
 import s from './PreorderPage.module.css';
@@ -18,7 +18,7 @@ const TERMS_URL = process.env.NEXT_PUBLIC_TERMS_URL || '/aszf';
 // elemei a FormKitből jönnek. A termékek egész kártyára kattintva választhatók, az összeg és a gomb az űrlap után (nem ragad alulra).
 const DEFAULT_LOGO = '/jatekok/egyeb.png';
 const FIELDS = ['name', 'email', 'phone'];
-const LABELS = { items: 'Termék', name: 'Teljes név', email: 'E-mail cím', phone: 'Telefonszám' };
+const LABELS = { items: 'Termék', pickup: 'Átvétel helye', name: 'Teljes név', email: 'E-mail cím', phone: 'Telefonszám' };
 
 function check(field, value) {
   const v = value.trim();
@@ -81,6 +81,8 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
   const [submitting, setSubmitting] = useState(false);
   // az ÁSZF elfogadása: nélküle nem lehet előrendelni és megvenni (a szerver is ellenőrzi)
   const [terms, setTerms] = useState(false);
+  // átvétel helye: a kiválasztott termékek boltjai közül (a bolt linkjéről jövőnek az a bolt az alap)
+  const [pick, setPick] = useState(store || '');
   const [result, setResult] = useState(null);
   const contact = <PreorderContact productId={focused?.id || null} initial={{ name: values.name.trim(), email: values.email.trim() }} />;
 
@@ -100,6 +102,11 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
   const priced = chosen.filter(p => p.price !== null && p.price !== undefined);
   const totalPrice = priced.length ? priced.reduce((sum, p) => sum + p.price * selected[p.id], 0) : null;
   const hasUnpriced = priced.length > 0 && priced.length < chosen.length;
+  // Átvétel helye (a felhasználó kérése, 2026-12-01): ahol mindegyik kiválasztott termék átvehető; egy lehetőségnél az
+  const options = chosen.length ? pickupOptions(chosen) : [];
+  const pickup = options.includes(pick) ? pick : (options.length === 1 ? options[0] : '');
+  const pickupError = serverErrors.pickup || (chosen.length && !options.length ? 'A kiválasztott termékek nem vehetők át ugyanabban a boltban. Kérjük, külön add le az előrendelésüket.' : '')
+    || (tries > 0 && options.length > 1 && !pickup ? 'Válaszd ki, melyik boltban veszed át.' : '');
   const toggle = (id) => {
     setSelected(sel => { const next = { ...sel }; if (next[id]) delete next[id]; else next[id] = 1; return next; });
     if (serverErrors.items) setServerErrors(err => ({ ...err, items: '' }));
@@ -114,7 +121,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
   const itemsError = serverErrors.items || (tries > 0 && chosen.length === 0 ? 'Válassz legalább egy terméket.' : '');
   const errorOf = (f) => serverErrors[f] || ((touched[f] || tries > 0) ? check(f, values[f]) : '');
   const okOf = (f) => !!values[f].trim() && !check(f, values[f]) && !serverErrors[f];
-  const done = (chosen.length > 0 ? 1 : 0) + FIELDS.filter(okOf).length;
+  const done = (chosen.length > 0 && pickup ? 1 : 0) + FIELDS.filter(okOf).length;
 
   // „Megveszem most”: egy kiválasztott termék, amelynek van Stripe linkje. Előbb bekerül a listába (fizetés nélkül is),
   // utána a Stripe fizetési oldala nyílik meg (a weboldal ablakában új lapon, mert a Stripe nem nyílik meg beágyazva).
@@ -124,7 +131,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
     e?.preventDefault();
     if (submitting) return;
     setTries(n => n + 1);
-    if (chosen.length === 0 || FIELDS.some(f => check(f, values[f]))) return;
+    if (chosen.length === 0 || !pickup || FIELDS.some(f => check(f, values[f]))) return;
     if (buyNow && !buyable) return;
     if (!terms) return;
     // A lapot még a kattintásra kell megnyitni, különben a böngésző letiltja (a cím a mentés után kerül bele)
@@ -142,6 +149,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
           phone: values.phone.trim(),
           website: values.website,
           items: chosen.map(p => ({ productId: p.id, quantity: selected[p.id] })),
+          pickupStore: pickup,
           ...(buyNow ? { buyNow: true } : {}),
           acceptTerms: true,
         }),
@@ -155,7 +163,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
         return;
       }
       const checkoutUrl = typeof data.checkoutUrl === 'string' && data.checkoutUrl.startsWith('https://') ? data.checkoutUrl : null;
-      setResult({ items: chosen.map(p => ({ name: p.name, quantity: selected[p.id], price: p.price })), total: totalPrice, updated: data.updated, mailSent: data.mailSent, checkoutUrl, tabOpened: !!(tab && checkoutUrl) });
+      setResult({ items: chosen.map(p => ({ name: p.name, quantity: selected[p.id], price: p.price })), pickup, total: totalPrice, updated: data.updated, mailSent: data.mailSent, checkoutUrl, tabOpened: !!(tab && checkoutUrl) });
       if (checkoutUrl) {
         if (tab) tab.location.href = checkoutUrl;
         else if (!embed) window.location.assign(checkoutUrl);
@@ -178,6 +186,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
               {result.items.map(i => <li key={i.name}><b>{i.name}</b> – {i.quantity} db{i.price !== null && i.price !== undefined ? ` × ${formatPrice(i.price)}` : ''}</li>)}
             </ul>
             {result.total !== null && <p className={s.p}>Végösszeg: <b>{formatPrice(result.total)}</b></p>}
+            {result.pickup && <p className={s.p} data-atvetel-kesz>Átvétel: <b>{storeLabel(result.pickup)}</b></p>}
             {result.updated > 0 && <p className={s.muted}>Erre a termékre ezzel az e-mail címmel már volt előrendelésed, azt frissítettük.</p>}
             {result.checkoutUrl && (
               <div className={s.payBox} data-fizetes>
@@ -195,6 +204,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
 
   const summary = tries > 0 ? [
     ...(itemsError ? [{ id: `termek-${shown[0].id}`, label: LABELS.items, message: itemsError }] : []),
+    ...(!itemsError && pickupError ? [{ id: options.length ? `atvetel-${options[0]}` : `termek-${chosen[0]?.id || shown[0].id}`, label: LABELS.pickup, message: pickupError }] : []),
     ...FIELDS.filter(f => errorOf(f)).map(f => ({ id: `elo-${f}`, label: LABELS[f], message: errorOf(f) })),
   ] : [];
 
@@ -245,6 +255,24 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
             ))}
           </div>
           {itemsError && <p className={s.itemsError}>{itemsError}</p>}
+          {chosen.length > 0 && (options.length > 1 ? (
+            <fieldset className={s.pickup} data-atvetel-valaszto aria-describedby={pickupError ? 'atvetel-hiba' : undefined}>
+              <legend className={s.pickupTitle}>Melyik boltban veszed át?</legend>
+              <div className={s.pickupList}>
+                {options.map(id => (
+                  <label key={id} className={`${s.pickupOpt} ${pickup === id ? s.pickupOn : ''}`} data-atvetel-bolt={id}>
+                    <input id={`atvetel-${id}`} type="radio" name="atvetel" value={id} className={s.checkInput} checked={pickup === id}
+                      onChange={() => { setPick(id); if (serverErrors.pickup) setServerErrors(err => ({ ...err, pickup: '' })); }} />
+                    <span className={s.radio} aria-hidden="true" />
+                    <span>{storeLabel(id)}</span>
+                  </label>
+                ))}
+              </div>
+              {pickupError && <p id="atvetel-hiba" className={s.itemsError}>{pickupError}</p>}
+            </fieldset>
+          ) : options.length === 1 ? (
+            <p className={s.pickupOne} data-atvetel-egy>Átvétel: <b>{storeLabel(options[0])}</b></p>
+          ) : pickupError && <p className={s.itemsError} data-atvetel-nincs>{pickupError}</p>)}
         </section>
 
         <section className={`${s.panel} ${s.fields}`} aria-labelledby="elo-2">

@@ -49,6 +49,26 @@
 .soldOut { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: rgba(255, 107, 107, 0.2); color: #ffb3b3; font-size: 12px; font-weight: 800; }
 .itemsError { margin: 12px 0 0; color: #ff8f8f; font-size: 14px; font-weight: 600; }
 
+/* Átvétel helye: nagy, egész felületükön koppintható választók (legalább 48 px) */
+.pickup { margin: 18px 0 0; padding: 0; border: 0; min-width: 0; }
+.pickupTitle { margin: 0 0 10px; padding: 0; color: #ffffff; font-size: 17px; font-weight: 800; }
+.pickupList { display: flex; flex-wrap: wrap; gap: 10px; }
+.pickupOpt { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: #120c0d; box-shadow: inset 0 0 0 1.5px #3a2a2d; color: #ece4d6; font-weight: 700; cursor: pointer; transition: box-shadow 200ms ease, background 200ms ease; }
+.pickupOpt:hover { box-shadow: inset 0 0 0 1.5px #6a4f3a; }
+.pickupOn { background: #22181a; box-shadow: inset 0 0 0 2px var(--accent); color: #ffffff; }
+.pickupOpt:has(.checkInput:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.radio { width: 20px; height: 20px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px #6a5a50; transition: box-shadow 180ms ease; }
+.pickupOn .radio { box-shadow: inset 0 0 0 6px var(--accent); }
+.pickupOne { margin: 16px 0 0; color: #cfc6b8; font-size: 15px; }
+.pickupOne b { color: #ffffff; }
+@media (prefers-reduced-motion: reduce) { .pickupOpt, .radio { transition: none; } }
+/* a weboldal ablakában (beépítve) tömörebben, hogy telefonon is kevés görgetés kelljen (44 px-es koppintási felület marad) */
+.embed .pickup { margin-top: 12px; }
+.embed .pickupTitle { margin-bottom: 8px; font-size: 15px; }
+.embed .pickupList { gap: 8px; }
+.embed .pickupOpt { min-height: 44px; padding: 0 14px 0 12px; font-size: 15px; }
+.embed .pickupOne { margin-top: 10px; font-size: 14px; }
+
 .stepper { grid-column: 2; justify-self: start; display: flex; align-items: center; border-radius: 14px; background: #0f0b0c; box-shadow: inset 0 0 0 1px #3a2a2d; overflow: hidden; animation: fadeUp 260ms ease both; cursor: default; }
 .stepper button { width: 48px; height: 48px; border: 0; background: transparent; color: #ffffff; font-size: 22px; font-weight: 800; cursor: pointer; }
 .stepper button:hover:not(:disabled) { background: #2a1f21; }

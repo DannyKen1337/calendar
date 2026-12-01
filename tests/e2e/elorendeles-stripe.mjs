@@ -11,8 +11,8 @@ const api = async (path, body) => {
   const r = await fetch(`${BASE}${path}`, { method: body ? 'POST' : 'GET', headers: { Cookie: `tavern_session=${tok}`, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
   return { status: r.status, data: await r.json().catch(() => ({})) };
 };
-const pubRaw = (body) => fetch(`${BASE}/api/preorders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }));
-const pub = (body) => fetch(`${BASE}/api/preorders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acceptTerms: true, ...body }) }).then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }));
+const pubRaw = (body) => fetch(`${BASE}/api/preorders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pickupStore: 'debrecen', ...body }) }).then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }));
+const pub = (body) => fetch(`${BASE}/api/preorders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acceptTerms: true, pickupStore: 'debrecen', ...body }) }).then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }));
 
 const [A, B] = Object.values((await db.collection('preorder_products').insertMany([
   { name: 'Stripe Booster Box', category: 'Pokémon TCG', price: 52990, perPersonLimit: 0, isOpen: true, createdAt: new Date() },
@@ -60,6 +60,7 @@ try {
   await p.type('input[autocomplete="name"]', person.name);
   await p.type('input[autocomplete="email"]', person.email);
   await p.type('input[autocomplete="tel"]', person.phone);
+  await p.$('[data-atvetel-bolt="debrecen"]').then(x => x?.click()); // átvétel helye (2026-12-01 óta kötelező)
   await p.click('[data-megveszem]');
   for (let i = 0; i < 100 && !stripeUrl; i++) await wait(200);
   const row = await db.collection('preorders').findOne({ productId: A, email: person.email });
@@ -90,6 +91,7 @@ try {
   await e.type('input[autocomplete="email"]', 'bela@pelda.hu');
   await e.type('input[autocomplete="tel"]', '+36 30 333 4444');
   await e.click('[data-aszf] input');
+  await e.$('[data-atvetel-bolt="debrecen"]').then(x => x?.click()); // átvétel helye (2026-12-01 óta kötelező)
   await e.click('[data-megveszem]');
   const tab = await Promise.race([opened, wait(8000).then(() => null)]);
   await e.waitForSelector('[data-fizetes] a', { timeout: 20000 }).catch(() => {});

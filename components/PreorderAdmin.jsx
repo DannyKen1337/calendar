@@ -149,6 +149,9 @@ export default function PreorderAdmin() {
     ...(data.messaging?.canMessage ? [{ title: '', key: 'msg', width: 110, render: (_, o) => (o.email || o.hasEmail) && (
       <Button size="small" icon={<MailOutlined />} data-uzenet onClick={() => setMessageTo({ kind: 'preorder', refId: o.id, name: o.name, context: `Előrendelés: ${productById.get(o.productId)?.name || ''}` })} style={sideBtn}>Üzenet</Button>
     ) }] : []),
+    { title: 'Átvétel', dataIndex: 'pickupStore', width: 150, render: (id) => (id
+      ? <Tag icon={<ShopOutlined />} style={{ margin: 0 }} data-atvetel-sor={id}>{storeLabel(id)}</Tag>
+      : <span style={{ color: '#6f6466' }} title="Az átvételi hely választása előtt (2026. december 1.) leadott előrendelés">—</span>) },
     { title: 'Darab', dataIndex: 'quantity', align: 'right', width: 70 },
     { title: 'Leadva', dataIndex: 'date', render: (d, o) => <span style={{ color: '#9a8a8c', whiteSpace: 'nowrap' }} title={o.updatedAt && o.updatedAt !== d ? `Módosítva: ${formatHu(o.updatedAt)}` : undefined}>{formatHu(d)}</span> },
     { title: 'Fizetés', key: 'paid', width: 150, render: (_, o) => (o.paidAt ? (
@@ -205,6 +208,10 @@ export default function PreorderAdmin() {
     const handedCount = orders.filter(o => o.handedOverAt).length;
     const paidOrders = orders.filter(o => o.paidAt);
     const paidQty = paidOrders.reduce((s, o) => s + (o.quantity || 0), 0);
+    // darabszám átvételi hely szerint (ha valaki már választott boltot; a régi sorok „nincs megadva”)
+    const byStore = orders.some(o => o.pickupStore)
+      ? [...orders.reduce((m, o) => m.set(o.pickupStore || '', (m.get(o.pickupStore || '') || 0) + (o.quantity || 0)), new Map())].sort((a, b) => (a[0] ? PREORDER_STORES.indexOf(a[0]) : 99) - (b[0] ? PREORDER_STORES.indexOf(b[0]) : 99))
+      : [];
     const shown = cardOpen[p.id] ?? p.isOpen;
     // összecsukott (alapból a lezárt) termék: csak egy sor a névvel és az összesítővel, kattintásra kinyílik
     if (!shown) return (
@@ -257,6 +264,11 @@ export default function PreorderAdmin() {
               {p.perPersonLimit === null && <span style={{ color: '#faad14' }}> (nincs beállítva, szerkesztéssel megadható)</span>}
               {' · '}Elérhető mennyiség: <b style={{ color: '#E0D6C8' }}>{p.stock !== null ? `${p.stock} db` : 'nincs felső határ'}</b>
             </div>
+            {byStore.length > 0 && (
+              <div style={{ color: '#baaaac', fontSize: 13, marginTop: 2 }} data-atvetel-osszesito>
+                Átvétel szerint: {byStore.map(([id, qty], i) => <span key={id}>{i > 0 && ' · '}{id ? storeLabel(id) : 'nincs megadva'}: <b style={{ color: '#E0D6C8' }}>{qty} db</b></span>)}
+              </div>
+            )}
             {p.description && <div style={{ color: '#baaaac', fontSize: 13, marginTop: 4, whiteSpace: 'pre-wrap' }}>{p.description}</div>}
           </div>
           <div className="text-right shrink-0">

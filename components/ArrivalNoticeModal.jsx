@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { Modal, Input, Checkbox, Button, Popconfirm, Alert, Tag } from 'antd';
 import { CloseOutlined, SendOutlined, UndoOutlined } from '@ant-design/icons';
-import { storesText } from '@/lib/preorders';
-import { arrivalMail, arrivalRecipients, defaultArrivalSubject, defaultArrivalBody, ARRIVAL_SUBJECT_MAX, ARRIVAL_BODY_MAX } from '@/lib/arrivalMail';
+import { storesText, productStores, storeLabel } from '@/lib/preorders';
+import { arrivalMail, arrivalRecipients, recipientStore, defaultArrivalSubject, defaultArrivalBody, ARRIVAL_SUBJECT_MAX, ARRIVAL_BODY_MAX } from '@/lib/arrivalMail';
 
 // „Megérkezett” értesítő egy termék előrendelőinek: előre megírt, szerkeszthető levél élő előnézettel (pontosan az, ami
 // kimegy: ugyanaz a lib/arrivalMail.js készíti), utána megerősítéssel kiküldés. A szülő akkor rendereli, ha nyitva van,
@@ -13,7 +13,7 @@ const label = { color: '#baaaac', fontSize: 13, fontWeight: 700, display: 'block
 
 export default function ArrivalNoticeModal({ product, orders, canSend, signer = '', post, onClose, onSent }) {
   const [subject, setSubject] = useState(() => defaultArrivalSubject(product.name));
-  const [body, setBody] = useState(() => defaultArrivalBody(product.name, storesText(product), signer));
+  const [body, setBody] = useState(() => defaultArrivalBody(product.name, storesText(product), signer, productStores(product).length !== 1));
   const [skipHanded, setSkipHanded] = useState(true);
   const [skipNotified, setSkipNotified] = useState(true);
   const [sending, setSending] = useState(false);
@@ -22,7 +22,7 @@ export default function ArrivalNoticeModal({ product, orders, canSend, signer = 
   const notifiedCount = orders.filter(o => o.arrivalMailAt).length;
   const recipients = arrivalRecipients(orders, { skipHanded, skipNotified });
   const sample = recipients[0] || orders[0] || { name: 'Minta Vásárló', quantity: 1 };
-  const preview = arrivalMail({ subject, body }, { name: sample.name, quantity: sample.quantity });
+  const preview = arrivalMail({ subject, body }, { name: sample.name, quantity: sample.quantity, store: recipientStore(sample, storesText(product), storeLabel) });
   const empty = !subject.trim() || !body.trim();
 
   const send = async () => {
@@ -76,9 +76,9 @@ export default function ArrivalNoticeModal({ product, orders, canSend, signer = 
             <div>
               <label htmlFor="ertesites-szoveg" style={label}>Szöveg</label>
               <Input.TextArea id="ertesites-szoveg" value={body} onChange={e => setBody(e.target.value)} maxLength={ARRIVAL_BODY_MAX} autoSize={{ minRows: 9, maxRows: 18 }} status={body.trim() ? undefined : 'error'} />
-              <div style={{ color: '#9a8a8c', fontSize: 12, marginTop: 6 }}>A <b style={{ color: '#E0D6C8' }}>{'{név}'}</b> helyére a vásárló neve, a <b style={{ color: '#E0D6C8' }}>{'{darab}'}</b> helyére az előrendelt darabszám kerül. Üres sor: új bekezdés.</div>
+              <div style={{ color: '#9a8a8c', fontSize: 12, marginTop: 6 }}>A <b style={{ color: '#E0D6C8' }}>{'{név}'}</b> helyére a vásárló neve, a <b style={{ color: '#E0D6C8' }}>{'{darab}'}</b> helyére az előrendelt darabszám, a <b style={{ color: '#E0D6C8' }}>{'{bolt}'}</b> helyére a választott átvételi bolt kerül. Üres sor: új bekezdés.</div>
             </div>
-            <Button size="small" type="text" icon={<UndoOutlined />} onClick={() => { setSubject(defaultArrivalSubject(product.name)); setBody(defaultArrivalBody(product.name, storesText(product), signer)); }} style={{ color: '#9a8a8c', alignSelf: 'flex-start' }}>Alapszöveg visszaállítása</Button>
+            <Button size="small" type="text" icon={<UndoOutlined />} onClick={() => { setSubject(defaultArrivalSubject(product.name)); setBody(defaultArrivalBody(product.name, storesText(product), signer, productStores(product).length !== 1)); }} style={{ color: '#9a8a8c', alignSelf: 'flex-start' }}>Alapszöveg visszaállítása</Button>
           </div>
           <div>
             <span style={label}>Előnézet: így kapja meg {sample.name}</span>

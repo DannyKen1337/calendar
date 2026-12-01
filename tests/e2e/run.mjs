@@ -23,7 +23,7 @@ const ROUNDS = [
   // a saját gépen futó tesztkörnyezet (asztali indító): belépés nélkül a belépőre visz, belépés után vissza
   { fake: false, env: { TEST_ENV: '1', TEST_LOCAL: '1', TEST_USERS: 'TavernAdmin', MONGODB_DB: 'TavernTeszt' }, tests: ['tesztkornyezet-helyi'] },
   // levelezéssel és mentéssel: a tesztszerver a hamis SMTP-szervernek és a hamis zárt Blob-tárhelynek küld (tests/e2e/fake-smtp.mjs, fake-blob.mjs; a tesztfájl indítja)
-  { fake: false, env: { SMTP_HOST: '127.0.0.1', SMTP_PORT: '25871', SMTP_USER: 'bolt@teszt.hu', SMTP_PASS: 'x', SMTP_INSECURE_TEST: '1', CRON_SECRET: 'e2e-cron-titok', VERCEL_BLOB_API_URL: 'http://127.0.0.1:25876', BACKUP_BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_mentes_titok' }, tests: ['elorendeles-stripe', 'elorendeles-kerdes', 'elorendeles-ertesites', 'admin-levelek-valasz', 'teljes-nev', 'takaritas-mentes', 'napi-mentes', 'korlevel', 'asztalfoglalas-valasz', 'fiok-szerkesztes', 'varolista-level'] },
+  { fake: false, env: { SMTP_HOST: '127.0.0.1', SMTP_PORT: '25871', SMTP_USER: 'bolt@teszt.hu', SMTP_PASS: 'x', SMTP_INSECURE_TEST: '1', CRON_SECRET: 'e2e-cron-titok', VERCEL_BLOB_API_URL: 'http://127.0.0.1:25876', BACKUP_BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_mentes_titok' }, tests: ['elorendeles-stripe', 'elorendeles-kerdes', 'elorendeles-ertesites', 'admin-levelek-valasz', 'teljes-nev', 'takaritas-mentes', 'napi-mentes', 'korlevel', 'asztalfoglalas-valasz', 'fiok-szerkesztes', 'varolista-level', 'elorendeles-atvetel'] },
 ];
 const only = process.argv.slice(2);
 const wait = (ms) => new Promise(r => setTimeout(r, ms));

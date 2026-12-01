@@ -80,6 +80,7 @@ try {
   // az ÁSZF elfogadása kötelező: nélküle a gomb le van tiltva
   ok(await p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.type === 'submit').disabled), 'előrendelés: az ÁSZF elfogadása nélkül nem küldhető el');
   await p.click('[data-aszf] input');
+  await p.$('[data-atvetel-bolt="debrecen"]').then(x => x?.click()); // átvétel helye (2026-12-01 óta kötelező)
   await p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.type === 'submit').click());
   await p.waitForFunction(() => /megkaptuk/.test(document.body.innerText), { timeout: 20000 }).catch(() => {});
   await wait(250);

@@ -3,11 +3,11 @@ import { logSystemError } from '@/lib/systemLog';
 import { getTavernDb } from '@/lib/mongodb';
 import { verifyAdmin } from '@/lib/auth';
 import { canManageCategory, hasFeature, seesPersonalData, canMessage } from '@/lib/permissions';
-import { sanitizeProductInput, productStock, productPrice, productStores, PREORDER_GAMES } from '@/lib/preorders';
+import { sanitizeProductInput, productStock, productPrice, productStores, storesText, storeLabel, PREORDER_GAMES } from '@/lib/preorders';
 import { toObjectId } from '@/lib/preorderData';
 import { messagingStatus } from '@/lib/messages';
 import { isMailConfigured, sendMail } from '@/lib/mailer';
-import { sanitizeArrival, arrivalMail, arrivalRecipients, ARRIVAL_DAILY_MAX } from '@/lib/arrivalMail';
+import { sanitizeArrival, arrivalMail, arrivalRecipients, recipientStore, ARRIVAL_DAILY_MAX } from '@/lib/arrivalMail';
 import { refreshPublic, TAG } from '@/lib/publicCache';
 
 export const dynamic = 'force-dynamic';
@@ -40,7 +40,7 @@ export async function GET() {
       // 1. szint: e-mail és telefon nélkül (a rendszeren keresztül írhat nekik: hasEmail); 2. szint: minden adat
       messaging: { personalData: seesPersonalData(session), canMessage: canMessage(session), ...messagingStatus() },
       me: session.displayName || session.username, // a levelek aláírásához (lib/mailSignature.js)
-      preorders: preorders.map(o => ({ id: String(o._id), productId: o.productId, name: o.name, ...(seesPersonalData(session) ? { email: o.email, phone: o.phone } : { hasEmail: !!o.email }), quantity: o.quantity, date: o.date, updatedAt: o.updatedAt, checkoutAt: o.checkoutAt || null, arrivalMailAt: o.arrivalMailAt || null, handedOverAt: o.handedOverAt || null, handedOverBy: o.handedOverBy || '', paidAt: o.paidAt || null, paidBy: o.paidBy || '' })),
+      preorders: preorders.map(o => ({ id: String(o._id), productId: o.productId, name: o.name, ...(seesPersonalData(session) ? { email: o.email, phone: o.phone } : { hasEmail: !!o.email }), quantity: o.quantity, pickupStore: o.pickupStore || null, date: o.date, updatedAt: o.updatedAt, checkoutAt: o.checkoutAt || null, arrivalMailAt: o.arrivalMailAt || null, handedOverAt: o.handedOverAt || null, handedOverBy: o.handedOverBy || '', paidAt: o.paidAt || null, paidBy: o.paidBy || '' })),
       games: PREORDER_GAMES.filter(g => canManageCategory(session, g)),
     });
   } catch (error) {
@@ -163,7 +163,7 @@ async function handlePOST(request) {
       for (let i = 0; i < batch.length; i += 3) {
         await Promise.all(batch.slice(i, i + 3).map(async (o) => {
           try {
-            await sendMail({ to: o.email, ...arrivalMail(mail, { name: o.name, quantity: o.quantity }) });
+            await sendMail({ to: o.email, ...arrivalMail(mail, { name: o.name, quantity: o.quantity, store: recipientStore(o, storesText(existing), storeLabel) }) });
             await db.collection('preorders').updateOne({ _id: o._id }, { $set: { arrivalMailAt: new Date() } });
             await db.collection('rate_limits').insertOne({ key: 'arrival-mail', at: new Date() });
             sent++;
