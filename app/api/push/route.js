@@ -39,7 +39,7 @@ export async function POST(request) {
       const res = await subscribe(db, session.id, payload?.subscription, request.headers.get('user-agent') || '');
       if (res.error) return bad(res.error);
       const base = appUrl(request);
-      await pushToUser(db, session.id, { title: 'Értesítések bekapcsolva', body: 'Ezen az eszközön szólunk, ha valaki válaszol az üzenetedre.', url: '/admin?lap=tovabbiak', tag: 'push-be' }, { subject: base })
+      await pushToUser(db, session.id, { title: 'Értesítések bekapcsolva', body: 'Ezen az eszközön szólunk, ha valaki válaszol az üzenetedre, és (ha jogod van hozzá) új asztalfoglalási kérésnél és új levélnél.', url: '/admin?lap=tovabbiak', tag: 'push-be' }, { subject: base })
         .catch(() => {});
       return NextResponse.json({ success: true });
     }

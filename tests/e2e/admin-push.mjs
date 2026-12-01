@@ -34,7 +34,7 @@ try {
   await p.goto(`${BASE}/admin?lap=tovabbiak`, { waitUntil: 'networkidle2', timeout: 240000 });
   await p.waitForSelector('[data-push]', { timeout: 30000 });
   await p.waitForFunction(() => document.querySelector('[data-push]')?.dataset.push !== 'loading', { timeout: 10000 });
-  ok(await p.$eval('[data-push]', el => el.dataset.push === 'off' && !!el.querySelector('[data-push-kapcsolo]') && /Értesítés új válaszról/.test(el.innerText)), 'gépen: „Értesítés új válaszról” kapcsoló, kikapcsolva');
+  ok(await p.$eval('[data-push]', el => el.dataset.push === 'off' && !!el.querySelector('[data-push-kapcsolo]') && /Telefonos értesítés/.test(el.innerText)), 'gépen: „Telefonos értesítés” kapcsoló, kikapcsolva');
   await p.$eval('[data-push]', el => el.scrollIntoView({ block: 'center' }));
   await p.screenshot({ path: `${SHOTS}push-kapcsolo-gep.jpg`, quality: 60 });
 

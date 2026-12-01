@@ -1,11 +1,12 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { checkEmailDomain } from '@/lib/emailDomain';
 import { logSystemError } from '@/lib/systemLog';
 import { getTavernDb } from '@/lib/mongodb';
 import { consumeRateLimit } from '@/lib/rateLimit';
 import { sanitizeTableRequest, tableBookingWhen } from '@/lib/tableBookings';
 import { STORE_NAMES } from '@/lib/permissions';
-import { isMailConfigured, sendMail, escapeHtml, mailLayout } from '@/lib/mailer';
+import { isMailConfigured, sendMail, escapeHtml, mailLayout, appUrl } from '@/lib/mailer';
+import { pushToStaff } from '@/lib/staffPush';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +34,12 @@ export async function POST(request) {
     { const mail = await checkEmailDomain(booking.email); if (!mail.ok) return NextResponse.json({ error: mail.error, field: 'email', ...(mail.suggestion && { suggestion: mail.suggestion }) }, { status: 400 }); }
 
     await db.collection('table_bookings').insertOne({ ...booking, status: 'pending', createdAt: new Date() });
+    // telefonos értesítés a bolt foglalásait kezelő szervezőknek (lib/staffPush.js), a válasz után
+    after(() => pushToStaff(db, { feature: 'tableBookings', store: booking.store, subject: appUrl(request), payload: {
+      title: 'Új asztalfoglalási kérés',
+      body: `${STORE_NAMES[booking.store] || ''}: ${booking.date} ${booking.from}–${booking.to}${booking.maxPeople ? `, ${booking.maxPeople} fő` : ''}`,
+      url: '/admin?lap=foglalasok', tag: 'foglalas',
+    } }));
 
     let mailSent = false;
     if (isMailConfigured()) {

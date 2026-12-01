@@ -73,8 +73,8 @@ export default function PushToggle() {
   };
 
   const hint = {
-    loading: 'Új válasznál ezen az eszközön',
-    off: 'Új válasznál ezen az eszközön',
+    loading: 'Új válasznál, foglalásnál és levélnél ezen az eszközön',
+    off: 'Új válasznál, foglalásnál és levélnél ezen az eszközön',
     on: 'Bekapcsolva ezen az eszközön',
     ios: 'iPhone-on előbb tedd a kezdőképernyőre (Megosztás → Főképernyőhöz adás), és onnan nyisd meg az admint',
     unsupported: 'Ez a böngésző nem tud értesítést fogadni',
@@ -86,7 +86,7 @@ export default function PushToggle() {
     <div className={s.tool} data-push={state}>
       {holder}
       <span className={s.toolIcon} aria-hidden="true"><BellOutlined /></span>
-      <span className={s.toolText}><b id="push-cim">Értesítés új válaszról</b><small>{hint}</small></span>
+      <span className={s.toolText}><b id="push-cim">Telefonos értesítés</b><small>{hint}</small></span>
       {canSwitch && <Switch checked={state === 'on'} loading={busy} onChange={toggle} aria-labelledby="push-cim" data-push-kapcsolo />}
     </div>
   );
