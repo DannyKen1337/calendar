@@ -168,7 +168,8 @@ export default function UserAdmin({ currentUserId }) {
   const [membershipUser, setMembershipUser] = useState(null);
   const [membershipIds, setMembershipIds] = useState([]);
   const [createOpen, setCreateOpen] = useState(false);
-  const [nameEdit, setNameEdit] = useState(null); // { id, username, fullName }: a teljes név szerkesztése
+  const [nameEdit, setNameEdit] = useState(null); // { id, username, email, fullName }: a fiók adatainak szerkesztése
+  const [accountForm] = Form.useForm();
   const [credentials, setCredentials] = useState(null); // { username, email, tempPassword, expiresAt, title }
   const [groupForm] = Form.useForm();
   const [createForm] = Form.useForm();
@@ -298,7 +299,7 @@ export default function UserAdmin({ currentUserId }) {
             <div className="flex items-center gap-1" style={{ color: '#E0D6C8', fontWeight: 'bold', fontSize: 16, overflowWrap: 'anywhere' }}>
               <span data-teljes-nev>{u.fullName || u.username}</span>
               {(data.isOwner || canEdit) && (
-                <Button type="text" size="small" icon={<EditOutlined />} aria-label={`${u.username}: teljes név`} title="Teljes név megadása" onClick={() => setNameEdit({ id: u.id, username: u.username, fullName: u.fullName || '' })} style={{ color: '#9a8a8c' }} data-nev-szerk />
+                <Button type="text" size="small" icon={<EditOutlined />} aria-label={`${u.username}: fiók adatai`} title="Fiók adatai (név, e-mail, belépési név)" onClick={() => { setNameEdit({ id: u.id, username: u.username }); accountForm.setFieldsValue({ username: u.username, email: u.email || '', fullName: u.fullName || '' }); }} style={{ color: '#9a8a8c' }} data-nev-szerk />
               )}
             </div>
             {u.fullName && <div style={{ color: '#9a8a8c', fontSize: 12 }}>Felhasználónév: {u.username}</div>}
@@ -557,12 +558,26 @@ export default function UserAdmin({ currentUserId }) {
       </Modal>
 
       {/* Teljes név (nem kötelező) */}
-      <Modal title={modalTitle(`Teljes név: ${nameEdit?.username || ''}`)} open={!!nameEdit} onCancel={() => setNameEdit(null)} okText="Mentés" cancelText="Mégse" confirmLoading={busy} okButtonProps={{ style: { color: '#000', fontWeight: 'bold' }, 'data-nev-mentes': true }} closeIcon={closeIcon}
-        onOk={async () => { const res = await simple('SET_FULL_NAME', { userId: nameEdit.id, fullName: nameEdit.fullName }, nameEdit.fullName.trim() ? 'Teljes név mentve.' : 'Teljes név törölve.'); if (res) setNameEdit(null); }}>
-        <div className="flex flex-col gap-2 mt-3">
-          <Input value={nameEdit?.fullName || ''} onChange={(e) => setNameEdit(n => ({ ...n, fullName: e.target.value }))} maxLength={80} placeholder="Pl. Kovács Kata" aria-label="Teljes név" data-nev-mezo />
-          <Text style={{ color: '#9a8a8c', fontSize: 12 }}>Nem kötelező. Ha megadod, az admin felületen és a levelek aláírásában ez látszik a felhasználónév helyett. A belépés továbbra is a felhasználónévvel megy. Üresen hagyva a felhasználónév látszik.</Text>
-        </div>
+      {/* A fiók adatai: belépési név, belépési e-mail, teljes név (UPDATE_ACCOUNT; a mezőnél jelzi a hibát) */}
+      <Modal title={modalTitle(`Fiók adatai: ${nameEdit?.username || ''}`)} open={!!nameEdit} onCancel={() => setNameEdit(null)} okText="Mentés" cancelText="Mégse" confirmLoading={busy} okButtonProps={{ style: { color: '#000', fontWeight: 'bold' }, 'data-nev-mentes': true }} closeIcon={closeIcon} forceRender
+        onOk={async () => {
+          const values = await accountForm.validateFields().catch(() => null);
+          if (!values) return;
+          const res = await post('UPDATE_ACCOUNT', { userId: nameEdit.id, ...values }, accountForm);
+          if (res) { messageApi.success(res.changed ? 'A fiók adatai mentve.' : 'Nem változott semmi.'); setNameEdit(null); load(); }
+        }}>
+        <Form form={accountForm} layout="vertical" className="mt-3" requiredMark={false} data-fiok-szerk>
+          <Form.Item name="username" label={<span style={{ color: '#baaaac' }}>Belépési név (felhasználónév)</span>} rules={[{ required: true, message: 'Add meg a felhasználónevet.' }]} extra={<span style={{ color: '#9a8a8c', fontSize: 12 }}>3–32 karakter: betű, szám, pont, aláhúzás, kötőjel.</span>}>
+            <Input maxLength={32} autoComplete="off" data-fiok-nev />
+          </Form.Item>
+          <Form.Item name="email" label={<span style={{ color: '#baaaac' }}>Belépési e-mail cím</span>} rules={[{ required: true, message: 'Add meg az e-mail címet.' }]} extra={<span style={{ color: '#9a8a8c', fontSize: 12 }}>Ide mennek a levelek (pl. új jelszó). Ha megváltozik, a régi címre értesítőt küldünk.</span>}>
+            <Input type="email" inputMode="email" autoComplete="off" data-fiok-email />
+          </Form.Item>
+          <Form.Item name="fullName" label={<span style={{ color: '#baaaac' }}>Teljes név (nem kötelező)</span>} extra={<span style={{ color: '#9a8a8c', fontSize: 12 }}>Ha megadod, az admin felületen és a levelek aláírásában ez látszik a felhasználónév helyett.</span>}>
+            <Input maxLength={80} placeholder="Pl. Kovács Kata" aria-label="Teljes név" data-nev-mezo />
+          </Form.Item>
+          <Text style={{ color: '#9a8a8c', fontSize: 12 }}>Belépni a felhasználónévvel vagy az e-mail címmel is lehet.</Text>
+        </Form>
       </Modal>
 
       {/* Ideiglenes jelszó megjelenítése */}

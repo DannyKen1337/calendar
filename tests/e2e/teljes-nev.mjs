@@ -55,7 +55,7 @@ try {
   await api(ownerTok, { actionType: 'SET_FULL_NAME', payload: { userId: String(ids[1]), fullName: '' } });
   const s = await (await fetch(`${BASE}/api/auth/session`, { headers: { Cookie: `tavern_session=${kataTok}` } })).json();
   ok(s.user?.displayName === 'kata99' && !(await db.collection('users').findOne({ _id: ids[1] })).fullName, 'üresre törölve a felhasználónév látszik');
-  ok(!!(await db.collection('audit_logs').findOne({ action: 'FIÓK', details: /kata99 teljes neve: Kovács Kata/ })), 'naplózva');
+  ok(!!(await db.collection('audit_logs').findOne({ action: 'FIÓK', details: /kata99 adatai: teljes név: \(nincs\) → Kovács Kata/ })), 'naplózva');
   console.log('  böngészőhibák:', [...p.errs, ...k.errs].join(' | ') || 'nincs');
 } finally {
   await b.close(); await smtp.close(); await client.close(); summary();

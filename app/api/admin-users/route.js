@@ -11,6 +11,8 @@ import { isValidEmail } from '@/lib/rateLimit';
 import { currentLocks, isUserLocked, unlockUser, unlockAll } from '@/lib/loginLocks';
 import { cleanFullName, FULL_NAME_MAX } from '@/lib/displayName';
 import { effectiveAccess, getGroupsMap, sanitizeGroupInput, usesGroups, groupKind, GROUP_KIND_ORDER, isProtectedGroup, PROTECTED_FEATURES, seedDefaultGroups, isLevelGroup, grantLevel1, level1GroupId, ensureLevel1ForAll } from '@/lib/userAccess';
+import { isMailConfigured, sendMail } from '@/lib/mailer';
+import { mailLayout, escapeHtml } from '@/lib/mailLayout';
 
 export const dynamic = 'force-dynamic';
 
@@ -238,6 +240,50 @@ export async function POST(request) {
       await users.updateOne({ _id: target._id }, fullName ? { $set: { fullName } } : { $unset: { fullName: '' } });
       await addLog(db, session.username, 'FIÓK', `${target.username} teljes neve: ${fullName || '(törölve)'}`);
       return NextResponse.json({ success: true });
+    }
+
+    // A fiók adatai (2026-12-01, a felhasználó kérése): belépési név (felhasználónév), belépési e-mail cím, teljes név.
+    // A „Felhasználók és csoportok” joggal a szokásos szabályok szerint (loadTarget: a tulajdonos, a saját és a védett
+    // jogú fiókok nem), a tulajdonos mindenkiét, a sajátját is. Ha az e-mail cím változik, a régi címre értesítő megy.
+    if (actionType === 'UPDATE_ACCOUNT') {
+      let target;
+      if (isOwner) {
+        const o = oid(payload.userId);
+        target = o ? await users.findOne({ _id: o }) : null;
+        if (!target) return bad('A felhasználó nem található.', 404);
+      } else {
+        const r = await loadTarget(payload.userId);
+        if (r.res) return r.res;
+        target = r.target;
+      }
+      const username = String(payload.username ?? '').trim();
+      const email = String(payload.email ?? '').trim().toLowerCase();
+      const fullName = cleanFullName(payload.fullName);
+      if (!/^[\p{L}\p{N}._-]{3,32}$/u.test(username)) return bad('A felhasználónév 3-32 karakter lehet (betű, szám, pont, aláhúzás, kötőjel).', 400, { field: 'username' });
+      if (!isValidEmail(email)) return bad('Érvényes e-mail címet adj meg.', 400, { field: 'email' });
+      if (fullName === null) return bad(`A teljes név legfeljebb ${FULL_NAME_MAX} karakter lehet.`, 400, { field: 'fullName' });
+      const changes = [];
+      if (username !== target.username) {
+        if (await users.findOne({ username, _id: { $ne: target._id } }, { collation: { locale: 'en', strength: 2 } })) return bad('Ez a felhasználónév már foglalt.', 400, { field: 'username' });
+        changes.push(`felhasználónév: ${target.username} → ${username}`);
+      }
+      const oldEmail = String(target.email || '').toLowerCase();
+      if (email !== oldEmail) {
+        { const mail = await checkEmailDomain(email); if (!mail.ok) return bad(mail.error, 400, { field: 'email' }); }
+        if (await users.findOne({ email, _id: { $ne: target._id } })) return bad('Ezzel az e-mail címmel már van fiók.', 400, { field: 'email' });
+        changes.push(`e-mail: ${oldEmail || '(nincs)'} → ${email}`);
+      }
+      if ((fullName || '') !== (target.fullName || '')) changes.push(`teljes név: ${target.fullName || '(nincs)'} → ${fullName || '(törölve)'}`);
+      if (!changes.length) return NextResponse.json({ success: true, changed: 0 });
+      await users.updateOne({ _id: target._id }, { $set: { username, email, ...(fullName && { fullName }) }, ...(!fullName && { $unset: { fullName: '' } }) });
+      await addLog(db, session.username, 'FIÓK', `${target.username} adatai: ${changes.join('; ')}`);
+      // a régi címre értesítő, ha az e-mail cím változott (ha nem ő kérte, szólhat)
+      if (email !== oldEmail && oldEmail && isMailConfigured()) {
+        try {
+          await sendMail({ to: oldEmail, subject: 'Megváltozott a fiókod e-mail címe – Tavern', html: mailLayout('Megváltozott a fiókod e-mail címe', `<p>Kedves ${escapeHtml(target.fullName || target.username)}!</p><p>A Tavern szervezői fiókod belépési e-mail címét ${escapeHtml(session.displayName || session.username)} átírta erre: <b>${escapeHtml(email)}</b>.</p><p>Ha ez nem a kérésedre történt, kérlek, jelezd a tulajdonosnak.</p>`) });
+        } catch (err) { await logSystemError('fiók e-mail értesítő', err); }
+      }
+      return NextResponse.json({ success: true, changed: changes.length });
     }
 
     // Az új levelek felhívása nem rejthető el ennél a fióknál (csak a tulajdonos; components/AdminAlerts.jsx)
