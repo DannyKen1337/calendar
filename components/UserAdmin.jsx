@@ -298,9 +298,6 @@ export default function UserAdmin({ currentUserId }) {
           <div className="min-w-0">
             <div className="flex items-center gap-1" style={{ color: '#E0D6C8', fontWeight: 'bold', fontSize: 16, overflowWrap: 'anywhere' }}>
               <span data-teljes-nev>{u.fullName || u.username}</span>
-              {(data.isOwner || canEdit) && (
-                <Button type="text" size="small" icon={<EditOutlined />} aria-label={`${u.username}: fiók adatai`} title="Fiók adatai (név, e-mail, belépési név)" onClick={() => { setNameEdit({ id: u.id, username: u.username }); accountForm.setFieldsValue({ username: u.username, email: u.email || '', fullName: u.fullName || '' }); }} style={{ color: '#9a8a8c' }} data-nev-szerk />
-              )}
             </div>
             {u.fullName && <div style={{ color: '#9a8a8c', fontSize: 12 }}>Felhasználónév: {u.username}</div>}
             <div style={{ color: '#baaaac', fontSize: 13, overflowWrap: 'anywhere' }}>{u.email}</div>
@@ -309,6 +306,12 @@ export default function UserAdmin({ currentUserId }) {
             </div>
           </div>
           <div className="flex flex-col items-end gap-1 shrink-0">
+            {/* a fiók adatai: nagy ceruza a kártya jobb felső sarkában (44 px) */}
+            {(data.isOwner || canEdit) && (
+              <Button icon={<EditOutlined style={{ fontSize: 20 }} />} aria-label={`${u.username}: fiók adatai`} title="Fiók adatai (név, e-mail, belépési név)" data-nev-szerk
+                onClick={() => { setNameEdit({ id: u.id, username: u.username }); accountForm.setFieldsValue({ username: u.username, email: u.email || '', fullName: u.fullName || '' }); }}
+                style={{ width: 44, height: 44, marginBottom: 4, borderRadius: 12, borderColor: '#5c4520', background: '#211a1b', color: '#E5B15D' }} />
+            )}
             {roleTag(u.role)}
             {u.disabled && <Tag color="red" style={{ margin: 0 }}>Felfüggesztve</Tag>}
             {u.locked && <Tag color="volcano" style={{ margin: 0 }} title="Túl sok hibás jelszó: 15 percig nem tud belépni, hacsak fel nem oldod" data-kizarva>Kizárva</Tag>}

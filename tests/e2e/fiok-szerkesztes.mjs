@@ -26,6 +26,10 @@ try {
   const p = await page(b, own, 1280, 900);
   await p.goto(`${BASE}/admin/felhasznalok`, { waitUntil: 'networkidle2', timeout: 240000 });
   await p.waitForSelector('[data-nev-szerk]', { timeout: 30000 });
+  const pen = await p.evaluate(() => { const btn = [...document.querySelectorAll('[data-nev-szerk]')].find(x => /kata99/.test(x.getAttribute('aria-label'))); const card = btn.closest('.rounded-xl'); const r = btn.getBoundingClientRect(), c = card.getBoundingClientRect(); return { w: r.width, h: r.height, right: c.right - r.right, top: r.top - c.top }; });
+  ok(pen.w >= 44 && pen.h >= 44 && pen.right < 24 && pen.top < 24, `a ceruza nagy (44 px) és a kártya jobb felső sarkában (${JSON.stringify(pen)})`);
+  await p.evaluate(() => [...document.querySelectorAll('[data-nev-szerk]')].find(x => /kata99/.test(x.getAttribute('aria-label'))).closest('.rounded-xl').scrollIntoView({ block: 'center' }));
+  await p.screenshot({ path: `${SHOTS}fiok-kartya.jpg`, quality: 60 });
   await p.evaluate(() => [...document.querySelectorAll('[data-nev-szerk]')].find(x => /kata99/.test(x.getAttribute('aria-label')))?.click());
   await p.waitForSelector('[data-fiok-nev]', { visible: true, timeout: 10000 });
   ok(await p.$eval('[data-fiok-nev]', i => i.value) === 'kata99' && await p.$eval('[data-fiok-email]', i => i.value) === 'kata@pelda.hu', 'az ablak a fiók jelenlegi adataival nyílik');
