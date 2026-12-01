@@ -122,7 +122,8 @@ const isActiveStatus = (status) => status === 'Aktív' || status === 'Active';
 
 // Felszabadult helyekre a várólista legkorábbi jelentkezői lépnek elő (leiratkozás, jelentkező törlése, létszámemelés után).
 // Előbb atomikusan foglal helyet az eseményen, csak utána állítja át a jelentkezést, így párhuzamos kérésnél sem lépi túl a max. létszámot.
-async function promoteFromQueue(db, tournamentId) {
+// request: ha megvan, az előlépők e-mailt kapnak (2026-12-01: „Felkerültél”, a leiratkozó linkkel; sendPromotedMail)
+async function promoteFromQueue(db, tournamentId, request = null) {
   const tournaments = db.collection('tournaments');
   const registrations = db.collection('registrations');
   const tId = String(tournamentId);
@@ -147,8 +148,35 @@ async function promoteFromQueue(db, tournamentId) {
       continue;
     }
     promoted.push(next.name);
+    if (request && next.email && isMailConfigured()) await sendPromotedMail(request, db, seat, next);
   }
   return promoted;
+}
+
+// Az előlépő levele: felkerült a versenyre (az esemény adataival és linkjével), és ha mégsem jön, a leiratkozó link,
+// hogy a helyét más kaphassa meg. Hiba esetén csak naplóz (az előléptetés attól még megtörtént).
+async function sendPromotedMail(request, db, tournament, reg) {
+  try {
+    let token = reg.cancelToken;
+    if (!token) {
+      token = newCancelToken();
+      await db.collection('registrations').updateOne({ _id: reg._id }, { $set: { cancelToken: token } });
+    }
+    const eventLink = `${appUrl(request)}/esemeny/${encodeURIComponent(String(tournament._id || tournament.id))}`;
+    const html = mailLayout('Felkerültél a versenyre!', `
+      <p>Kedves ${escapeHtml(reg.name || reg.username || '')}!</p>
+      <p>Felszabadult egy hely, így a <b>várólistáról felkerültél</b> erre az eseményre:</p>
+      <p style="font-size:18px;color:#E5B15D"><b>${escapeHtml(tournament.name)}</b><br><span style="color:#baaaac">${escapeHtml(formatHuDate(tournament.date))}</span></p>
+      <p>Várunk szeretettel! Az esemény adatai: <a href="${escapeHtml(eventLink)}" style="color:#E5B15D">${escapeHtml(eventLink)}</a></p>
+      <p>Ha mégsem tudsz jönni, kérlek, iratkozz le, hogy a helyedet más kaphassa meg:</p>
+      ${mailButton(cancelLink(request, token), 'Leiratkozás')}
+    `);
+    await sendMail({ to: reg.email, subject: `Felkerültél: ${tournament.name}`, html });
+    await db.collection('registrations').updateOne({ _id: reg._id }, { $set: { promotedMailAt: new Date() } });
+  } catch (err) {
+    console.error('promoted mail error:', err);
+    await logSystemError('várólista: előlépő levele', err);
+  }
 }
 
 async function addLog(db, adminName, action, details) {
@@ -161,7 +189,7 @@ async function addLog(db, adminName, action, details) {
 }
 
 // Jelentkezés törlése + számláló csökkentése + várólista előléptetés (leiratkozás és admin törlés közös része)
-async function removeRegistration(db, reg) {
+async function removeRegistration(db, reg, request = null) {
   const deleted = await db.collection('registrations').deleteOne({ _id: reg._id });
   if (deleted.deletedCount !== 1) return; // párhuzamos kérés már törölte
   const tId = String(reg.tournamentId);
@@ -174,7 +202,7 @@ async function removeRegistration(db, reg) {
     { $inc: { [counterField]: -1 } }
   );
   if (isActive) {
-    const promoted = await promoteFromQueue(db, tId);
+    const promoted = await promoteFromQueue(db, tId, request);
     if (promoted.length > 0) await addLog(db, 'Rendszer', 'VÁRÓLISTA', `Előléptetve (${reg.tournamentName}): ${promoted.join(', ')}`);
   }
 }
@@ -291,7 +319,7 @@ async function handlePOST(request) {
       }
       await addLog(db, session.username, 'MÓDOSÍTÁS', `Szerkesztette: ${updates.name ?? payload.name ?? 'esemény'}`);
       // Ha nőtt a max. létszám, a várólistáról előlépnek a következők
-      const promoted = await promoteFromQueue(db, id);
+      const promoted = await promoteFromQueue(db, id, request);
       if (promoted.length > 0) await addLog(db, 'Rendszer', 'VÁRÓLISTA', `Előléptetve (létszámváltozás): ${promoted.join(', ')}`);
       return NextResponse.json({ success: true });
     }
@@ -346,7 +374,7 @@ async function handlePOST(request) {
         if (!canManageEvent(session, m) || !canManageEvent(session, next)) { skipped++; continue; }
         if (hostsChanged) set.hosts = await sanitizeHosts(db, allowed.hosts, next);
         await db.collection('tournaments').updateOne({ _id: m._id }, { $set: set });
-        const promoted = await promoteFromQueue(db, String(m._id));
+        const promoted = await promoteFromQueue(db, String(m._id), request);
         if (promoted.length > 0) await addLog(db, 'Rendszer', 'VÁRÓLISTA', `Előléptetve (létszámváltozás): ${promoted.join(', ')}`);
         updated++;
       }
@@ -542,7 +570,7 @@ async function handlePOST(request) {
 
       // E-mail szolgáltatás nélkül (még nincs beállítva): azonnali leiratkozás, megerősítés nélkül
       if (!reg) return NextResponse.json({ error: "Nincs jelentkezés erről az e-mail címről." }, { status: 404 });
-      await removeRegistration(db, reg);
+      await removeRegistration(db, reg, request);
       return NextResponse.json({ success: true });
     }
 
@@ -552,7 +580,7 @@ async function handlePOST(request) {
       if (token.length < 20 || token.length > 100) return NextResponse.json({ error: 'Érvénytelen link.' }, { status: 400 });
       const reg = await db.collection('registrations').findOne({ cancelToken: token });
       if (!reg) return NextResponse.json({ error: 'Ez a link már nem érvényes (lehet, hogy már leiratkoztál).' }, { status: 404 });
-      await removeRegistration(db, reg);
+      await removeRegistration(db, reg, request);
       return NextResponse.json({ success: true, tournamentName: reg.tournamentName });
     }
 
@@ -563,7 +591,7 @@ async function handlePOST(request) {
       const event = await db.collection('tournaments').findOne(getQuery(reg.tournamentId));
       // törölt esemény jelentkezőjét csak a tulajdonos törölheti (nincs esemény, amely alapján a jogot ellenőrizni lehetne)
       if (event ? !canManageEvent(session, event) : session.role !== 'owner') return noPermission();
-      await removeRegistration(db, reg);
+      await removeRegistration(db, reg, request);
       await addLog(db, session.username, 'JELENTKEZŐ TÖRLÉSE', `Törölte ${reg.name} jelentkezését (${reg.tournamentName})`);
       return NextResponse.json({ success: true });
     }
