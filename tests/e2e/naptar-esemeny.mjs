@@ -29,7 +29,7 @@ try {
   ok(ld?.location?.address?.streetAddress === 'Batthyány u. 1' && ld?.location?.name === 'JátékCéh', 'Google: a bolt címe');
   ok(ld?.eventAttendanceMode === 'https://schema.org/OfflineEventAttendanceMode' && ld?.eventStatus === 'https://schema.org/EventScheduled', 'Google: helyszíni, megtartott esemény');
   // a Search Console kérése (2026-12-01): befejezés, kép, leírás, fellépő, jelentkezés
-  ok(/^\d{4}-\d{2}-\d{2}T21:30:00\+0[12]:00$/.test(ld?.endDate || ''), `Google: befejezés (kezdés + 4 óra) (${ld?.endDate})`);
+  ok(/^\d{4}-\d{2}-\d{2}T21:00:00\+0[12]:00$/.test(ld?.endDate || ''), `Google: befejezés (kezdés + 4 óra, de legkésőbb 21:00, a boltok zárása) (${ld?.endDate})`);
   ok(Array.isArray(ld?.image) && /^https?:\/\/.+\/jatekok\/.+\.png$/.test(ld.image[0]), `Google: kép (a játék logója) (${ld?.image?.[0]})`);
   ok(ld?.description === 'Hozd a paklidat!' && ld?.performer?.name === 'JátékCéh', 'Google: leírás és fellépő (a bolt)');
   ok(ld?.offers?.['@type'] === 'Offer' && /\/jelentkezes\//.test(ld.offers.url) && ld.offers.availability === 'https://schema.org/InStock', `Google: jelentkezés (offers) (${ld?.offers?.url})`);
