@@ -48,7 +48,7 @@ try {
   ok(r.status === 200, 'a válasz elment');
   let m = null;
   for (let i = 0; i < 50 && !m; i++) { m = (await smtp.mails()).find(x => x.to.includes('vilma@pelda.hu')); if (!m) await wait(200); }
-  ok(/Szombaton 10-kor\.\n\nKovács Kata\nTavern/.test(m?.text || '') && m?.from?.name === 'Kovács Kata – Tavern', `aláírás és feladónév a teljes névvel (${m?.from?.name})`);
+  ok(/Szombaton 10-kor\.\n\nÜdv:\nKovács Kata\nTavern/.test(m?.text || '') && m?.from?.name === 'Kovács Kata – Tavern', `aláírás és feladónév a teljes névvel (${m?.from?.name})`);
   ok((await db.collection('inbox_mails').findOne({ _id: '<n1@teszt>' })).replies[0].by === 'kata99', 'a nyilvántartásban a felhasználónév marad (ki küldte)');
 
   // üresre törölve újra a felhasználónév
