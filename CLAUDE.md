@@ -44,6 +44,7 @@ Rövid összefoglaló a munkához. **A részletek témánként a `docs/jegyzet/`
 - Képes tesztbeszámolót (`tests/e2e/gallery.mjs`) csak kérésre készíts (sok tokenbe kerül).
 
 ## Nyitott teendők
+- **Prerelease oldal (folyamatban):** a `prerelease-oldal` ágon, a terv és a döntések: `nyilvanos-naptar.md` › „Prerelease oldal”. Folytatás: `git checkout prerelease-oldal`, a végén a `weblap-szerkesztes`-be.
 - Levelezés saját domainre (a felhasználó szerdára tervezi, DTank vagy más): SPF / DKIM / DMARC a tavern.hu-hoz, `SMTP_*` / IMAP átállítás, utána mindent kipróbálni (`levelezes-ertesitesek.md`).
 - A `taverncalendar.vercel.app` domain törlése (a felhasználó szavára).
 - Search Console: az oldaltérkép beküldése (a felhasználó teszi), később a keresési adatok átnézése.

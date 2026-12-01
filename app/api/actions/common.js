@@ -12,7 +12,7 @@ export const TEMP_PASSWORD_TTL_MS = 7 * 24 * 60 * 60 * 1000; // az ideiglenes je
 
 export const TOURNAMENT_EDIT_FIELDS = [
   'name', 'store', 'category', 'date', 'max_players', 'external_url',
-  'description', 'imageUrl', 'isExternalEvent', 'color', 'isFeatured', 'isOpenAttendance', 'eventType', 'decklistEnabled', 'reservedSeats',
+  'description', 'imageUrl', 'isExternalEvent', 'color', 'isFeatured', 'isOpenAttendance', 'eventType', 'decklistEnabled', 'reservedSeats', 'prereleaseGroup',
 ];
 
 // Kötetlen létszámú esemény: nincs max. létszám, nincs jelentkezés, nincs külső jelentkezési link
@@ -40,7 +40,7 @@ export const safeUrl = (value) => {
 
 // A mezők típusa: a szöveg szöveg marad (legfeljebb a megadott hosszon), a szám szám, a pipa igaz/hamis.
 // Hibás típusú mező (pl. objektum a név helyén) kimarad, így nem törheti el a naptár megjelenítését.
-export const TEXT_LIMITS = { name: 200, store: 60, category: 60, date: 40, description: 20000, external_url: 2000, imageUrl: 2000 };
+export const TEXT_LIMITS = { name: 200, store: 60, category: 60, date: 40, description: 20000, external_url: 2000, imageUrl: 2000, prereleaseGroup: 40 };
 export const BOOL_FIELDS = ['isExternalEvent', 'isFeatured', 'isOpenAttendance'];
 export const SAFE_COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|[a-z]{3,20})$/i;
 
@@ -188,6 +188,52 @@ export async function removeRegistration(db, reg, request = null) {
     const promoted = await promoteFromQueue(db, tId, request);
     if (promoted.length > 0) await addLog(db, 'Rendszer', 'VÁRÓLISTA', `Előléptetve (${reg.tournamentName}): ${promoted.join(', ')}`);
   }
+}
+
+// Egy jelentkezés helyfoglalása (a naptár és a prerelease oldal közös része): ha van szabad hely, aktív, ha betelt,
+// várólistás; a számlálót atomikusan lépteti, ütközésnél (dupla jelentkezés) visszaadja. doc: a jelentkezés mezői
+// (tournamentId, név, e-mail, cancelToken…), a status, date és tournamentName ide kerül.
+// { isQueue, tournament, insertedId } vagy { error, status, code? }
+export async function seatRegistration(db, tQuery, doc) {
+  const activeFilter = {
+    $and: [tQuery, { is_open: true }, { $expr: { $lt: ['$current_players', '$max_players'] } }],
+  };
+  let isQueue = false;
+  let tournament = await db.collection('tournaments').findOneAndUpdate(
+    activeFilter,
+    { $inc: { current_players: 1 } },
+    { returnDocument: 'after' }
+  );
+
+  if (!tournament) {
+    tournament = await db.collection('tournaments').findOneAndUpdate(
+      { $and: [tQuery, { is_open: true }] },
+      { $inc: { queue_count: 1 } },
+      { returnDocument: 'after' }
+    );
+    if (!tournament) {
+      const closed = await db.collection('tournaments').findOne(tQuery);
+      if (!closed) return { error: 'Esemény nem található', status: 404 };
+      return { error: 'A jelentkezés lezárult', status: 400 };
+    }
+    isQueue = true;
+  }
+
+  const counterField = isQueue ? 'queue_count' : 'current_players';
+  let insertedId = null;
+  try {
+    insertedId = (await db.collection('registrations').insertOne({
+      ...doc,
+      tournamentName: tournament.name,
+      status: isQueue ? 'Várólista' : 'Aktív',
+      date: new Date(),
+    })).insertedId;
+  } catch (insertErr) {
+    await db.collection('tournaments').updateOne(tQuery, { $inc: { [counterField]: -1 } });
+    if (insertErr?.code === 11000) return { error: 'Már jelentkeztél erre az eseményre.', code: 'ALREADY_REGISTERED', status: 400 };
+    throw insertErr;
+  }
+  return { isQueue, tournament, insertedId };
 }
 
 export const newCancelToken = () => randomBytes(24).toString('base64url');

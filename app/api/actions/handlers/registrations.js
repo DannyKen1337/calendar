@@ -9,7 +9,7 @@ import { isMailConfigured } from '@/lib/mailer';
 import { normalizeUsername, queuePosition } from '@/lib/attendance';
 import { syncRgnEvent } from '@/lib/rgnSync';
 import { rgnEventId } from '@/lib/rgn';
-import { addLog, removeRegistration, newCancelToken, sendJoinMail, sendUnsubscribeMail } from '../common';
+import { addLog, removeRegistration, newCancelToken, sendJoinMail, sendUnsubscribeMail, seatRegistration } from '../common';
 
 export async function handle({ request, actionType, payload, session, db, getQuery, noPermission }) {
   // --- PUBLIKUS AKCIÓK (JELENTKEZŐKNEK) ---
@@ -51,6 +51,10 @@ export async function handle({ request, actionType, payload, session, db, getQue
     if (targetEvent.isOpenAttendance) {
       return NextResponse.json({ error: "Ehhez az eseményhez nincs jelentkezés (kötetlen létszám)." }, { status: 400 });
     }
+    // a prerelease-re a saját oldalán lehet jelentkezni (ott érvényes a több időpontos szabály: lib/prerelease.js)
+    if (targetEvent.eventType === 'prerelease') {
+      return NextResponse.json({ error: 'Erre a prerelease-re a www.tavern.hu/prerelease oldalon lehet jelentkezni.', code: 'PRERELEASE' }, { status: 400 });
+    }
     const existing = await db.collection('registrations').findOne({ tournamentId: String(tournamentId), email: normalizedEmail });
     if (existing) return NextResponse.json({ error: "Már jelentkeztél erre az eseményre.", code: 'ALREADY_REGISTERED' }, { status: 400 });
     // Egy eseményen belül a felhasználónév egyedi (kis- és nagybetű, ékezet nem számít), hogy a listában ne legyen két egyforma név
@@ -60,51 +64,16 @@ export async function handle({ request, actionType, payload, session, db, getQue
     );
     if (nameTaken) return NextResponse.json({ error: 'Ez a felhasználónév már foglalt ennél az eseménynél. Válassz másikat!', field: 'username' }, { status: 400 });
 
-    const activeFilter = {
-      $and: [tQuery, { is_open: true }, { $expr: { $lt: ['$current_players', '$max_players'] } }],
-    };
-    let isQueue = false;
-    let tournament = await db.collection('tournaments').findOneAndUpdate(
-      activeFilter,
-      { $inc: { current_players: 1 } },
-      { returnDocument: 'after' }
-    );
-
-    if (!tournament) {
-      tournament = await db.collection('tournaments').findOneAndUpdate(
-        { $and: [tQuery, { is_open: true }] },
-        { $inc: { queue_count: 1 } },
-        { returnDocument: 'after' }
-      );
-      if (!tournament) {
-        const closed = await db.collection('tournaments').findOne(tQuery);
-        if (!closed) return NextResponse.json({ error: "Esemény nem található" }, { status: 404 });
-        return NextResponse.json({ error: "A jelentkezés lezárult" }, { status: 400 });
-      }
-      isQueue = true;
-    }
-
-    const counterField = isQueue ? 'queue_count' : 'current_players';
     const cancelToken = newCancelToken();
-    let insertedId = null;
-    try {
-      insertedId = (await db.collection('registrations').insertOne({
-        tournamentId: String(tournamentId),
-        tournamentName: tournament.name,
-        username,
-        name: displayName,
-        email: normalizedEmail,
-        status: isQueue ? 'Várólista' : 'Aktív',
-        date: new Date(),
-        cancelToken,
-      })).insertedId;
-    } catch (insertErr) {
-      await db.collection('tournaments').updateOne(tQuery, { $inc: { [counterField]: -1 } });
-      if (insertErr?.code === 11000) {
-        return NextResponse.json({ error: "Már jelentkeztél erre az eseményre.", code: 'ALREADY_REGISTERED' }, { status: 400 });
-      }
-      throw insertErr;
-    }
+    const seat = await seatRegistration(db, tQuery, {
+      tournamentId: String(tournamentId),
+      username,
+      name: displayName,
+      email: normalizedEmail,
+      cancelToken,
+    });
+    if (seat.error) return NextResponse.json({ error: seat.error, ...(seat.code && { code: seat.code }) }, { status: seat.status });
+    const { isQueue, tournament, insertedId } = seat;
 
     // várólistán: hányadik a sorban (a sikeroldalon és a levélben)
     const queuePos = isQueue ? await queuePosition(db, await db.collection('registrations').findOne({ _id: insertedId })) : null;
@@ -170,6 +139,9 @@ export async function handle({ request, actionType, payload, session, db, getQue
     if (token.length < 20 || token.length > 100) return NextResponse.json({ error: 'Érvénytelen link.' }, { status: 400 });
     const reg = await db.collection('registrations').findOne({ cancelToken: token });
     if (!reg) return NextResponse.json({ error: 'Ez a link már nem érvényes (lehet, hogy már leiratkoztál).' }, { status: 404 });
+    // lezárt prerelease-ről már nem lehet leiratkozni (a felhasználó kérése, a régi prerelease oldal szabálya)
+    const evt = await db.collection('tournaments').findOne(getQuery(reg.tournamentId), { projection: { eventType: 1, is_open: 1 } });
+    if (evt?.eventType === 'prerelease' && evt.is_open === false) return NextResponse.json({ error: 'A jelentkezés lezárult, erről a prerelease-ről már nem lehet leiratkozni. Ha nem tudsz jönni, írj nekünk.' }, { status: 409 });
     await removeRegistration(db, reg, request);
     return NextResponse.json({ success: true, tournamentName: reg.tournamentName });
   }
