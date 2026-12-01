@@ -154,7 +154,7 @@ A naptárhoz és a Tavern weboldalhoz kapcsolódó döntések és állapot, hogy
 
 ## Szabályok
 - **Élesítés csak kérésre (2026-11-27, a felhasználó kérése):** ha a felhasználó nem mondja kifejezetten, hogy menjen élesbe („mehet élesbe”, „prodba”), minden változás először csak a tesztkörnyezetbe megy: commit és push a `weblap-szerkesztes` ágra (ez a Vercelen nem települ), a felhasználó a helyi tesztkörnyezetben nézi meg. A `master` ágra (élő oldal, www.tavern.hu) csak a felhasználó szavára kerül (fast-forward a `weblap-szerkesztes`-ről).
-- **A weboldalról és a csak tulajdonosnak szóló változásokról ne kerüljön bejegyzés az Újdonságok közé** (`lib/changelog.js`); csak a szervezőket érintő változásokról.
+- **Az Újdonságok közé (`lib/changelog.js`) csak az kerül, ami minden szervezőt érint** (2026-12-01, a felhasználó kérése): ami csak egy jog birtokosait (pl. asztalfoglalás, beérkezett levelek, felhasználókezelés), a tulajdonost vagy a weboldalt érinti, arról nincs bejegyzés.
 - Játékképek: `public/jatekok/*.png` (arányosan kicsinyített helyi másolatok, max. 320×320); a naptár, a jelentkezési oldal és a weboldal is ezeket használja (`lib/gameConfig.js`).
 - A boltok legkésőbb 21:00-kor zárnak, az események addig tartanak (a felhasználó szerint, 2026-11-29): éjfélen átnyúló esemény nincs, a heti program „csak a mai naptól” szűrése így helyes.
 - Nyitvatartás: `lib/storeHours.js` (a naptár időpont-ellenőrzése) és a weboldal Boltok füle külön van, változáskor mindkettőt át kell írni.
