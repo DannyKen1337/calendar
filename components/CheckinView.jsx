@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ConfigProvider, Input, Button, Segmented, Tag, Typography } from 'antd';
 import { CheckOutlined, CloseOutlined, SearchOutlined, UserAddOutlined, SyncOutlined, CalendarOutlined } from '@ant-design/icons';
-import { AddParticipantForm } from '@/app/components';
+import { AddParticipantForm } from '@/components/calendar/AddParticipantForm';
 import { adminTheme } from '@/components/AdminPage';
 import { normalizeSearchText } from '@/lib/eventSearch';
 import { getGameColor } from '@/lib/gameConfig';

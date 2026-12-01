@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { ConfigProvider, Popconfirm } from 'antd';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
-import { tavernTheme, STORES } from '@/app/components';
+import { tavernTheme, STORES } from '@/components/calendar/shared';
 import { dayOccupancy, eventDay, eventSeats, STORE_IDS } from '@/lib/occupancy';
 import s from './OccupancyManager.module.css';
 

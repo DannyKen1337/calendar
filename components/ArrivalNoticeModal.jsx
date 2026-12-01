@@ -49,9 +49,9 @@ export default function ArrivalNoticeModal({ product, orders, canSend, signer = 
       ]}
     >
       <div className="flex flex-col gap-4 mt-3" data-ertesites>
-        {!canSend && <Alert type="warning" showIcon message="Az e-mail küldés nincs beállítva, ezért a levél most nem küldhető ki." />}
+        {!canSend && <Alert type="warning" showIcon title="Az e-mail küldés nincs beállítva, ezért a levél most nem küldhető ki." />}
         {product.arrivalNotice && (
-          <Alert type="info" showIcon message={`Erről a termékről már ment ki értesítő (${new Date(product.arrivalNotice.at).toLocaleString('hu-HU', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}, ${product.arrivalNotice.by}).`} />
+          <Alert type="info" showIcon title={`Erről a termékről már ment ki értesítő (${new Date(product.arrivalNotice.at).toLocaleString('hu-HU', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}, ${product.arrivalNotice.by}).`} />
         )}
 
         <div>

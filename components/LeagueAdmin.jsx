@@ -562,7 +562,7 @@ export default function LeagueAdmin() {
             <Alert
               type="info"
               showIcon
-              message="Az új játékosok automatikusan is bekerülhetnek"
+              title="Az új játékosok automatikusan is bekerülhetnek"
               description={`Válaszd ki, melyik bolt ${league.category} eseményeiről kerüljenek be a jelentkezők (a szezon kezdetétől). Pontot nem kapnak, azt továbbra is ti írjátok be.`}
               action={<Button size="small" type="primary" style={{ color: '#000', fontWeight: 'bold' }} onClick={() => openSettings(lastSelectedStores())}>Beállítás</Button>}
             />

@@ -1,10 +1,14 @@
 "use client";
+import Link from 'next/link';
 
 import { useState } from 'react';
 import { Grid, ConfigProvider, Drawer } from 'antd';
 import { SearchOutlined, CloseCircleFilled, CloseOutlined, DownOutlined, TrophyOutlined } from '@ant-design/icons';
 import { useCalendar } from '@/app/useCalendar';
-import { SearchResults, EventList, PublicModals, STORES, tavernTheme } from '@/app/components';
+import { EventList } from '@/components/calendar/EventList';
+import { PublicModals } from '@/components/calendar/PublicModals';
+import { SearchResults } from '@/components/calendar/SearchResults';
+import { STORES, tavernTheme } from '@/components/calendar/shared';
 import MonthCalendar from '@/components/MonthCalendar';
 import WeekCalendar from '@/components/WeekCalendar';
 import { eventMatchesQuery } from '@/lib/eventSearch';
@@ -178,7 +182,7 @@ function PublicCalendarView({ app, embed, fixedStore }) {
           <div className={s.headRow}>
             <h1 className={s.title}>{currentStore?.name}</h1>
             {/* a ligák ranglistái (2026-12-01: kikerültek az „árnyékból”); a beágyazott naptárban nincs */}
-            {!embed && <a className={s.leagues} href="/liga" data-ligak-link><TrophyOutlined aria-hidden="true" /><span>Ligák</span></a>}
+            {!embed && <Link className={s.leagues} href="/liga" data-ligak-link><TrophyOutlined aria-hidden="true" /><span>Ligák</span></Link>}
           </div>
           <p className={s.sub}>Eseménynaptár{hoursText}</p>
         </header>

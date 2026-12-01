@@ -9,7 +9,8 @@ import {
   CalendarOutlined, PieChartOutlined, AppstoreOutlined, ScheduleOutlined, PlusOutlined, BarChartOutlined, GlobalOutlined,
   ShoppingOutlined, TrophyOutlined, ReadOutlined, TeamOutlined, ProfileOutlined, StopOutlined, ToolOutlined, DownloadOutlined,
   StarOutlined, LogoutOutlined, MailOutlined, InboxOutlined } from '@ant-design/icons';
-import { STORES, AdminModals, AttendeeNames, checkinPageUrl, registrationPageUrl, eventShareUrl } from '@/app/components';
+import { AdminModals } from '@/components/calendar/AdminModals';
+import { STORES, AttendeeNames, checkinPageUrl, registrationPageUrl, eventShareUrl } from '@/components/calendar/shared';
 import { adminTheme } from '@/components/AdminPage';
 import { GAME_CONFIG, getGameColor, getGameConfig } from '@/lib/gameConfig';
 import { STORE_NAMES } from '@/lib/permissions';

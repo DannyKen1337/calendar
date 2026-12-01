@@ -1,6 +1,6 @@
 "use client";
 import { useState } from 'react';
-import { STORES } from '@/app/components';
+import { STORES } from '@/components/calendar/shared';
 import { eventDay } from '@/lib/occupancy';
 import TableBookingMailModal from '@/components/TableBookingMailModal';
 import s from './TableBookingAdmin.module.css';

@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useCalendar } from '@/app/useCalendar';
 import { useLoaderGate, resetLoginDice } from '@/lib/loaderGate';
-import { ChangelogModal } from '@/app/components';
+import { ChangelogModal } from '@/components/calendar/ChangelogModal';
 import AdminApp from '@/components/AdminApp';
 import { AdminLoading } from '@/components/AdminPage';
 import { CHANGELOG, LATEST_CHANGELOG_ID, unseenReleases } from '@/lib/changelog';

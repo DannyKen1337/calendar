@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Grid, Modal, ConfigProvider } from 'antd';
 import { LeftOutlined, RightOutlined, CloseOutlined } from '@ant-design/icons';
-import { tavernTheme, STORES } from '@/app/components';
+import { tavernTheme, STORES } from '@/components/calendar/shared';
 import { getGameColor } from '@/lib/gameConfig';
 import { isSpecialEvent, getEventTypeConfig, isCommunityEvent } from '@/lib/eventTypes';
 import { STORE_HOURS } from '@/lib/storeHours';

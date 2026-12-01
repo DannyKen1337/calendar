@@ -17,7 +17,8 @@ const SKIP = new Set(['rate_limits', 'push_subscriptions', 'system_errors', 'sys
 const BATCH = 500;
 
 export async function GET() {
-  if (!isTestEnv()) return NextResponse.json({ error: 'Nem található.' }, { status: 404 });
+  // az élő oldalon a Rendszer oldal is megkérdezi: ott egyszerűen „nem tesztkörnyezet” (ne legyen hibás kérés a konzolban)
+  if (!isTestEnv()) return NextResponse.json({ testEnv: false });
   if (!(await verifyOwner())) return NextResponse.json({ error: 'Csak a tulajdonos.' }, { status: 403 });
   return NextResponse.json({ testEnv: true, db: tavernDbName() });
 }
