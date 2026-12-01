@@ -298,7 +298,7 @@ export default function PreorderAdmin() {
         </div>
         {isExpanded && (
           <div className="mt-3">
-            <Table size="small" dataSource={orders} rowKey="id" columns={orderColumns} onRow={fadeHanded} pagination={orders.length > 20 ? { pageSize: 20 } : false} scroll={{ x: 890 }} locale={{ emptyText: <span style={{ color: '#6b7280' }}>Még nincs jelentkező.</span> }} />
+            <Table size="small" dataSource={orders} rowKey="id" columns={p.pickupChoice ? orderColumns : orderColumns.filter(c => c.dataIndex !== 'pickupStore')} onRow={fadeHanded} pagination={orders.length > 20 ? { pageSize: 20 } : false} scroll={{ x: 890 }} locale={{ emptyText: <span style={{ color: '#6b7280' }}>Még nincs jelentkező.</span> }} />
           </div>
         )}
       </div>
@@ -351,7 +351,7 @@ export default function PreorderAdmin() {
             .map(o => ({ ...o, productName: productName.get(o.productId) }));
           const gameColumns = [
             { title: 'Termék', dataIndex: 'productName', render: (t) => <span style={{ color: '#E5B15D' }}>{t}</span>, sorter: (a, b) => a.productName.localeCompare(b.productName, 'hu'), defaultSortOrder: 'ascend' },
-            ...orderColumns,
+            ...(items.some(x => x.pickupChoice) ? orderColumns : orderColumns.filter(c => c.dataIndex !== 'pickupStore')),
           ];
           return (
             <section key={game} className={panel} aria-label={game} data-jatek-szakasz={game} data-osszecsukva={collapsed ? '' : undefined}>

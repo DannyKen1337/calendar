@@ -1,4 +1,5 @@
-// Előrendelés: átvétel helye (2026-12-01, a felhasználó kérése). Az előrendelő kiválasztja, melyik boltban veszi át,
+// Előrendelés: átvétel helye (2026-12-01, a felhasználó kérése). Csak a mostantól létrehozott termékeknél (pickupChoice),
+// a már futó előrendeléseknél nincs választó (a felhasználó kérése). Az előrendelő kiválasztja, melyik boltban veszi át,
 // de csak a termékhez megadott boltok közül (üres: mind a három); egy boltos terméknél nincs választás, kiírja a boltot.
 // Több terméknél azok a boltok, ahol mindegyik átvehető; ha nincs ilyen, külön kell leadni. A szerver is ellenőrzi.
 // A régi (választás előtti) sorok változatlanok, az adminban „—”. Az admin listában, a kártya összesítőjében, az
@@ -9,10 +10,12 @@ import { startSmtp } from './fake-smtp.mjs';
 const { client, db } = await openDb();
 const owner = (await db.collection('users').insertOne({ username: 'AtvTulaj', email: 'at@x.hu', password: 'x', role: 'owner', lastSeenChangelog: '9999' })).insertedId;
 const tok = await token(owner, 'AtvTulaj', 'owner');
-const ins = async (doc) => String((await db.collection('preorder_products').insertOne({ category: 'Riftbound', price: 9990, isOpen: true, createdAt: new Date(), ...doc })).insertedId);
+const ins = async (doc) => String((await db.collection('preorder_products').insertOne({ category: 'Riftbound', price: 9990, isOpen: true, pickupChoice: true, createdAt: new Date(), ...doc })).insertedId);
 const A = await ins({ name: 'Gift of the Rift', stores: ['debrecen', 'miskolc'] });
 const B = await ins({ name: 'Minden boltos doboz', category: 'Pokémon TCG' });
 const C = await ins({ name: 'JátékCéh különkiadás', category: 'One Piece Card Game', stores: ['jatekceh'] });
+// a funkció előtt létrehozott, már futó előrendelés: nincs választó
+const D = await ins({ name: 'Régi futó doboz', category: 'Disney Lorcana', stores: ['debrecen', 'miskolc'], pickupChoice: undefined });
 await db.collection('preorders').insertOne({ productId: A, name: 'Régi Rezső', email: 'rezso@pelda.hu', phone: '+36 30 444 4444', quantity: 1, date: new Date(Date.now() - 86400000) });
 
 let n = 0;
@@ -48,6 +51,17 @@ try {
   r = await pub({ ...v, items: [{ productId: A, quantity: 1 }, { productId: B, quantity: 2 }], pickupStore: 'debrecen' });
   ok(r.status === 200 && (await row(v.email, A))?.pickupStore === 'debrecen' && (await row(v.email, B))?.pickupStore === 'debrecen', 'két termék közös boltban: mindkét sorban a bolt');
   ok(!(await db.collection('preorders').findOne({ email: 'rezso@pelda.hu' })).pickupStore, 'a régi előrendelés változatlan (nincs bolt)');
+  v = person();
+  r = await pub({ ...v, items: [{ productId: D, quantity: 1 }] });
+  ok(r.status === 200 && !(await row(v.email, D))?.pickupStore, 'a már futó (régi) terméknél nem kell boltot választani, és nem is ment');
+  r = await pub({ ...v, items: [{ productId: D, quantity: 1 }, { productId: A, quantity: 1 }], pickupStore: 'miskolc' });
+  ok(r.status === 200 && (await row(v.email, A))?.pickupStore === 'miskolc' && !(await row(v.email, D))?.pickupStore, 'régi és új együtt: csak az új termék sorában a bolt');
+  // új termék létrehozása az adminban: megkapja a jelölést
+  const created = await fetch(`${BASE}/api/admin-preorders`, { method: 'POST', headers: { Cookie: `tavern_session=${tok}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ actionType: 'SAVE_PRODUCT', payload: { name: 'Frissen felvett doboz', category: 'Pokémon TCG', stores: ['debrecen', 'jatekceh'], perPersonLimit: 0 } }) }).then(x => x.json());
+  ok((await db.collection('preorder_products').findOne({ name: 'Frissen felvett doboz' }))?.pickupChoice === true && !!created.id, 'az adminban felvett új termék választós lesz');
+  const oldDoc = await db.collection('preorder_products').findOne({ name: 'Régi futó doboz' });
+  await fetch(`${BASE}/api/admin-preorders`, { method: 'POST', headers: { Cookie: `tavern_session=${tok}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ actionType: 'SAVE_PRODUCT', payload: { id: D, name: 'Régi futó doboz', category: 'Disney Lorcana', stores: oldDoc.stores, description: 'szerkesztve', perPersonLimit: 0 } }) });
+  ok(!(await db.collection('preorder_products').findOne({ _id: oldDoc._id })).pickupChoice, 'a régi termék szerkesztése után sem lesz választós')
 
   // --- nyilvános oldal, telefonon ---
   const p = await page(b, null, 402, 874);
@@ -72,6 +86,9 @@ try {
   await p.waitForSelector('[data-atvetel-kesz]', { timeout: 20000 }).catch(() => {});
   ok(/Átvétel: Tavern Debrecen/.test(await p.$eval('[data-atvetel-kesz]', e => e.textContent).catch(() => '')) && (await row(v.email, A))?.pickupStore === 'debrecen', 'elküldve; a köszönő oldalon a bolt');
 
+  // régi, már futó termék: nincs választó, nincs „Átvétel:” sor sem
+  await p.goto(`${BASE}/elorendeles?termek=${D}`, { waitUntil: 'networkidle2' });
+  ok(!(await p.$('[data-atvetel-valaszto]')) && !(await p.$('[data-atvetel-egy]')), 'a már futó előrendelésnél nincs bolt választó');
   // egy boltos termék: nincs választás, csak kiírja
   await p.goto(`${BASE}/elorendeles?termek=${C}`, { waitUntil: 'networkidle2' });
   ok(!(await p.$('[data-atvetel-valaszto]')) && /Átvétel: JátékCéh/.test(await p.$eval('[data-atvetel-egy]', e => e.textContent).catch(() => '')), 'egy boltos terméknél nincs választó, kiírja a boltot');
@@ -95,8 +112,8 @@ try {
   await ad.evaluate((id) => document.querySelector(`[data-termek-kartya="${id}"] button`)?.click(), A);
   await wait(600);
   const tags = await ad.$$eval(`[data-termek-kartya="${A}"] [data-atvetel-sor]`, els => els.map(e => e.textContent).sort());
-  ok(tags.join(',') === 'Tavern Debrecen,Tavern Debrecen,Tavern Miskolc', `a listában az átvétel helye (${tags.join(', ')})`);
-  ok(/Átvétel szerint: Tavern Debrecen: 2 db · Tavern Miskolc: 1 db · nincs megadva: 1 db/.test(await ad.$eval(`[data-termek-kartya="${A}"] [data-atvetel-osszesito]`, e => e.textContent).catch(() => '')), 'a kártyán boltonkénti összesítő (a régi sor „nincs megadva”)');
+  ok(tags.join(',') === 'Tavern Debrecen,Tavern Debrecen,Tavern Miskolc,Tavern Miskolc', `a listában az átvétel helye (${tags.join(', ')})`);
+  ok(/Átvétel szerint: Tavern Debrecen: 2 db · Tavern Miskolc: 2 db · nincs megadva: 1 db/.test(await ad.$eval(`[data-termek-kartya="${A}"] [data-atvetel-osszesito]`, e => e.textContent).catch(() => '')), 'a kártyán boltonkénti összesítő (a régi sor „nincs megadva”)');
   const xl = await fetch(`${BASE}/api/admin-preorders/export?productId=${A}`, { headers: { Cookie: `tavern_session=${tok}` } });
   ok(xl.status === 200 && (await xl.arrayBuffer()).byteLength > 1000, 'az Excel letölthető (benne az „Átvétel helye” oszlop)');
   await ad.screenshot({ path: `${SHOTS}elorendeles-atvetel-admin.jpg`, quality: 60 });

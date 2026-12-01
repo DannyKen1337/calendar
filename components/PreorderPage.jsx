@@ -103,9 +103,11 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
   const totalPrice = priced.length ? priced.reduce((sum, p) => sum + p.price * selected[p.id], 0) : null;
   const hasUnpriced = priced.length > 0 && priced.length < chosen.length;
   // Átvétel helye (a felhasználó kérése, 2026-12-01): ahol mindegyik kiválasztott termék átvehető; egy lehetőségnél az
-  const options = chosen.length ? pickupOptions(chosen) : [];
+  // csak az új (pickupChoice) termékeknél; a már futó előrendeléseknél nincs választó
+  const asking = chosen.filter(p => p.pickupChoice);
+  const options = asking.length ? pickupOptions(asking) : [];
   const pickup = options.includes(pick) ? pick : (options.length === 1 ? options[0] : '');
-  const pickupError = serverErrors.pickup || (chosen.length && !options.length ? 'A kiválasztott termékek nem vehetők át ugyanabban a boltban. Kérjük, külön add le az előrendelésüket.' : '')
+  const pickupError = serverErrors.pickup || (asking.length && !options.length ? 'A kiválasztott termékek nem vehetők át ugyanabban a boltban. Kérjük, külön add le az előrendelésüket.' : '')
     || (tries > 0 && options.length > 1 && !pickup ? 'Válaszd ki, melyik boltban veszed át.' : '');
   const toggle = (id) => {
     setSelected(sel => { const next = { ...sel }; if (next[id]) delete next[id]; else next[id] = 1; return next; });
@@ -121,7 +123,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
   const itemsError = serverErrors.items || (tries > 0 && chosen.length === 0 ? 'Válassz legalább egy terméket.' : '');
   const errorOf = (f) => serverErrors[f] || ((touched[f] || tries > 0) ? check(f, values[f]) : '');
   const okOf = (f) => !!values[f].trim() && !check(f, values[f]) && !serverErrors[f];
-  const done = (chosen.length > 0 && pickup ? 1 : 0) + FIELDS.filter(okOf).length;
+  const done = (chosen.length > 0 && (pickup || !asking.length) ? 1 : 0) + FIELDS.filter(okOf).length;
 
   // „Megveszem most”: egy kiválasztott termék, amelynek van Stripe linkje. Előbb bekerül a listába (fizetés nélkül is),
   // utána a Stripe fizetési oldala nyílik meg (a weboldal ablakában új lapon, mert a Stripe nem nyílik meg beágyazva).
@@ -131,7 +133,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
     e?.preventDefault();
     if (submitting) return;
     setTries(n => n + 1);
-    if (chosen.length === 0 || !pickup || FIELDS.some(f => check(f, values[f]))) return;
+    if (chosen.length === 0 || (asking.length && !pickup) || FIELDS.some(f => check(f, values[f]))) return;
     if (buyNow && !buyable) return;
     if (!terms) return;
     // A lapot még a kattintásra kell megnyitni, különben a böngésző letiltja (a cím a mentés után kerül bele)
@@ -149,7 +151,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
           phone: values.phone.trim(),
           website: values.website,
           items: chosen.map(p => ({ productId: p.id, quantity: selected[p.id] })),
-          pickupStore: pickup,
+          ...(asking.length ? { pickupStore: pickup } : {}),
           ...(buyNow ? { buyNow: true } : {}),
           acceptTerms: true,
         }),
@@ -163,7 +165,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
         return;
       }
       const checkoutUrl = typeof data.checkoutUrl === 'string' && data.checkoutUrl.startsWith('https://') ? data.checkoutUrl : null;
-      setResult({ items: chosen.map(p => ({ name: p.name, quantity: selected[p.id], price: p.price })), pickup, total: totalPrice, updated: data.updated, mailSent: data.mailSent, checkoutUrl, tabOpened: !!(tab && checkoutUrl) });
+      setResult({ items: chosen.map(p => ({ name: p.name, quantity: selected[p.id], price: p.price })), pickup: asking.length ? pickup : '', total: totalPrice, updated: data.updated, mailSent: data.mailSent, checkoutUrl, tabOpened: !!(tab && checkoutUrl) });
       if (checkoutUrl) {
         if (tab) tab.location.href = checkoutUrl;
         else if (!embed) window.location.assign(checkoutUrl);
@@ -255,7 +257,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
             ))}
           </div>
           {itemsError && <p className={s.itemsError}>{itemsError}</p>}
-          {chosen.length > 0 && (options.length > 1 ? (
+          {asking.length > 0 && (options.length > 1 ? (
             <fieldset className={s.pickup} data-atvetel-valaszto aria-describedby={pickupError ? 'atvetel-hiba' : undefined}>
               <legend className={s.pickupTitle}>Melyik boltban veszed át?</legend>
               <div className={s.pickupList}>

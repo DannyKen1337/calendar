@@ -36,7 +36,7 @@ export async function GET() {
       : [];
 
     return NextResponse.json({
-      products: products.map(p => ({ id: String(p._id), name: p.name, category: p.category, description: p.description || '', releaseDate: p.releaseDate || '', stock: productStock(p), price: productPrice(p), stripeUrl: p.stripeUrl || '', stores: productStores(p), perPersonLimit: Number.isInteger(p.perPersonLimit) ? p.perPersonLimit : null, isOpen: !!p.isOpen, arrivalNotice: p.arrivalNotice || null, createdAt: p.createdAt, createdBy: p.createdBy || '' })),
+      products: products.map(p => ({ id: String(p._id), name: p.name, category: p.category, description: p.description || '', releaseDate: p.releaseDate || '', stock: productStock(p), price: productPrice(p), stripeUrl: p.stripeUrl || '', stores: productStores(p), pickupChoice: p.pickupChoice === true, perPersonLimit: Number.isInteger(p.perPersonLimit) ? p.perPersonLimit : null, isOpen: !!p.isOpen, arrivalNotice: p.arrivalNotice || null, createdAt: p.createdAt, createdBy: p.createdBy || '' })),
       // 1. szint: e-mail és telefon nélkül (a rendszeren keresztül írhat nekik: hasEmail); 2. szint: minden adat
       messaging: { personalData: seesPersonalData(session), canMessage: canMessage(session), ...messagingStatus() },
       me: session.displayName || session.username, // a levelek aláírásához (lib/mailSignature.js)
@@ -80,7 +80,8 @@ async function handlePOST(request) {
         return NextResponse.json({ success: true, id: String(existing._id) });
       }
 
-      const inserted = await products.insertOne({ ...product, isOpen: true, createdAt: new Date(), createdBy: session.username });
+      // pickupChoice: az új termékeknél az előrendelő kiválasztja az átvétel boltját (a régieknél nem: a felhasználó kérése, 2026-12-01)
+      const inserted = await products.insertOne({ ...product, isOpen: true, pickupChoice: true, createdAt: new Date(), createdBy: session.username });
       await addLog(db, session.username, 'ELŐRENDELÉS TERMÉK', `Új termék: ${product.name} (${product.category})`);
       return NextResponse.json({ success: true, id: String(inserted.insertedId) });
     }

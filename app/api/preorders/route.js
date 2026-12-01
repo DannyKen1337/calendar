@@ -3,7 +3,7 @@ import { checkEmailDomain } from '@/lib/emailDomain';
 import { logSystemError } from '@/lib/systemLog';
 import { getTavernDb } from '@/lib/mongodb';
 import { consumeRateLimit, isValidEmail } from '@/lib/rateLimit';
-import { normalizePhone, normalizeQuantity, phoneKey, productStock, productLimit, stripeCheckoutUrl, storeLabel, resolvePickupStore, PREORDER_MAX_ITEMS } from '@/lib/preorders';
+import { normalizePhone, normalizeQuantity, phoneKey, productStock, productLimit, stripeCheckoutUrl, storeLabel, storesText, asksPickup, resolvePickupStore, PREORDER_MAX_ITEMS } from '@/lib/preorders';
 import { toObjectId } from '@/lib/preorderData';
 import { isMailConfigured, sendMail } from '@/lib/mailer';
 import { preorderMail } from '@/lib/preorderMail';
@@ -89,7 +89,7 @@ async function handlePOST(request) {
       return NextResponse.json({ error: 'Valamelyik kiválasztott termék előrendelése közben lezárult. Frissítsd az oldalt, és próbáld újra.' }, { status: 409 });
     }
 
-    // átvétel helye: a termékekhez megadott boltok közül (egy lehetőségnél az)
+    // átvétel helye (csak az új, választós termékeknél): a termékekhez megadott boltok közül (egy lehetőségnél az)
     const pickup = resolvePickupStore(products, body.pickupStore);
     if (pickup.error) return NextResponse.json({ error: pickup.error, field: pickup.field }, { status: 400 });
 
@@ -114,7 +114,7 @@ async function handlePOST(request) {
     for (const p of products) {
       const upsert = () => orders.findOneAndUpdate(
         { productId: String(p._id), email },
-        { $set: { name, phone, phoneKey: pKey, quantity: items.get(String(p._id)), pickupStore: pickup.store, updatedAt: now, termsAcceptedAt: now, ...(buyNow ? { checkoutAt: now } : {}) }, $setOnInsert: { productId: String(p._id), email, date: now } },
+        { $set: { name, phone, phoneKey: pKey, quantity: items.get(String(p._id)), ...(asksPickup(p) && pickup.store ? { pickupStore: pickup.store } : {}), updatedAt: now, termsAcceptedAt: now, ...(buyNow ? { checkoutAt: now } : {}) }, $setOnInsert: { productId: String(p._id), email, date: now } },
         { upsert: true, returnDocument: 'before' }
       );
       // Két párhuzamos beküldésnél (dupla kattintás) az egyedi index miatt az egyik upsert ütközhet: ilyenkor még egyszer próbáljuk, akkor már frissít
@@ -145,7 +145,7 @@ async function handlePOST(request) {
     let mailSent = false;
     if (isMailConfigured()) {
       try {
-        await sendMail({ to: email, ...preorderMail({ name, items: products.map(p => ({ name: p.name, category: p.category, stores: storeLabel(pickup.store), quantity: items.get(String(p._id)) })), checkoutUrl }) });
+        await sendMail({ to: email, ...preorderMail({ name, items: products.map(p => ({ name: p.name, category: p.category, stores: asksPickup(p) && pickup.store ? storeLabel(pickup.store) : storesText(p), quantity: items.get(String(p._id)) })), checkoutUrl }) });
         mailSent = true;
       } catch (mailErr) {
         console.error('preorder mail error:', mailErr);
