@@ -195,7 +195,7 @@ export default function EventGenerator({ canManageGame = () => true, canManageSt
                 <Text strong style={{ color: '#E0D6C8', fontSize: '16px' }}>Külső jelentkezési link használata?</Text>
               </div>
               <Form.Item name="useExternalLink" valuePropName="checked" noStyle>
-                <Switch />
+                <Switch aria-label="Külső jelentkezési link használata" />
               </Form.Item>
             </div>
 

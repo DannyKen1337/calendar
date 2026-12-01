@@ -63,7 +63,7 @@ try {
   ok(!(await p.$eval('[data-levelnezet]', el => [...el.querySelectorAll('button')].some(x => /Törlés/.test(x.textContent)))), 'törölni innen nem lehet');
   await p.waitForSelector('[data-valasz]', { timeout: 15000 }).catch(() => {});
   ok(!!(await p.$('#valasz-szoveg')) && await p.$eval('#valasz-szoveg', el => el.disabled) && /nincs beállítva/.test(await p.$eval('[data-valasz]', el => el.textContent)), 'válaszmező van, de e-mail beállítás nélkül nem küldhető (a válasz tesztje: admin-levelek-valasz)');
-  await p.type('[data-level-kereso] input', 'anna');
+  await p.type('input[data-level-kereso], [data-level-kereso] input', 'anna');
   await wait(300);
   ok((await p.$$('[data-level]')).length === 1, 'keresés a feladóra');
   await p.screenshot({ path: `${SHOTS}levelek-gep.jpg`, quality: 60 });

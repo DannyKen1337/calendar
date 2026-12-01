@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Button, Input, Tag, Alert, Empty } from 'antd';
-import { LeftOutlined, PaperClipOutlined, SendOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import { LeftOutlined, PaperClipOutlined, SendOutlined, CheckCircleOutlined, SearchOutlined } from '@ant-design/icons';
 import { signatureFor, REPLY_MAX } from '@/lib/inboxReply';
 import useLiveRefresh from '@/lib/useLiveRefresh';
 
@@ -79,7 +79,7 @@ export default function InboxAdmin() {
   const list = (
     <div className={panel} data-levellista>
       <div className="p-3 border-b border-[#2a2022]">
-        <Input.Search allowClear placeholder="Keresés feladóra, tárgyra" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Keresés a levelek között" data-level-kereso />
+        <Input allowClear prefix={<SearchOutlined style={{ color: '#E5B15D' }} aria-hidden="true" />} placeholder="Keresés feladóra, tárgyra" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Keresés a levelek között" data-level-kereso />
       </div>
       {mails.length === 0
         ? <Empty className="py-8" description={<span style={{ color: '#9a8a8c' }}>{needle ? 'Nincs találat.' : 'Még nem érkezett levél.'}</span>} />
