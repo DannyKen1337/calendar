@@ -1,101 +1,202 @@
 "use client";
 import { useEffect, useState } from 'react';
-import { InputNumber, Switch, Button, Tag, message } from 'antd';
-import { LinkOutlined, SaveOutlined } from '@ant-design/icons';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { InputNumber, Switch, Button } from 'antd';
+import { PlusOutlined, LinkOutlined, ExportOutlined } from '@ant-design/icons';
+import { STORE_NAMES } from '@/lib/permissions';
+import { isPokemonPrerelease } from '@/lib/eventTypes';
+import { PRERELEASE_CITIES, cityOfStore, cityPath, groupOf } from '@/lib/prerelease';
+import { checkinPageUrl } from '@/components/calendar/shared';
+import s from './PrereleaseAdmin.module.css';
 
-// Pokémon prerelease (app/(naptar)/admin/prerelease): városonként a jelentkezési szabály (legfeljebb hány időpontra jelentkezhet
-// egy ember, 0 = korlátlan; csoportonként csak egy-e), az oldal linkje és a közelgő időpontok.
-const panel = 'rounded-2xl border p-4 md:p-5 bg-[#1f1719] border-[#3a2a2d] flex flex-col gap-3';
-const label = { color: '#E0D6C8', fontWeight: 700, fontSize: 15 };
-const muted = { color: '#9a8a8c', fontSize: 13 };
-const fmt = (d) => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleString('hu-HU', { month: 'short', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
+// Pokémon prerelease munkafelület (app/(naptar)/admin/prerelease). Egy jog van, a bolt joga dönti el, melyik városét éri el:
+// akinek az egyik, annak rögtön az nyílik meg; akinek mindkettő, az először választ, utána fent a kapcsolóval vált
+// (?varos=debrecen|miskolc; a jelölés csúszik, a tartalom abba az irányba úszik be). Városonként: a közelgő időpontok
+// (jelentkezők, check-in, szerkesztés, másolás, lezárás), új időpont, az oldal linkje és a jelentkezési szabály.
+const eid = (e) => String(e._id || e.id);
+const part = (date, opts) => { const d = new Date(date); return isNaN(d.getTime()) ? '' : d.toLocaleDateString('hu-HU', opts); };
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' });
+const isFull = (e) => e.max_players > 0 && e.current_players >= e.max_players;
 
-function City({ city, msg }) {
-  const [saved, setSaved] = useState(city.settings);
-  const [form, setForm] = useState(city.settings);
+// A város közelgő időpontjai egy mondatban: mennyi a jelentkező, mi telt be
+function summaryOf(events) {
+  if (!events.length) return 'Nincs közelgő időpont.';
+  const people = events.reduce((n, e) => n + (e.current_players || 0), 0);
+  const queue = events.reduce((n, e) => n + (e.queue_count || 0), 0);
+  const full = events.filter(isFull).length;
+  return [`${people} jelentkező ${events.length} időpontra`, full && `${full} betelt`, queue && `${queue} fő várólistán`].filter(Boolean).join(', ') + '.';
+}
+
+function DateRow({ e, app }) {
+  const id = eid(e);
+  const manage = app.canManage(e);
+  const open = e.is_open === true;
+  const taken = e.current_players || 0;
+  return (
+    <li className={s.row} data-pre-esemeny={id}>
+      <div className={s.date}>
+        <span>{part(e.date, { month: 'short' })}</span>
+        <b>{new Date(e.date).getDate()}</b>
+        <span>{part(e.date, { weekday: 'short' })}</span>
+      </div>
+      <div className={s.info}>
+        <h3>{e.name}</h3>
+        <p>{String(e.date).slice(11, 16)}, {STORE_NAMES[e.store || 'debrecen']}{groupOf(e) ? `, ${groupOf(e)}` : ''}</p>
+      </div>
+      <div className={s.seats}>
+        <p><b>{taken}</b> / {e.max_players || 0}{e.queue_count > 0 && <span> +{e.queue_count} várólistán</span>}</p>
+        <span className={s.bar} aria-hidden="true"><i style={{ width: `${e.max_players ? Math.min(100, (taken / e.max_players) * 100) : 0}%` }} /></span>
+        <p className={s.state}>{open ? (isFull(e) ? 'Betelt, a várólista nyitva' : 'Lehet jelentkezni') : 'Lezárva'}</p>
+      </div>
+      {manage && (
+        <div className={s.actions}>
+          <Button onClick={() => { app.setSelectedEventIdForAttendees(id); app.setIsAttendeesModalOpen(true); }} data-pre-jelentkezok>Jelentkezők</Button>
+          <Link className={s.action} href={checkinPageUrl(e)}>Check-in</Link>
+          <Button type="text" onClick={() => app.openEditEvent(e)} data-pre-szerkeszt>Szerkesztés</Button>
+          <Button type="text" onClick={() => app.openCopyEvent(e)}>Másolás</Button>
+          <Button type="text" loading={app.togglingGateId === id} onClick={() => app.handleToggleGate(id, !open)} data-pre-zar>{open ? 'Lezárás' : 'Megnyitás'}</Button>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function City({ city, app, saved, draft, onDraft, onSaved }) {
   const [saving, setSaving] = useState(false);
-  const changed = form.maxChoices !== saved.maxChoices || form.onePerGroup !== saved.onePerGroup;
-  const canSave = changed && Number.isInteger(form.maxChoices);
+  const { name, stores } = PRERELEASE_CITIES[city];
+  const path = cityPath(city);
+  const events = (app.tournaments || []).filter(e => isPokemonPrerelease(e) && cityOfStore(e.store) === city && String(e.date) >= today()).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const changed = draft.maxChoices !== saved.maxChoices || draft.onePerGroup !== saved.onePerGroup;
+  const canSave = changed && Number.isInteger(draft.maxChoices);
 
+  const openNew = () => {
+    const mine = stores.filter(id => app.canManageStore(id));
+    app.eventForm.resetFields();
+    app.eventForm.setFieldsValue({ name: 'Pokémon Prerelease', category: 'Pokémon TCG', eventType: 'prerelease', store: mine.length === 1 ? mine[0] : undefined });
+    app.setEditingEventId(null);
+    app.setIsCopyingEvent(false);
+    app.setIsExternalForm(false);
+    app.setIsEventModalOpen(true);
+  };
+  const copy = async () => {
+    const url = `${window.location.origin}${path}`;
+    try { await navigator.clipboard.writeText(url); app.messageApi.success('A link a vágólapon.'); } catch { app.messageApi.info(url); }
+  };
   const save = async () => {
     setSaving(true);
     try {
-      const res = await fetch('/api/admin-prerelease', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ city: city.id, ...form }) });
+      const res = await fetch('/api/admin-prerelease', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ city, ...draft }) });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) { msg.error(json?.error || 'A mentés most nem sikerült.'); return; }
-      msg.success('Mentve. Az oldalon azonnal így működik.');
-      setSaved(json.settings); setForm(json.settings);
+      if (!res.ok || !json?.success) { app.messageApi.error(json?.error || 'A mentés most nem sikerült.'); return; }
+      app.messageApi.success('Mentve. Az oldalon azonnal így működik.');
+      onSaved(json.settings);
     } catch {
-      msg.error('Hálózati hiba történt.');
+      app.messageApi.error('Hálózati hiba történt.');
     } finally {
       setSaving(false);
     }
   };
-  const copy = async () => {
-    const url = `${window.location.origin}${city.path}`;
-    try { await navigator.clipboard.writeText(url); msg.success('A link a vágólapon.'); } catch { msg.info(url); }
-  };
 
   return (
-    <section className={panel} aria-labelledby={`pre-${city.id}`} data-pre-varos={city.id}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={`pre-${city.id}`} style={{ ...label, fontSize: 18, margin: 0 }}>{city.name}</h2>
-        <Button icon={<LinkOutlined />} onClick={copy} style={{ minHeight: 44 }} data-pre-link>Link másolása</Button>
+    <div className={s.city} data-pre-varos={city}>
+      <div className={s.head}>
+        <div>
+          <h2 className={s.cityName}>{name}</h2>
+          <p className={s.finding} data-pre-osszegzes>{summaryOf(events)}</p>
+        </div>
+        <Button type="primary" size="large" icon={<PlusOutlined />} onClick={openNew} data-pre-uj>Új időpont</Button>
       </div>
-      <span style={muted}>{city.stores} · <a href={city.path} target="_blank" rel="noopener noreferrer" style={{ color: '#E5B15D' }}>www.tavern.hu{city.path}</a></span>
 
-      <label className="flex flex-wrap items-center gap-3" style={label}>
-        <span>Legfeljebb hány időpontra jelentkezhet egy ember?</span>
-        <InputNumber min={0} max={20} precision={0} value={form.maxChoices} onChange={(v) => setForm(f => ({ ...f, maxChoices: v }))} size="large" style={{ width: 96 }} data-pre-max />
-      </label>
-      <span style={muted}>0 = korlátlan. A már meglévő jelentkezései is beleszámítanak (ugyanazzal az e-mail címmel).</span>
-      <label className="flex items-center gap-3" style={{ ...label, minHeight: 44, cursor: 'pointer' }}>
-        <Switch checked={form.onePerGroup} onChange={(on) => setForm(f => ({ ...f, onePerGroup: on }))} data-pre-csoport />
-        <span>Csoportonként csak egy időpont</span>
-      </label>
-      <span style={muted}>A csoportot az eseménynél adod meg (pl. „1. hétvége”). Csoport nélküli időpontokra ez nem vonatkozik.</span>
-      <Button type="primary" icon={<SaveOutlined />} onClick={save} loading={saving} disabled={!canSave} style={{ alignSelf: 'flex-start', color: canSave ? '#000' : '#9a8a8c', fontWeight: 'bold', minHeight: 44 }} data-pre-mentes>Mentés</Button>
-
-      <h3 style={{ ...label, margin: '8px 0 0' }}>Közelgő időpontok</h3>
-      {city.events.length === 0 ? <span style={muted} data-pre-ures>Most nincs közelgő prerelease.</span> : (
-        <ul className="flex flex-col gap-2" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-          {city.events.map(e => (
-            <li key={e.id} className="rounded-xl p-3 bg-[#2a2022] flex flex-wrap items-center gap-x-3 gap-y-1" data-pre-esemeny={e.id}>
-              <b style={{ color: '#E0D6C8' }}>{e.name}</b>
-              <span style={muted}>{fmt(e.date)} · {e.storeName}</span>
-              {e.group && <Tag style={{ margin: 0 }}>{e.group}</Tag>}
-              <Tag color={e.isOpen ? 'green' : 'default'} style={{ margin: 0 }}>{e.isOpen ? 'Nyitott' : 'Lezárva'}</Tag>
-              <span style={{ color: '#baaaac', fontSize: 13 }}>{e.active} / {e.max}{e.queue ? ` · várólista: ${e.queue}` : ''}</span>
-            </li>
-          ))}
-        </ul>
+      {events.length ? <ul className={s.rows}>{events.map(e => <DateRow key={eid(e)} e={e} app={app} />)}</ul> : (
+        <p className={s.empty} data-pre-ures>Vegyél fel egy időpontot, és rögtön megjelenik a jelentkező oldalon. A naptárban csak látszik, jelentkezni ott nem lehet.</p>
       )}
-    </section>
+
+      <div className={s.side}>
+        <section className={s.box} aria-labelledby="pre-szabaly">
+          <h3 id="pre-szabaly">Jelentkezési szabály</h3>
+          <label className={s.setting}>
+            <span>Egy ember legfeljebb ennyi időpontra jelentkezhet<small>0 = korlátlan. A korábbi jelentkezései is számítanak.</small></span>
+            <InputNumber min={0} max={20} precision={0} value={draft.maxChoices} onChange={(v) => onDraft({ ...draft, maxChoices: v })} size="large" style={{ width: 84 }} data-pre-max />
+          </label>
+          <label className={s.setting}>
+            <span>Egy csoportból csak egyet választhat<small>A csoportot az időpontnál adod meg, például „1. hétvége”.</small></span>
+            <Switch checked={draft.onePerGroup} onChange={(on) => onDraft({ ...draft, onePerGroup: on })} data-pre-csoport />
+          </label>
+          <Button onClick={save} loading={saving} disabled={!canSave} type={canSave ? 'primary' : 'default'} size="large" data-pre-mentes>{changed ? 'Szabály mentése' : 'Mentve'}</Button>
+        </section>
+        <section className={s.box} aria-labelledby="pre-oldal">
+          <h3 id="pre-oldal">Jelentkező oldal</h3>
+          <p className={s.url}>tavern.hu{path}</p>
+          <div className={s.pair}>
+            <Button size="large" icon={<LinkOutlined />} onClick={copy} data-pre-link>Link másolása</Button>
+            <Button size="large" icon={<ExportOutlined />} href={path} target="_blank" rel="noopener">Megnyitás</Button>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }
 
-export default function PrereleaseAdmin() {
-  const [cities, setCities] = useState(null);
+export default function PrereleaseAdmin({ app }) {
+  const router = useRouter();
+  const wanted = useSearchParams().get('varos');
+  const [saved, setSaved] = useState(null); // város => beállítás (csak az elérhető városok)
+  const [drafts, setDrafts] = useState({}); // a még nem mentett szabály városváltáskor is megmarad
   const [error, setError] = useState('');
-  const [msg, ctx] = message.useMessage();
+  const [dir, setDir] = useState(0); // a váltás iránya: 1 jobbra, -1 balra
 
   useEffect(() => {
     let alive = true;
     fetch('/api/admin-prerelease', { cache: 'no-store' })
       .then(async (res) => ({ ok: res.ok, json: await res.json().catch(() => null) }))
-      .then(({ ok, json }) => { if (!alive) return; if (ok && json?.cities) setCities(json.cities); else setError(json?.error || 'Most nem tölthető be.'); })
-      .catch(() => { if (alive) setError('Hálózati hiba történt.'); });
+      .then(({ ok, json }) => { if (!alive) return; if (ok && json?.cities) setSaved(Object.fromEntries(json.cities.map(c => [c.id, c.settings]))); else setError(json?.error || 'Most nem tölthető be.'); })
+      .catch(() => { if (alive) setError('Hálózati hiba történt. Frissítsd az oldalt.'); });
     return () => { alive = false; };
   }, []);
 
-  if (error) return <div className={panel}><span style={{ color: '#ff7875' }}>{error}</span></div>;
-  if (!cities) return <div className={panel}><span style={muted}>Betöltés…</span></div>;
+  if (error) return <p className={s.empty} role="alert">{error}</p>;
+  if (!saved) return <p className={s.empty} role="status">Betöltés…</p>;
+  const ids = Object.keys(saved);
+  if (!ids.length) return <p className={s.empty}>Egyik prerelease bolt joga sincs meg hozzá. A boltot a Felhasználók oldalon lehet megadni.</p>;
+  const city = ids.length === 1 ? ids[0] : ids.find(c => c === wanted);
+
+  // mindkét városhoz van joga: először választ
+  if (!city) {
+    return (
+      <div className={s.chooser} data-pre-valaszto>
+        <h2>Melyik bolt prerelease-ét nyitod meg?</h2>
+        {ids.map(id => {
+          const events = (app.tournaments || []).filter(e => isPokemonPrerelease(e) && cityOfStore(e.store) === id && String(e.date) >= today());
+          return (
+            <Link key={id} href={`/admin/prerelease?varos=${id}`} className={s.choice} data-pre-valaszt={id}>
+              <b>{PRERELEASE_CITIES[id].name}</b>
+              <span>{PRERELEASE_CITIES[id].stores.map(x => STORE_NAMES[x]).join(' és ')}</span>
+              <span>{summaryOf(events)}</span>
+            </Link>
+          );
+        })}
+      </div>
+    );
+  }
+
+  const go = (id) => {
+    if (id === city) return;
+    setDir(ids.indexOf(id) > ids.indexOf(city) ? 1 : -1);
+    router.replace(`/admin/prerelease?varos=${id}`, { scroll: false });
+  };
   return (
-    <div className="flex flex-col gap-4" data-prerelease-admin>
-      {ctx}
-      <p style={{ ...muted, margin: 0 }}>Új időpontot a naptárban veszel fel: Új esemény, játék: Pokémon TCG, típus: Prerelease. A bolt dönti el, melyik város oldalán jelenik meg. A naptárban nem lehet rá jelentkezni, csak ezeken az oldalakon.</p>
-      {cities.length === 0 && <div className={panel}><span style={muted}>Egyik prerelease bolt eseményeit sem kezelheted.</span></div>}
-      {cities.map(c => <City key={c.id} city={c} msg={msg} />)}
+    <div className={s.root} data-prerelease-admin>
+      {ids.length > 1 && (
+        <div className={s.switch} role="group" aria-label="Melyik bolt" style={{ '--n': ids.length, '--i': ids.indexOf(city) }} data-pre-valto>
+          {ids.map(id => <button key={id} type="button" aria-pressed={id === city} onClick={() => go(id)} data-pre-valt={id}>{PRERELEASE_CITIES[id].name}</button>)}
+        </div>
+      )}
+      <div key={city} className={dir ? s.slide : undefined} style={{ '--dir': dir }}>
+        <City city={city} app={app} saved={saved[city]} draft={drafts[city] || saved[city]}
+          onDraft={(d) => setDrafts(x => ({ ...x, [city]: d }))}
+          onSaved={(v) => { setSaved(x => ({ ...x, [city]: v })); setDrafts(x => ({ ...x, [city]: v })); }} />
+      </div>
     </div>
   );
 }

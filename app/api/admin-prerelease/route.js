@@ -1,32 +1,27 @@
 import { NextResponse } from 'next/server';
 import { getTavernDb } from '@/lib/mongodb';
 import { verifyAdmin } from '@/lib/auth';
-import { canManageCategory, canManageStore, hasFeature, STORE_NAMES } from '@/lib/permissions';
+import { canManageStore, canPrerelease } from '@/lib/permissions';
 import { logSystemError } from '@/lib/systemLog';
-import { prereleaseSettings, MAX_CHOICES_LIMIT, PRERELEASE_CITIES, isCity, cityPath } from '@/lib/prerelease';
-import { upcomingPrereleases, citySettings, SETTINGS_ID } from '@/lib/prereleaseData';
+import { prereleaseSettings, MAX_CHOICES_LIMIT, PRERELEASE_CITIES, isCity } from '@/lib/prerelease';
+import { citySettings, SETTINGS_ID } from '@/lib/prereleaseData';
 
 export const dynamic = 'force-dynamic';
 
 // Pokémon prerelease beállítások (/admin/prerelease): városonként a választási szabály (legfeljebb hány időpont, csoportonként
-// egy) és a közelgő időpontok. A „Pokémon prerelease” jog kell hozzá, a Pokémon játékéval és a város
-// valamelyik boltjáéval együtt.
-const noRight = () => NextResponse.json({ error: 'Nincs jogosultságod a Pokémon prerelease-hez. A tulajdonos adhat hozzáférést.' }, { status: 403 });
-const canCity = (session, city) => canManageCategory(session, 'Pokémon TCG') && PRERELEASE_CITIES[city].stores.some(s => canManageStore(session, s));
+// egy); az időpontok az admin közös adatából jönnek. A „Pokémon prerelease” és a Pokémon játék joga kell hozzá; hogy melyik városé, azt a bolt
+// joga dönti el (a város valamelyik boltja).
+const noRight = () => NextResponse.json({ error: 'Nincs jogosultságod a Pokémon prerelease-hez (a Pokémon prerelease és a Pokémon TCG jog is kell). A tulajdonos adhat hozzáférést.' }, { status: 403 });
+const canCity = (session, city) => PRERELEASE_CITIES[city].stores.some(s => canManageStore(session, s));
 
 export async function GET() {
   const session = await verifyAdmin();
   if (!session) return NextResponse.json({ error: 'Nincs jogosultság.' }, { status: 401 });
-  if (!hasFeature(session, 'prerelease')) return noRight();
+  if (!canPrerelease(session)) return noRight();
   try {
     const db = await getTavernDb();
     const doc = await db.collection('settings').findOne({ _id: SETTINGS_ID });
-    const cities = await Promise.all(Object.keys(PRERELEASE_CITIES).filter(c => canCity(session, c)).map(async (id) => ({
-      id, name: PRERELEASE_CITIES[id].name, path: cityPath(id), stores: PRERELEASE_CITIES[id].stores.map(s => STORE_NAMES[s]).join(', '),
-      settings: citySettings(doc, id),
-      events: (await upcomingPrereleases(db, id)).map(e => ({ id: String(e._id), name: e.name, date: e.date, storeName: STORE_NAMES[e.store || 'debrecen'] || 'Tavern', group: String(e.prereleaseGroup || '').trim(), max: e.max_players || 0, active: e.current_players || 0, queue: e.queue_count || 0, isOpen: e.is_open === true })),
-    })));
-    return NextResponse.json({ cities });
+    return NextResponse.json({ cities: Object.keys(PRERELEASE_CITIES).filter(c => canCity(session, c)).map(id => ({ id, settings: citySettings(doc, id) })) });
   } catch (error) {
     await logSystemError('admin-prerelease GET', error);
     return NextResponse.json({ error: 'Most nem tölthető be.' }, { status: 500 });
@@ -36,7 +31,7 @@ export async function GET() {
 export async function POST(request) {
   const session = await verifyAdmin();
   if (!session) return NextResponse.json({ error: 'Nincs jogosultság.' }, { status: 401 });
-  if (!hasFeature(session, 'prerelease')) return noRight();
+  if (!canPrerelease(session)) return noRight();
   try {
     const body = await request.json().catch(() => ({}));
     if (!isCity(body?.city)) return NextResponse.json({ error: 'Ismeretlen város.' }, { status: 400 });

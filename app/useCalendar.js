@@ -4,7 +4,7 @@ import { rememberWelcomeName } from '@/lib/displayName';
 import { resetLoginDice } from '@/lib/loaderGate';
 import { message, Form, Modal } from "antd";
 import { getGameColor } from "@/lib/gameConfig";
-import { canManageEvent, canManageCategory, canManageStore as userCanManageStore, hasFeature as userHasFeature } from "@/lib/permissions";
+import { canManageEvent, canManageCategory, canManageStore as userCanManageStore, hasFeature as userHasFeature, canPrerelease as userCanPrerelease } from "@/lib/permissions";
 import useLiveRefresh from "@/lib/useLiveRefresh";
 import { useBookingActions } from '@/lib/calendar/bookingActions';
 import { useSystemActions } from '@/lib/calendar/systemActions';
@@ -286,6 +286,7 @@ export const useCalendar = ({ eager = false } = {}) => {
   const currentUser = { role: userRole, allowedCategories, allowedStores, features };
   const canManageStore = (store) => userCanManageStore(currentUser, store);
   const hasFeature = (feature) => userHasFeature(currentUser, feature);
+  const canPrerelease = userCanPrerelease(currentUser); // Pokémon prerelease (lib/prerelease.js)
   const canManage = (evt) => canManageEvent(currentUser, evt);
   const canManageGame = (category) => canManageCategory(currentUser, category);
   // Az esemény szervezőjének választható adminok: akik az adott játékot kezelhetik
@@ -310,7 +311,7 @@ export const useCalendar = ({ eager = false } = {}) => {
 
   return {
     tournaments, setTournaments, loading, userRole, userName, userDisplayName, userEmail, userId, usersList, staffList, openEditEvent, openCopyEvent,
-    allowedCategories, allowedStores, canManageStore, defaultStoreFor, serverNow, rgnData, selectedRgnEventId, setSelectedRgnEventId, rgnSyncing, syncRgn, features, hasFeature, canManage, canManageGame, eligibleHosts, hostNames, setAdminCategories, lastSeenChangelog, markChangelogSeen, sessionChecked,
+    allowedCategories, allowedStores, canManageStore, defaultStoreFor, serverNow, rgnData, selectedRgnEventId, setSelectedRgnEventId, rgnSyncing, syncRgn, features, hasFeature, canPrerelease, canManage, canManageGame, eligibleHosts, hostNames, setAdminCategories, lastSeenChangelog, markChangelogSeen, sessionChecked,
     selectedStore, handleSelectStore, 
     isMaintenance, toggleMaintenance, occupancy, bookings, publicOccupancy, saveOccupancy, saveBooking, deleteBooking, tableBookings, decideTableBooking, publicTableBookings, messaging, setMessaging, inbox, logs, blacklist, isBlacklistModalOpen, setIsBlacklistModalOpen, handleBanEmail, handleUnbanEmail, blacklistForm, handleExportDB, handleCleanupOldEvents,
     isAuthModalOpen, setIsAuthModalOpen, isRegistering, setIsRegistering, authForm, handleAuthSubmit, handleLogout, toggleUserRole,

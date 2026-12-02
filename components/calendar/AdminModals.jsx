@@ -142,7 +142,7 @@ export const AdminModals = ({ app: v }) => {
           <Form.Item name="name" label="Esemény neve" rules={[{ required: true, message: 'Kötelező!' }]}><Input placeholder="Pl.: Nexus Night BO1" /></Form.Item>
           <Form.Item name="eventType" label="Esemény típusa" initialValue="tournament" extra="A szett megjelenés, az expo, a különleges és a közösségi esemény feltűnőbb, saját megjelenést kap a naptárban. A közösségi esemény (pl. Pokeween) jelentkezés nélkül lefoglal megadott számú helyet. Ha nincs rá jelentkezés, pipáld be a „Kötetlen létszám” opciót.">
             {/* Pokémon prerelease csak a „Pokémon prerelease” joggal (a szerver is ellenőrzi: canManageEvent) */}
-            <Select options={Object.entries(EVENT_TYPES).filter(([value]) => value !== 'prerelease' || v.hasFeature('prerelease') || (formCategory && formCategory !== 'Pokémon TCG')).map(([value, t]) => ({ value, label: `${t.icon ? `${t.icon} ` : ''}${t.label}` }))} />
+            <Select options={Object.entries(EVENT_TYPES).filter(([value]) => value !== 'prerelease' || v.canPrerelease || (formCategory && formCategory !== 'Pokémon TCG')).map(([value, t]) => ({ value, label: `${t.icon ? `${t.icon} ` : ''}${t.label}` }))} />
           </Form.Item>
           {/* Pokémon prerelease: a jelentkezés a saját oldalán (lib/prerelease.js); a csoportból (ha a szabály kéri) csak egy választható */}
           <Form.Item noStyle shouldUpdate={(prev, cur) => prev.eventType !== cur.eventType || prev.category !== cur.category || prev.store !== cur.store}>

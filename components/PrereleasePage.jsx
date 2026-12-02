@@ -1,18 +1,15 @@
 "use client";
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getGameTheme } from '@/lib/gameThemes';
-import { getGameConfig } from '@/lib/gameConfig';
 import { Field, ErrorSummary, SubmitButton, Success, ICONS } from '@/components/FormKit';
-import { groupEvents, choiceError, PRERELEASE_CITIES } from '@/lib/prerelease';
-import base from './RegistrationPage.module.css';
+import { groupEvents, choiceError, PRERELEASE_CITIES, cityPath } from '@/lib/prerelease';
 import s from './PrereleasePage.module.css';
 
-// Pokémon prerelease jelentkezés (www.tavern.hu/pokemon/prerelease-<város>; lib/prerelease.js, app/api/prerelease). Két nyelven (magyar / angol),
-// mint a régi pokemon-debrecen.vercel.app oldal. Két fül: jelentkezés (több időpont, a szabály az adminban állítható) és
-// lejelentkezés (e-mail + lemondó kód; a levélben leiratkozó link is van). Alul a „Ki jön?” lista, a várólista sorszámmal.
+// Pokémon prerelease jelentkezés (www.tavern.hu/pokemon/prerelease-<város>; lib/prerelease.js, app/api/prerelease).
+// Kinézet (2026-12-02, UI UX Pro Max + taste skill): a dátumok a főszereplők, nagy „jegyeken”; a férőhely kis kártyákból áll
+// (egy kártya = egy hely); a szabályt az üres helyek mutatják, amelyeket a választott dátumok töltenek ki. Sima, egyszínű
+// felületek, nincs színátmenet és árnyék. Két nyelven: a magyar a fő szöveg, alatta kisebben az angol.
 const PRIVACY_URL = process.env.NEXT_PUBLIC_PRIVACY_URL || '/adatkezeles';
-const TAP = { display: 'inline-flex', alignItems: 'center', minHeight: 44 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REG_FIELDS = ['lastName', 'firstName', 'email', 'city'];
 const LABELS = { lastName: 'Vezetéknév / Last name', firstName: 'Keresztnév / First name', email: 'E-mail', city: 'Város / City', code: 'Lemondó kód / Cancellation code', events: 'Időpont / Date' };
@@ -23,39 +20,78 @@ const MSG = {
   email: 'Érvényes e-mail címet adj meg. / Please enter a valid email.',
   code: 'Add meg a lemondó kódot. / Please enter your cancellation code.',
 };
+const NETWORK = 'Hálózati hiba. Ellenőrizd az internetkapcsolatot. / Network error. Please check your connection.';
 const check = (f, v) => (f === 'email' ? (EMAIL.test(v.trim()) ? '' : MSG.email) : (v.trim() ? '' : MSG[f]));
+const SEATS_SHOWN = 40; // ennyi helyig egy kis kártya = egy hely, fölötte csak a szám
 
-function when(date) {
-  const d = new Date(date);
-  if (isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('hu-HU', { month: 'long', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit' });
+const part = (date, lang, opts) => { const d = new Date(date); return isNaN(d.getTime()) ? '' : d.toLocaleDateString(lang, opts); };
+const dayNo = (d) => part(d, 'en-GB', { day: 'numeric' });
+const monthHu = (d) => part(d, 'hu-HU', { month: 'long' });
+const weekdayHu = (d) => part(d, 'hu-HU', { weekday: 'long' });
+const longEn = (d) => part(d, 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const longHu = (d) => `${monthHu(d)} ${dayNo(d)}., ${weekdayHu(d)}`;
+const timeOf = (d) => String(d || '').slice(11, 16);
+
+// magyar szöveg, alatta kisebben az angol
+const Bi = ({ hu, en }) => <>{hu}<span lang="en" className={s.en}>{en}</span></>;
+
+function Seats({ taken, max }) {
+  if (!max || max > SEATS_SHOWN) return null;
+  return <span className={s.seats} aria-hidden="true" data-helyek>{Array.from({ length: max }, (_, i) => <i key={i} className={i < taken ? s.taken : undefined} />)}</span>;
 }
 
-function Slot({ e, checked, onToggle, disabled, mode }) {
-  const full = e.current_players >= e.max_players;
+// Egy dátum: az egész jegy kattintható
+function Ticket({ e, checked, onToggle, disabled, registering }) {
   const free = Math.max(0, e.max_players - e.current_players);
+  let state = null;
+  if (!e.is_open) state = registering ? ['A jelentkezés lezárult', 'Registration closed'] : ['Lezárva, már nem lehet leiratkozni', 'Closed, you can no longer unregister'];
+  else if (registering && free > 0) state = [`${free} szabad hely, összesen ${e.max_players}`, `${free} of ${e.max_players} places left`];
+  else if (registering) state = e.queue_count ? [`Betelt, ${e.queue_count} fő van a várólistán`, `Full, ${e.queue_count} on the waitlist`] : ['Betelt, várólistára kerülsz', 'Full, you will join the waitlist'];
   return (
-    <label className={`${s.slot} ${checked ? s.slotOn : ''} ${disabled ? s.slotOff : ''}`} data-idopont={e.id}>
+    <label className={`${s.ticket} ${checked ? s.on : ''} ${disabled ? s.off : ''}`} data-idopont={e.id}>
       <input id={`idopont-${e.id}`} type="checkbox" className={s.hidden} checked={checked} disabled={disabled} onChange={onToggle} />
-      <span className={s.box} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></span>
-      <span className={s.slotText}>
-        <b>{e.name}</b>
-        <span className={s.slotWhen}>{when(e.date)} · {e.storeName}</span>
-        {mode === 'register' && (!e.is_open
-          ? <span className={s.closed}>Lezárva / Closed</span>
-          : full
-            ? <span className={s.full}>Betelt – várólistára kerülsz / Full – waitlist{e.queue_count ? ` (${e.queue_count})` : ''}</span>
-            : <span className={s.freeTxt}>{free} hely szabad / {free} {free === 1 ? 'place' : 'places'} left · {e.current_players} / {e.max_players}</span>)}
-        {mode === 'unregister' && !e.is_open && <span className={s.closed}>Lezárva: nem lehet leiratkozni / Closed: can&apos;t unregister</span>}
+      <span className={s.date}>
+        <span className={s.month}>{monthHu(e.date)}</span>
+        <span className={s.day}>{dayNo(e.date)}</span>
+        <span className={s.weekday}>{weekdayHu(e.date)}</span>
       </span>
+      <span className={s.info}>
+        <b className={s.name}>{e.name}</b>
+        <span className={s.place}><b>{timeOf(e.date)}</b> {e.storeName}{e.address ? ', ' : ''}{e.address && <span>{e.address}</span>}</span>
+        <span lang="en" className={s.en}>{longEn(e.date)}</span>
+        {registering && e.is_open && <Seats taken={e.current_players} max={e.max_players} />}
+        {state && <span className={s.state}><Bi hu={state[0]} en={state[1]} /></span>}
+      </span>
+      <span className={s.check} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></span>
     </label>
+  );
+}
+
+// A választott dátumok: annyi üres hely, amennyi időpontot a szabály enged
+function Picks({ events, max, onRemove }) {
+  const empty = max > 0 && max <= 4 ? Math.max(0, max - events.length) : (events.length ? 0 : 1);
+  return (
+    <div className={s.picks}>
+      <h2 className={s.h2}>
+        <span><Bi hu="A választásod" en="Your dates" /></span>
+        {max > 0 && <span className={s.counter} data-szamlalo>{events.length}/{max}</span>}
+      </h2>
+      <ul className={s.slots}>
+        {events.map(e => (
+          <li key={e.id}>
+            <button type="button" className={s.slotOn} onClick={() => onRemove(e)} aria-label={`Mégsem / Remove: ${longHu(e.date)}`} data-valasztott={e.id}>
+              <b>{dayNo(e.date)}</b><span>{monthHu(e.date)}<br />{timeOf(e.date)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+            </button>
+          </li>
+        ))}
+        {Array.from({ length: empty }, (_, i) => <li key={`ures-${i}`} className={s.slotEmpty}><Bi hu="Válassz dátumot" en="Pick a date" /></li>)}
+      </ul>
+    </div>
   );
 }
 
 export default function PrereleasePage({ city, events = [], settings, maintenance = false, loadError = false }) {
   const router = useRouter();
-  const theme = getGameTheme('Pokémon TCG');
-  const vars = { '--accent': theme.accent, '--accent-text': theme.accentText, '--panel': theme.panel, '--glow': theme.glow, background: theme.bg };
   const [tab, setTab] = useState('register');
   const [values, setValues] = useState({ lastName: '', firstName: '', email: '', city: '', code: '', website: '' });
   const [touched, setTouched] = useState({});
@@ -67,51 +103,77 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
 
+  const cityName = PRERELEASE_CITIES[city].name;
+  const first = events[0], last = events[events.length - 1];
+  const sameDay = first && first.date.slice(0, 10) === last.date.slice(0, 10);
   const shell = (content) => (
-    <main className={base.page} style={vars} data-prerelease>
-      <div className={base.wrap}>{content}</div>
+    <main className={s.page} data-prerelease>
+      <div className={s.wrap}>
+        <header className={s.hero}>
+          <div>
+            <h1 className={s.title}>Pokémon prerelease <span>{cityName}</span></h1>
+            <p className={s.lead}><Bi hu="Nyisd ki elsőként az új szettet!" en="Open the new set first!" /></p>
+            {first && (
+              <p className={s.facts}>
+                {events.length} időpont, {sameDay ? longHu(first.date) : `${monthHu(first.date)} ${dayNo(first.date)}. és ${monthHu(last.date)} ${dayNo(last.date)}. között`}
+                <span lang="en" className={s.en}>{events.length} {events.length === 1 ? 'date' : 'dates'}, {sameDay ? longEn(first.date) : `${longEn(first.date)} to ${longEn(last.date)}`}</span>
+              </p>
+            )}
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={s.logo} src="/jatekok/pokemon.png" alt="Pokémon" width={320} height={164} />
+        </header>
+        {content}
+        <nav className={s.foot} aria-label="Tovább / More">
+          {Object.keys(PRERELEASE_CITIES).filter(c => c !== city).map(c => <a key={c} href={cityPath(c)}><Bi hu={`Prerelease ${PRERELEASE_CITIES[c].name}`} en={`Dates in ${PRERELEASE_CITIES[c].name}`} /></a>)}
+          <a href="/naptar"><Bi hu="Eseménynaptár" en="Event calendar" /></a>
+        </nav>
+      </div>
     </main>
   );
-  const header = (
-    <header className={base.head}>
-      <span className={base.logo}><img src={getGameConfig('Pokémon TCG').logo || '/jatekok/egyeb.png'} alt="Pokémon TCG" /></span>
-      <p className={base.kicker}>Tavern · Pokémon TCG</p>
-      <h1 className={base.title}>Prerelease {PRERELEASE_CITIES[city].name}</h1>
-      <p className={base.when}>Nyisd ki elsőként az új szettet! / Open the new set first!</p>
-    </header>
-  );
   if (maintenance || loadError) {
-    return shell(<>{header}<div className={`${base.panel} ${base.center}`}><p className={base.p}>{maintenance ? 'A jelentkezés átmenetileg nem elérhető. Nézz vissza később! / Registration is temporarily unavailable. Please check back later.' : 'Az oldal most nem tölthető be. Próbáld újra pár perc múlva. / The page could not be loaded. Please try again in a few minutes.'}</p></div></>);
+    return shell(<p className={s.message}>{maintenance
+      ? <Bi hu="A jelentkezés átmenetileg nem elérhető. Nézz vissza később!" en="Registration is temporarily unavailable. Please check back later." />
+      : <Bi hu="Az oldal most nem tölthető be. Próbáld újra pár perc múlva." en="The page could not be loaded. Please try again in a few minutes." />}</p>);
+  }
+  if (!events.length) {
+    return shell(<p className={s.message} data-nincs-prerelease><Bi hu="Most nincs meghirdetett prerelease. Amint lesz új időpont, itt jelenik meg." en="No prerelease is announced right now. New dates will appear here." /></p>);
   }
 
   const { maxChoices, onePerGroup } = settings;
   const groups = groupEvents(events);
   const hasGroups = groups.some(g => g.group);
   const pickedEvents = events.filter(e => picked.includes(e.id));
+  const registering = tab === 'register';
   const set = (f) => (ev) => { setValues(v => ({ ...v, [f]: ev.target.value })); if (serverErr[f]) setServerErr(x => ({ ...x, [f]: '' })); };
   const leave = (f) => () => { if (values[f]) setTouched(t => ({ ...t, [f]: true })); };
   const errorOf = (f) => serverErr[f] || ((touched[f] || tries > 0) ? check(f, values[f]) : '');
   const okOf = (f) => !!values[f].trim() && !check(f, values[f]) && !serverErr[f];
-  const switchTab = (t) => { setTab(t); setTries(0); setServerErr({}); setFormError(''); setNotice(''); setPicked([]); };
+  const field = (f, icon, props) => (
+    <Field id={`pre-${f}`} label={LABELS[f]} icon={ICONS[icon]} value={values[f]} onChange={set(f)} onBlur={leave(f)} error={errorOf(f)} ok={okOf(f)} {...props} />
+  );
+  const emailField = field('email', 'mail', { type: 'email', inputMode: 'email', maxLength: 120, autoComplete: 'email', autoCapitalize: 'none', enterKeyHint: 'next' });
+  const switchTab = (t) => { if (t === tab) return; setTab(t); setTries(0); setServerErr({}); setFormError(''); setNotice(''); setPicked([]); };
 
   // Kiválasztás: csoportonként egynél (ha a szabály ezt kéri) a csoport másik időpontja helyett ezt jelöli be
   const toggle = (e) => {
     setServerErr(x => ({ ...x, events: '' }));
     setPicked(cur => {
       if (cur.includes(e.id)) return cur.filter(id => id !== e.id);
-      let next = cur;
-      if (tab === 'register' && onePerGroup && e.group) next = next.filter(id => events.find(x => x.id === id)?.group !== e.group);
+      const next = registering && onePerGroup && e.group ? cur.filter(id => events.find(x => x.id === id)?.group !== e.group) : cur;
       return [...next, e.id];
     });
   };
-  const limitReached = tab === 'register' && maxChoices > 0 && picked.length >= maxChoices;
+  const limitReached = registering && maxChoices > 0 && picked.length >= maxChoices;
+  const swaps = (e) => onePerGroup && e.group && pickedEvents.some(x => x.group === e.group);
+  const disabledFor = (e) => !e.is_open || (limitReached && !picked.includes(e.id) && !swaps(e));
 
-  const rule = tab === 'register' && tries > 0 ? choiceError(pickedEvents, settings) : null;
-  const eventsError = serverErr.events || (rule ? `${rule.hu} / ${rule.en}` : '') || (tab === 'unregister' && tries > 0 && !picked.length ? 'Jelöld be, melyik időpontról iratkozol le. / Please tick the date(s).' : '');
-  const fields = tab === 'register' ? REG_FIELDS : ['email', 'code'];
+  const rule = registering && tries > 0 ? choiceError(pickedEvents, settings) : null;
+  const eventsError = serverErr.events || (rule ? `${rule.hu} / ${rule.en}` : '') || (!registering && tries > 0 && !picked.length ? 'Jelöld be, melyik időpontról iratkozol le. / Please tick the date(s).' : '');
+  const fields = registering ? REG_FIELDS : ['email', 'code'];
   const summary = tries > 0 ? [
+    ...(eventsError ? [{ id: `idopont-${(events.find(e => !disabledFor(e)) || first).id}`, label: LABELS.events, message: eventsError }] : []),
     ...fields.filter(f => errorOf(f)).map(f => ({ id: `pre-${f}`, label: LABELS[f], message: errorOf(f) })),
-    ...(eventsError && events[0] ? [{ id: `idopont-${events[0].id}`, label: LABELS.events, message: eventsError }] : []),
   ] : [];
 
   const call = async (payload) => {
@@ -124,12 +186,10 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
     if (busy) return;
     setTries(n => n + 1);
     setFormError(''); setNotice('');
-    if (fields.some(f => check(f, values[f]))) return;
-    if (tab === 'register' && choiceError(pickedEvents, settings)) return;
-    if (tab === 'unregister' && !picked.length) return;
+    if (fields.some(f => check(f, values[f])) || (registering ? choiceError(pickedEvents, settings) : !picked.length)) return;
     setBusy(true);
     try {
-      const { ok, data } = await call(tab === 'register'
+      const { ok, data } = await call(registering
         ? { action: 'register', lastName: values.lastName, firstName: values.firstName, email: values.email, city: values.city, eventIds: picked, website: values.website }
         : { action: 'unregister', email: values.email, code: values.code, eventIds: picked });
       if (!ok) {
@@ -138,33 +198,41 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
         return;
       }
       setResult({ mode: tab, ...data });
+      window.scrollTo({ top: 0 });
       router.refresh(); // a létszámok és a „Ki jön?” lista frissül
     } catch {
-      setFormError('Hálózati hiba. Ellenőrizd az internetkapcsolatot. / Network error. Please check your connection.');
+      setFormError(NETWORK);
     } finally {
       setBusy(false);
     }
   };
   const resend = async () => {
-    setTries(n => n + 1);
     setNotice(''); setFormError('');
-    if (check('email', values.email)) { setTouched(t => ({ ...t, email: true })); return; }
-    const { ok, data } = await call({ action: 'resend_code', email: values.email });
-    if (ok) setNotice(data.message); else setFormError(data?.error || 'Most nem sikerült. / Something went wrong.');
+    if (check('email', values.email)) {
+      setServerErr(x => ({ ...x, email: MSG.email }));
+      document.getElementById('pre-email')?.focus();
+      return;
+    }
+    try {
+      const { ok, data } = await call({ action: 'resend_code', email: values.email });
+      if (ok) setNotice(data.message); else setFormError(data?.error || 'Most nem sikerült. / Something went wrong.');
+    } catch {
+      setFormError(NETWORK);
+    }
   };
 
-  const attendees = events.length > 0 && (
-    <section className={base.panel} aria-labelledby="ki-jon" data-ki-jon>
-      <h2 id="ki-jon" className={s.h2}>Ki jön? / Attendees</h2>
+  const attendees = (
+    <section className={s.people} aria-labelledby="ki-jon" data-ki-jon>
+      <h2 id="ki-jon" className={s.h2}><span><Bi hu="Ki jön?" en="Who is coming?" /></span></h2>
       <div className={s.cols}>
         {events.map(e => {
-          const inList = e.attendees.filter(a => !a.queue);
+          const active = e.attendees.filter(a => !a.queue);
           const queue = e.attendees.filter(a => a.queue);
           return (
             <div key={e.id} className={s.col} data-lista={e.id}>
-              <h3>{e.name}<span>{when(e.date)}</span></h3>
-              {inList.length ? <ul>{inList.map((a, i) => <li key={i}>{a.name}</li>)}</ul> : <p className={base.muted}>Még senki / No one yet</p>}
-              {queue.length > 0 && <><h4>Várólista / Waitlist</h4><ol>{queue.map((a, i) => <li key={i} data-varolista-sorszam={i + 1}>{a.name}</li>)}</ol></>}
+              <h3>{monthHu(e.date)} {dayNo(e.date)}.<span>{e.name}</span></h3>
+              {active.length ? <ul>{active.map((a, i) => <li key={i}>{a.name}</li>)}</ul> : <p><Bi hu="Még nincs jelentkező" en="No one yet" /></p>}
+              {queue.length > 0 && <><h4><Bi hu="Várólista" en="Waitlist" /></h4><ol>{queue.map((a, i) => <li key={i} data-varolista-sorszam={i + 1}>{a.name}</li>)}</ol></>}
             </div>
           );
         })}
@@ -173,26 +241,31 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
   );
 
   if (result) {
+    const registered = result.mode === 'register';
     const items = result.results || [];
     return shell(
       <>
-        {header}
-        <div className={base.panel}>
-          <Success title={result.mode === 'register' ? 'Megkaptuk a jelentkezésed! / Registration received!' : 'Leiratkoztál / Unregistered'} waiting={result.mode === 'register' && items.some(r => r.isQueue)}>
-            <ul className={s.resultList} data-eredmeny>
-              {items.map(r => (
-                <li key={r.id}>
-                  <b>{r.name || events.find(e => e.id === r.id)?.name}</b>{' – '}
-                  {r.error ? <span className={s.closed}>{r.error}</span>
-                    : result.mode === 'unregister' ? 'leiratkozva / unregistered'
-                      : r.isQueue ? <span data-varolista-hely>várólista{r.queuePosition ? `: ${r.queuePosition}. a sorban / waitlist #${r.queuePosition}` : ' / waitlist'}</span>
-                        : 'biztos hely / place confirmed'}
-                </li>
-              ))}
+        <div className={s.done}>
+          <Success title={registered ? 'Megkaptuk a jelentkezésed!' : 'Leiratkoztál'} waiting={registered && items.some(r => r.isQueue)}>
+            <p lang="en" className={s.doneEn}>{registered ? 'We received your registration!' : 'You are unregistered'}</p>
+            <ul className={s.results} data-eredmeny>
+              {items.map(r => {
+                const date = r.date || events.find(x => x.id === r.id)?.date;
+                return (
+                  <li key={r.id}>
+                    <b>{r.name || events.find(x => x.id === r.id)?.name}</b>
+                    {date && <span>{longHu(date)}, {timeOf(date)}</span>}
+                    {r.error ? <span className={s.resultErr}>{r.error}</span>
+                      : !registered ? <span><Bi hu="Leiratkozva" en="Unregistered" /></span>
+                        : r.isQueue ? <span data-varolista-hely><Bi hu={r.queuePosition ? `Várólista, ${r.queuePosition}. vagy a sorban` : 'Várólistán vagy'} en={r.queuePosition ? `Waitlist, number ${r.queuePosition}` : 'You are on the waitlist'} /></span>
+                          : <span><Bi hu="Biztos helyed van" en="Your place is confirmed" /></span>}
+                  </li>
+                );
+              })}
             </ul>
-            {result.mode === 'register' && result.mailSent && <p className={base.muted}>A visszaigazolást és a lemondó kódot elküldtük e-mailben. / We have emailed your confirmation and cancellation code.</p>}
+            {registered && result.mailSent && <p className={s.note}><Bi hu="Elküldtük e-mailben a visszaigazolást, a leiratkozó linket és a lemondó kódot." en="We have emailed your confirmation, the unregister links and your cancellation code." /></p>}
           </Success>
-          <button type="button" className={s.again} onClick={() => { setResult(null); switchTab(result.mode); }}>Vissza / Back</button>
+          <button type="button" className={s.again} onClick={() => { setResult(null); setTries(0); setPicked([]); setServerErr({}); }}><Bi hu="Vissza az időpontokhoz" en="Back to the dates" /></button>
         </div>
         {attendees}
       </>
@@ -201,77 +274,63 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
 
   return shell(
     <>
-      {header}
-      <div className={`${base.panel} ${s.rules}`} data-szabalyok>
-        <ul>
-          {maxChoices > 0 && <li>Legfeljebb <b>{maxChoices}</b> időpontot választhatsz. / You can pick up to <b>{maxChoices}</b> dates.</li>}
-          {onePerGroup && hasGroups && <li>Csoportonként csak <b>egy</b> időpontot. / Only <b>one</b> date per option.</li>}
-          <li>Ha betelt, várólistára kerülsz, és e-mailben szólunk, ha bejutottál. / If it is full, you go on the waitlist and we email you when you get in.</li>
-          <li>Jelentkezéskor e-mailben kapsz egy lemondó kódot és leiratkozó linket. / After registering you get a cancellation code and link by email.</li>
-          <li>Lezárt időpontról már nem lehet leiratkozni. / You can&apos;t unregister from a closed date.</li>
-        </ul>
+      <div className={s.tabs} role="group" aria-label="Jelentkezés vagy lejelentkezés / Register or unregister" style={{ '--i': registering ? 0 : 1 }}>
+        <button type="button" aria-pressed={registering} onClick={() => switchTab('register')} data-ful="register"><Bi hu="Jelentkezés" en="Register" /></button>
+        <button type="button" aria-pressed={!registering} onClick={() => switchTab('unregister')} data-ful="unregister"><Bi hu="Lejelentkezés" en="Unregister" /></button>
       </div>
 
-      {events.length === 0 ? (
-        <div className={`${base.panel} ${base.center}`} data-nincs-prerelease><p className={base.p}>Jelenleg nincs meghirdetett prerelease. / No prerelease is announced at the moment.</p><a className={base.cta} href="/naptar">Eseménynaptár / Calendar</a></div>
-      ) : (
-        <form onSubmit={submit} noValidate className={`${base.panel} ${base.form}`}>
-          <div className={s.tabs} role="tablist" aria-label="Jelentkezés vagy lejelentkezés / Register or unregister">
-            <button type="button" role="tab" aria-selected={tab === 'register'} className={tab === 'register' ? s.tabOn : ''} onClick={() => switchTab('register')} data-ful="register">Jelentkezés<br /><small>Register</small></button>
-            <button type="button" role="tab" aria-selected={tab === 'unregister'} className={tab === 'unregister' ? s.tabOn : ''} onClick={() => switchTab('unregister')} data-ful="unregister">Lejelentkezés<br /><small>Unregister</small></button>
-          </div>
-          <ErrorSummary items={summary} version={tries} />
+      <form onSubmit={submit} noValidate className={s.layout}>
+        <div className={s.dates}>
+          {groups.map(({ group, items }) => (
+            <fieldset key={group || '-'} className={s.group} aria-describedby={eventsError ? 'idopont-hiba' : undefined}>
+              <legend className={s.legend} data-csoport={group}>
+                <span>{group || (hasGroups ? <Bi hu="További időpontok" en="Other dates" /> : registering ? <Bi hu="Mikor jössz?" en="When are you coming?" /> : <Bi hu="Melyikről iratkozol le?" en="Which date do you want to leave?" />)}</span>
+                {registering && group && onePerGroup && items.length > 1 && <span className={s.pickOne} data-egyet><Bi hu="Egyet választhatsz" en="Pick one" /></span>}
+              </legend>
+              {items.map(e => <Ticket key={e.id} e={e} checked={picked.includes(e.id)} disabled={disabledFor(e)} onToggle={() => toggle(e)} registering={registering} />)}
+            </fieldset>
+          ))}
+        </div>
 
-          {tab === 'register' ? (
+        <div className={s.panel}>
+          <ErrorSummary items={summary} version={tries} />
+          {registering
+            ? <Picks events={pickedEvents} max={maxChoices} onRemove={toggle} />
+            : <h2 className={s.h2}><span><Bi hu="Lejelentkezés" en="Unregister" /></span></h2>}
+          {eventsError && <p id="idopont-hiba" className={s.error} role="alert">{eventsError}</p>}
+          {registering ? (
             <>
-              <Field id="pre-lastName" label={LABELS.lastName} icon={ICONS.user} value={values.lastName} onChange={set('lastName')} onBlur={leave('lastName')} error={errorOf('lastName')} ok={okOf('lastName')} maxLength={60} autoComplete="family-name" enterKeyHint="next" />
-              <Field id="pre-firstName" label={LABELS.firstName} icon={ICONS.user} value={values.firstName} onChange={set('firstName')} onBlur={leave('firstName')} error={errorOf('firstName')} ok={okOf('firstName')} maxLength={60} autoComplete="given-name" enterKeyHint="next" />
-              <Field id="pre-email" label={LABELS.email} icon={ICONS.mail} type="email" inputMode="email" value={values.email} onChange={set('email')} onBlur={leave('email')} error={errorOf('email')} ok={okOf('email')} maxLength={120} autoComplete="email" autoCapitalize="none" enterKeyHint="next" />
-              <Field id="pre-city" label={LABELS.city} icon={ICONS.badge} value={values.city} onChange={set('city')} onBlur={leave('city')} error={errorOf('city')} ok={okOf('city')} maxLength={60} autoComplete="address-level2" enterKeyHint="done" />
+              {field('lastName', 'user', { maxLength: 60, autoComplete: 'family-name', enterKeyHint: 'next' })}
+              {field('firstName', 'user', { maxLength: 60, autoComplete: 'given-name', enterKeyHint: 'next' })}
+              {emailField}
+              {field('city', 'badge', { maxLength: 60, autoComplete: 'address-level2', enterKeyHint: 'done' })}
               <input type="text" name="website" value={values.website} onChange={set('website')} tabIndex={-1} autoComplete="off" aria-hidden="true" className={s.trap} />
             </>
           ) : (
             <>
-              <Field id="pre-email" label={LABELS.email} icon={ICONS.mail} type="email" inputMode="email" value={values.email} onChange={set('email')} onBlur={leave('email')} error={errorOf('email')} ok={okOf('email')} maxLength={120} autoComplete="email" autoCapitalize="none" enterKeyHint="next" />
-              <Field id="pre-code" label={LABELS.code} icon={ICONS.badge} hint="A visszaigazoló e-mailben találod. / It is in your confirmation email." value={values.code} onChange={set('code')} onBlur={leave('code')} error={errorOf('code')} ok={okOf('code')} maxLength={20} autoComplete="off" autoCapitalize="characters" />
-              <button type="button" className={s.linkBtn} onClick={resend} data-kod-ujra>Elfelejtettem a kódot / I forgot my code</button>
+              <p className={s.note}><Bi hu="Jelöld be az időpontot, és írd be a lemondó kódot a visszaigazoló e-mailből. Az e-mailben lévő linkkel is leiratkozhatsz." en="Tick the date and enter the cancellation code from your confirmation email. The link in that email works too." /></p>
+              {emailField}
+              {field('code', 'badge', { maxLength: 20, autoComplete: 'off', autoCapitalize: 'characters' })}
+              <button type="button" className={s.linkBtn} onClick={resend} data-kod-ujra><Bi hu="Elfelejtettem a kódot" en="I forgot my code" /></button>
             </>
           )}
-
-          <fieldset className={s.slots} aria-describedby={eventsError ? 'idopont-hiba' : undefined}>
-            <legend className={s.legend}>
-              {tab === 'register' ? 'Válassz időpontot / Pick your dates' : 'Melyikről iratkozol le? / Unregister from'}
-              {tab === 'register' && maxChoices > 0 && <span className={s.counter} data-szamlalo>{picked.length}/{maxChoices}</span>}
-            </legend>
-            {groups.map(({ group, items }) => (
-              <div key={group || '-'} className={s.group}>
-                {hasGroups && <h3 className={s.groupTitle}>{group || 'Egyéb időpontok / Other dates'}</h3>}
-                {items.map(e => {
-                  const on = picked.includes(e.id);
-                  const sameGroupSwap = onePerGroup && e.group && picked.some(id => events.find(x => x.id === id)?.group === e.group);
-                  const disabled = tab === 'register' ? (!e.is_open || (!on && limitReached && !sameGroupSwap)) : !e.is_open;
-                  return <Slot key={e.id} e={e} checked={on} disabled={disabled} onToggle={() => toggle(e)} mode={tab} />;
-                })}
-              </div>
-            ))}
-            {eventsError && <p id="idopont-hiba" className={base.formError} role="alert">{eventsError}</p>}
-          </fieldset>
-
-          {formError && <div className={base.formError} role="alert">{formError}</div>}
-          {notice && <div className={s.notice} role="status" data-uzenet>{notice}</div>}
-          <SubmitButton busy={busy} busyText="Küldés… / Sending…" data-kuld>{tab === 'register' ? 'Jelentkezem! / Register' : 'Lejelentkezem / Unregister'}</SubmitButton>
-
-          {tab === 'register' && (
-            <p className={base.privacy}>
-              A neved rövidítve (vezetéknév + a keresztnév kezdőbetűje) nyilvánosan megjelenik a jelentkezők között. Az e-mail címedet és a városodat csak a szervezők látják, kizárólag az esemény szervezéséhez használjuk, és az esemény után legfeljebb 2 hónappal automatikusan töröljük.
-              {' '}<i>Your shortened name is shown publicly among the attendees; your email and city are only seen by the organisers and are deleted at most 2 months after the event.</i>
-              {' '}<a style={TAP} href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató / Privacy notice</a>
-            </p>
+          {formError && <p className={s.error} role="alert">{formError}</p>}
+          {notice && <p className={s.notice} role="status" data-uzenet>{notice}</p>}
+          <SubmitButton busy={busy} busyText="Küldés…" data-kuld><Bi hu={registering ? 'Jelentkezem' : 'Lejelentkezem'} en={registering ? 'Register' : 'Unregister'} /></SubmitButton>
+          {registering && (
+            <>
+              <p className={s.note}><Bi hu="E-mailben kapod a visszaigazolást, a leiratkozó linket és a lemondó kódot. Ha egy időpont betelt, várólistára kerülsz, és szólunk, ha bejutottál." en="You get your confirmation, an unregister link and a cancellation code by email. If a date is full you join the waitlist, and we email you when you get in." /></p>
+              <details className={s.privacy}>
+                <summary>Mi történik az adataiddal? <span lang="en">/ Your data</span></summary>
+                <p>A neved rövidítve (vezetéknév és a keresztnév kezdőbetűje) megjelenik a jelentkezők között. Az e-mail címedet és a városodat csak a szervezők látják, kizárólag az esemény szervezéséhez használjuk, és az esemény után legfeljebb 2 hónappal automatikusan töröljük.</p>
+                <p lang="en">Your shortened name is shown among the attendees. Your email and city are only seen by the organisers and are deleted at most 2 months after the event.</p>
+                <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató / Privacy notice</a>
+              </details>
+            </>
           )}
-        </form>
-      )}
+        </div>
+      </form>
       {attendees}
-      <nav className={base.back}><a href="/naptar">‹ Eseménynaptár / Calendar</a></nav>
     </>
   );
 }
