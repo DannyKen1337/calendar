@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 import { getTavernDb } from '@/lib/mongodb';
 import { consumeRateLimit, isValidEmail } from '@/lib/rateLimit';
@@ -8,7 +8,9 @@ import { isMailConfigured, sendMail, escapeHtml, mailLayout, mailButton, appUrl 
 import { queuePosition } from '@/lib/attendance';
 import { STORE_NAMES } from '@/lib/permissions';
 import { choiceError, newPrereleaseCode, normalizeCode, bi, isCity, cityPath, PRERELEASE_CITIES } from '@/lib/prerelease';
-import { upcomingPrereleases, citySettings, SETTINGS_ID } from '@/lib/prereleaseData';
+import { upcomingPrereleases, citySettings, loadPrereleasePage, SETTINGS_ID } from '@/lib/prereleaseData';
+import { setHolds, validHolder, ipKey, HOLD_SECONDS } from '@/lib/seatHolds';
+import { settlePrereleases } from '@/app/api/actions/common';
 import { seatRegistration, removeRegistration, newCancelToken, cancelLink, formatHuDate } from '@/app/api/actions/common';
 import { refreshPublic, TAG } from '@/lib/publicCache';
 
@@ -20,9 +22,11 @@ export const dynamic = 'force-dynamic';
 //   a már meglévő jelentkezésekkel együtt). Időpontonként ugyanaz a helyfoglalás, mint a naptárban (betelt: várólista).
 //   Egy közös, két nyelvű levél megy: az állapot (várólistán a hely), időpontonként leiratkozó link és a lemondó kód.
 // - unregister: e-mail + lemondó kód + időpontok. Lezárt (is_open: false) időpontról nem lehet leiratkozni.
+// - hold: a kijelölt dátumok helyének fenntartása 1 percre (lib/seatHolds.js); üres lista: elengedés.
+// GET ?place=<város>: az oldal friss adata (létszámok, nevek, szabály); az oldal pár másodpercenként kéri.
 // - resend_code: a lemondó kód újraküldése (mindig ugyanaz a válasz, hogy ne derüljön ki, kinek van jelentkezése).
 // A lemondó kód városonként és e-mail címenként egy (a közelgő prerelease-ek jelentkezésein: prereleaseCode).
-const json = (data, status = 200) => NextResponse.json(data, { status });
+const json = (data, status = 200, headers = undefined) => NextResponse.json(data, { status, headers });
 const err = (hu, en, status = 400, extra = {}) => json({ error: bi(hu, en), ...extra }, status);
 const clean = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
 const ipOf = (request) => (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
@@ -72,6 +76,15 @@ async function handle(request) {
   if (global?.isMaintenance) return err('A jelentkezés átmenetileg nem elérhető. Nézz vissza később!', 'Registration is temporarily unavailable. Please check back later.', 503);
   const settings = citySettings(await db.collection('settings').findOne({ _id: SETTINGS_ID }), place);
   if (!settings.open) return err('Ez a prerelease oldal most ki van kapcsolva.', 'This prerelease page is switched off right now.', 403, { code: 'OFF' });
+  const holder = validHolder(body.holder) ? body.holder : '';
+  if (action === 'hold') {
+    if (!holder) return err('Hibás kérés.', 'Bad request.');
+    const evts = await upcomingPrereleases(db, place);
+    const wanted = evts.filter(e => (Array.isArray(body.eventIds) ? body.eventIds : []).map(String).includes(String(e._id)));
+    const allowedHold = !wanted.length || (!choiceError(wanted, settings) && await consumeRateLimit(db, `prerelease-hold-ip:${ipOf(request)}`, 600, 60 * 60 * 1000));
+    const held = await setHolds(db, { holder, ip: ipKey(ipOf(request)), wantedIds: allowedHold ? wanted.map(e => e._id) : [], allIds: evts.map(e => e._id) });
+    return json({ success: true, held, seconds: HOLD_SECONDS });
+  }
   const email = String(body.email ?? '').trim().toLowerCase();
   if (!isValidEmail(email)) return err('Érvényes e-mail címet adj meg.', 'Please enter a valid email address.', 400, { field: 'email' });
   const ip = ipOf(request);
@@ -146,7 +159,7 @@ async function handle(request) {
     const cancelToken = newCancelToken();
     const seat = await seatRegistration(db, { _id: e._id }, {
       tournamentId: String(e._id), name: `${lastName} ${firstName}`, lastName, firstName, city, email, cancelToken, prereleaseCode: code, source: 'prerelease',
-    });
+    }, { holder });
     if (seat.error) { results.push({ id: String(e._id), event: e, error: seat.error }); continue; }
     const pos = seat.isQueue ? await queuePosition(db, await db.collection('registrations').findOne({ _id: seat.insertedId })) : null;
     results.push({ id: String(e._id), event: e, isQueue: seat.isQueue, queuePosition: pos, cancelToken });
@@ -158,6 +171,21 @@ async function handle(request) {
     try { await sendMail({ to: email, ...registerMail(request, { firstName, results: okResults, code, place }) }); mailSent = true; } catch (e) { await logSystemError('prerelease mail', e); }
   }
   return json({ success: okResults.length > 0, mailSent, results: results.map(r => ({ id: r.id, name: r.event.name, date: r.event.date, isQueue: !!r.isQueue, queuePosition: r.queuePosition || null, ...(r.error && { error: r.error }) })) });
+}
+
+// Az oldal friss adata. A CDN 2 mp-ig tárolja, így sok nyitott oldal is csak egy lekérdezés; a háttérben az is bejut a sorból,
+// akinek a helyét egy közben lejárt foglalás tartotta vissza (a kétperces időzítő is megnézi: app/api/cron/mailbox).
+export async function GET(request) {
+  const place = new URL(request.url).searchParams.get('place');
+  if (!isCity(place)) return err('Ismeretlen prerelease oldal.', 'Unknown prerelease page.');
+  try {
+    const data = await loadPrereleasePage(place);
+    if (data.events.some(e => e.queue_count > 0 && e.current_players < e.max_players)) after(() => settlePrereleases(request));
+    return json(data.settings.open ? data : { settings: data.settings, events: [] }, 200, { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Vercel-CDN-Cache-Control': 'max-age=2' });
+  } catch (error) {
+    await logSystemError('prerelease GET', error);
+    return err('Most nem tölthető be.', 'Could not load.', 500);
+  }
 }
 
 export async function POST(request) {

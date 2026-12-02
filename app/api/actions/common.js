@@ -7,6 +7,9 @@ import { canManageEvent } from '@/lib/permissions';
 import { isMailConfigured, sendMail, appUrl, escapeHtml, mailLayout, mailButton } from '@/lib/mailer';
 import { sanitizeEventType, sanitizeReservedSeats, isPokemonPrerelease, RESERVED_SEATS_MAX } from '@/lib/eventTypes';
 import { effectiveAccess, getGroupsMap } from '@/lib/userAccess';
+import { hasFreeSeat } from '@/lib/seatHolds';
+import { getTavernDb } from '@/lib/mongodb';
+import { refreshPublic, TAG } from '@/lib/publicCache';
 
 export const TEMP_PASSWORD_TTL_MS = 7 * 24 * 60 * 60 * 1000; // az ideiglenes jelszó 7 napig érvényes
 
@@ -128,7 +131,7 @@ export async function promoteFromQueue(db, tournamentId, request = null) {
     if (!next) break;
 
     const seat = await tournaments.findOneAndUpdate(
-      { $and: [tQuery, { isOpenAttendance: { $ne: true } }, { $expr: { $lt: ['$current_players', '$max_players'] } }] },
+      { $and: [tQuery, { isOpenAttendance: { $ne: true } }, { $expr: hasFreeSeat() }] }, // az épp tartott hely (lib/seatHolds.js) nem szabad
       [{ $set: { current_players: { $add: ['$current_players', 1] }, queue_count: { $max: [0, { $subtract: ['$queue_count', 1] }] } } }]
     );
     if (!seat) break; // nincs szabad hely
@@ -143,6 +146,25 @@ export async function promoteFromQueue(db, tournamentId, request = null) {
     if (request && next.email && isMailConfigured()) await sendPromotedMail(request, db, seat, next);
   }
   return promoted;
+}
+
+// A prerelease sorának rendezése: ha a helyet egy közben lejárt helytartás (lib/seatHolds.js) fogta vissza, a sor eleje most bejut
+export async function settlePrereleases(request) {
+  try {
+    const db = await getTavernDb();
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' });
+    const stuck = await db.collection('tournaments').find({ eventType: 'prerelease', date: { $gte: today }, queue_count: { $gt: 0 }, $expr: hasFreeSeat() }, { projection: { name: 1 } }).toArray();
+    let moved = 0;
+    for (const t of stuck) {
+      const promoted = await promoteFromQueue(db, String(t._id), request);
+      if (promoted.length) { moved += promoted.length; await addLog(db, 'Rendszer', 'VÁRÓLISTA', `Előléptetve (${t.name}): ${promoted.join(', ')}`); }
+    }
+    if (moved) refreshPublic(TAG.naptar);
+    return moved;
+  } catch (err) {
+    await logSystemError('prerelease várólista', err);
+    return 0;
+  }
 }
 
 // Az előlépő levele: felkerült a versenyre (az esemény adataival és linkjével), és ha mégsem jön, a leiratkozó link,
@@ -202,22 +224,24 @@ export async function removeRegistration(db, reg, request = null) {
 // Egy jelentkezés helyfoglalása (a naptár és a prerelease oldal közös része): ha van szabad hely, aktív, ha betelt,
 // várólistás; a számlálót atomikusan lépteti, ütközésnél (dupla jelentkezés) visszaadja. doc: a jelentkezés mezői
 // (tournamentId, név, e-mail, cancelToken…), a status, date és tournamentName ide kerül.
+// holder: a böngésző helytartása (lib/seatHolds.js): a mások által tartott hely foglalt, a sajátja a jelentkezéssel megszűnik.
 // { isQueue, tournament, insertedId } vagy { error, status, code? }
-export async function seatRegistration(db, tQuery, doc) {
+export async function seatRegistration(db, tQuery, doc, { holder = '' } = {}) {
+  const release = holder ? { $pull: { holds: { h: holder } } } : {};
   const activeFilter = {
-    $and: [tQuery, { is_open: true }, { $expr: { $lt: ['$current_players', '$max_players'] } }],
+    $and: [tQuery, { is_open: true }, { $expr: hasFreeSeat(holder) }],
   };
   let isQueue = false;
   let tournament = await db.collection('tournaments').findOneAndUpdate(
     activeFilter,
-    { $inc: { current_players: 1 } },
+    { $inc: { current_players: 1 }, ...release },
     { returnDocument: 'after' }
   );
 
   if (!tournament) {
     tournament = await db.collection('tournaments').findOneAndUpdate(
       { $and: [tQuery, { is_open: true }] },
-      { $inc: { queue_count: 1 } },
+      { $inc: { queue_count: 1 }, ...release },
       { returnDocument: 'after' }
     );
     if (!tournament) {

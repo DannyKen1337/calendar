@@ -38,7 +38,7 @@ export async function GET(request) {
     await syncDueRgnEvents(db, { maxAgeMs: 5 * 60 * 1000, budgetMs: 4000 }).catch(err => console.error('rgn sync error:', err));
 
     const [tournaments, registrations, users, logs, blacklist, settings, staff] = await Promise.all([
-      db.collection('tournaments').find({}).toArray(),
+      db.collection('tournaments').find({}, { projection: { holds: 0 } }).toArray(),
       db.collection('registrations').find({}, { projection: { cancelToken: 0 } }).toArray(),
       // Felhasználók, napló és feketelista: csak a tulajdonosnak (a kezelésük is csak neki engedélyezett)
       isOwner ? db.collection('users').find({}, { projection: { password: 0 } }).toArray() : [],

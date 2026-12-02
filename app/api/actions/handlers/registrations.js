@@ -6,7 +6,6 @@ import { logSystemError } from '@/lib/systemLog';
 import { consumeRateLimit, isValidEmail } from '@/lib/rateLimit';
 import { canManageEvent } from '@/lib/permissions';
 import { isPokemonPrerelease } from '@/lib/eventTypes';
-import { prereleasePath } from '@/lib/prerelease';
 import { isMailConfigured } from '@/lib/mailer';
 import { normalizeUsername, queuePosition } from '@/lib/attendance';
 import { syncRgnEvent } from '@/lib/rgnSync';
@@ -55,7 +54,7 @@ export async function handle({ request, actionType, payload, session, db, getQue
     }
     // a prerelease-re a saját oldalán lehet jelentkezni (ott érvényes a több időpontos szabály: lib/prerelease.js)
     if (isPokemonPrerelease(targetEvent)) {
-      return NextResponse.json({ error: `Erre a prerelease-re a www.tavern.hu${prereleasePath(targetEvent)} oldalon lehet jelentkezni.`, code: 'PRERELEASE' }, { status: 400 });
+      return NextResponse.json({ error: 'Erre a prerelease-re a naptárban nem lehet jelentkezni. A linket a helyi közösségben osztjuk meg.', code: 'PRERELEASE' }, { status: 400 });
     }
     const existing = await db.collection('registrations').findOne({ tournamentId: String(tournamentId), email: normalizedEmail });
     if (existing) return NextResponse.json({ error: "Már jelentkeztél erre az eseményre.", code: 'ALREADY_REGISTERED' }, { status: 400 });

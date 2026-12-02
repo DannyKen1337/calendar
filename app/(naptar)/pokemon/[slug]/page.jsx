@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { isMaintenanceOn } from '@/lib/events';
 import { loadPrereleasePage } from '@/lib/prereleaseData';
-import { PRERELEASE_CITIES, cityFromSlug, cityPath } from '@/lib/prerelease';
+import { PRERELEASE_CITIES, cityFromSlug } from '@/lib/prerelease';
 import PrereleasePage from '@/components/PrereleasePage';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +11,8 @@ export async function generateMetadata({ params }) {
   if (!city) return {};
   const title = `Pokémon Prerelease ${PRERELEASE_CITIES[city].name} – Tavern`;
   const description = `Jelentkezz a Pokémon Prerelease-re: ${PRERELEASE_CITIES[city].name}! / Register for the Pokémon Prerelease in ${PRERELEASE_CITIES[city].name}.`;
-  return { title, description, alternates: { canonical: cityPath(city) }, openGraph: { title, description } };
+  // a linket a szervezők osztják meg a helyi közösséggel: a keresőkben ne jelenjen meg
+  return { title, description, robots: { index: false, follow: false }, openGraph: { title, description } };
 }
 
 // Pokémon prerelease jelentkezés városonként (lib/prerelease.js): /pokemon/prerelease-debrecen, /pokemon/prerelease-miskolc.

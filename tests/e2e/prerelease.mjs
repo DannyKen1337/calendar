@@ -94,7 +94,7 @@ try {
   const join = await fetch(`${BASE}/api/actions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actionType: 'JOIN_TOURNAMENT', payload: { tournamentId: E1, username: 'x1', name: 'X Y', email: 'x@pelda.hu' } }) }).then(x => x.json());
   ok(join.code === 'PRERELEASE', 'a naptár jelentkezése prerelease-re elutasít');
   const jp = await fetch(`${BASE}/jelentkezes/${E1}`, { redirect: 'manual' });
-  ok([307, 308].includes(jp.status) && /\/pokemon\/prerelease-debrecen$/.test(jp.headers.get('location') || ''), 'a /jelentkezes/<id> a prerelease oldalra visz');
+  ok([307, 308].includes(jp.status) && new RegExp(`/esemeny/${E1}$`).test(jp.headers.get('location') || '') && !JSON.stringify(join).includes('/pokemon/'), 'a /jelentkezes/<id> az esemény oldalára visz, a jelentkező oldal címe nem derül ki');
 
   // a miskolci oldal: csak a miskolci időpont; a debreceni oldalról miskolcira nem lehet jelentkezni
   const mp = await page(b, null, 402, 874);
@@ -102,14 +102,15 @@ try {
   ok((await mp.$$eval('[data-idopont]', els => els.map(e => e.dataset.idopont))).join() === M1 && /Pokémon prerelease Miskolc/.test(await mp.$eval('h1', e => e.textContent)), 'a miskolci oldalon csak a miskolci időpont');
   ok((await api({ action: 'register', ...person(9), eventIds: [M1] }, '10.7.0.9')).status === 409 && (await api({ place: 'miskolc', action: 'register', ...person(9), eventIds: [M1] }, '10.7.0.9')).status === 200, 'miskolci időpontra csak a miskolci oldalról lehet jelentkezni');
   ok((await api({ place: 'budapest', action: 'register', ...person(9), eventIds: [M1] }, '10.7.0.9')).status === 400 && (await fetch(`${BASE}/pokemon/prerelease-budapest`)).status === 404 && (await fetch(`${BASE}/prerelease`)).status === 404, 'ismeretlen város: nincs ilyen oldal');
-  // az esemény oldalán nincs jelentkezés és leiratkozás, csak a prerelease oldal gombja (lezártnál is)
+  // a naptárban és a keresőkben sehol nincs hivatkozás a jelentkező oldalra (a linket a szervezők osztják meg a közösséggel)
   for (const [id, city] of [[E1, 'debrecen'], [M1, 'miskolc'], [E5, 'debrecen']]) {
     await mp.goto(`${BASE}/esemeny/${id}`, { waitUntil: 'networkidle2' });
     const btns = await mp.$$eval('button', els => els.map(e => e.textContent.trim()));
-    ok(btns.includes('Prerelease oldal') && !btns.some(x => /^(Jelentkez|Leiratkoz)/.test(x)), `esemény oldal (${city}): csak „Prerelease oldal” gomb`);
-    await Promise.all([mp.waitForNavigation({ waitUntil: 'networkidle2' }), mp.click('[data-prerelease-link]')]);
-    ok(mp.url() === `${BASE}/pokemon/prerelease-${city}`, `a gomb a ${city} oldalra visz`);
+    ok(!!(await mp.$('[data-prerelease-megjegyzes]')) && !btns.some(x => /^(Jelentkez|Leiratkoz|Prerelease)/.test(x)) && !(await mp.content()).includes('/pokemon/prerelease'), `esemény oldal (${city}): nincs jelentkezés és link, csak egy mondat`);
   }
+  const noLink = await Promise.all(['/naptar', '/api/public-data', '/sitemap.xml', '/robots.txt'].map(async u => (await (await fetch(BASE + u)).text()).includes('/pokemon/')));
+  const preHtml = await (await fetch(`${BASE}/pokemon/prerelease-debrecen`)).text();
+  ok(noLink.every(x => !x) && /<meta name="robots" content="noindex, nofollow"/.test(preHtml) && !preHtml.includes('prerelease-miskolc'), 'a naptárban, az oldaltérképben és a másik város oldalán sincs link, a keresők nem veszik fel');
 
   // --- a külön jog ---
   const mk = async (username, features, allowedCategories = ['Pokémon TCG'], allowedStores = ['debrecen', 'jatekceh']) => token((await db.collection('users').insertOne({ username, email: `${username}@pelda.hu`, password: 'x', role: 'admin', features, allowedCategories, allowedStores, lastSeenChangelog: '9999' })).insertedId, username, 'admin');

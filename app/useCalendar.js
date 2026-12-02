@@ -6,6 +6,7 @@ import { message, Form, Modal } from "antd";
 import { getGameColor } from "@/lib/gameConfig";
 import { canManageEvent, canManageCategory, canManageStore as userCanManageStore, hasFeature as userHasFeature, canPrerelease as userCanPrerelease } from "@/lib/permissions";
 import useLiveRefresh from "@/lib/useLiveRefresh";
+import useLiveVersion from "@/lib/useLiveVersion";
 import { useBookingActions } from '@/lib/calendar/bookingActions';
 import { useSystemActions } from '@/lib/calendar/systemActions';
 import { useUserActions } from '@/lib/calendar/userActions';
@@ -132,13 +133,14 @@ export const useCalendar = ({ eager = false } = {}) => {
     } catch {}
   };
 
-  const fetchPublicData = async (isBackground = false) => {
+  // version: az élő frissítés száma (/api/live); a CDN minden új számnál friss adatot ad, és azt mindenki megkapja
+  const fetchPublicData = async (isBackground = false, version = 0) => {
     if (!isBackground) setLoading(true);
     try {
       // A Vercel CDN 15 mp-ig tárolja a választ (lib/publicCache.js); a saját írás utáni percben (tavern_friss süti,
       // proxy.js) egyedi címmel a friss adatot kéri
       const fresh = typeof document !== 'undefined' && /(?:^|;\s*)tavern_friss=/.test(document.cookie);
-      const response = await fetch(fresh ? `/api/public-data?friss=${Date.now()}` : '/api/public-data');
+      const response = await fetch(fresh ? `/api/public-data?friss=${Date.now()}` : version ? `/api/public-data?v=${version}` : '/api/public-data');
       const data = await response.json();
       if (data.tournaments) {
         const coloredTournaments = data.tournaments.map(t => ({
@@ -224,17 +226,19 @@ export const useCalendar = ({ eager = false } = {}) => {
       .catch(() => setCanRegister(false));
   }, []);
 
-  const fetchData = (isBackground = false) => {
+  const fetchData = (isBackground = false, version = 0) => {
     if (userRole === 'admin' || userRole === 'owner') {
       return fetchAdminData(isBackground);
     }
-    return fetchPublicData(isBackground);
+    return fetchPublicData(isBackground, version);
   };
 
   // Élő frissítés: az új jelentkezések, események oldalfrissítés nélkül megjelennek.
   // Szervezőknek sűrűbben (jelentkezők, check-in), a látogatóknak ritkábban, hogy a szervert ne terhelje.
   const isStaffUser = userRole === 'admin' || userRole === 'owner';
   useLiveRefresh(() => fetchData(true), isStaffUser ? 10000 : 30000, !loading);
+  // jelentkezés, leiratkozás, törlés vagy módosítás után pár másodpercen belül (lib/useLiveVersion.js)
+  useLiveVersion((v) => fetchData(true, v), isStaffUser ? 3000 : 5000, !loading);
 
   // everywhere: a többi eszközön (telefon, másik gép) is kijelentkeztet
   const handleLogout = async (everywhere = false) => {

@@ -1,14 +1,16 @@
 "use client";
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback, useState } from 'react';
 import { Field, ErrorSummary, SubmitButton, Success, ICONS } from '@/components/FormKit';
-import { groupEvents, choiceError, PRERELEASE_CITIES, cityPath } from '@/lib/prerelease';
+import useLiveRefresh from '@/lib/useLiveRefresh';
+import useSeatHold, { useCountdown } from '@/lib/useSeatHold';
+import { groupEvents, choiceError, PRERELEASE_CITIES } from '@/lib/prerelease';
 import s from './PrereleasePage.module.css';
 
 // Pokémon prerelease jelentkezés (www.tavern.hu/pokemon/prerelease-<város>; lib/prerelease.js, app/api/prerelease).
 // Kinézet (2026-12-02, UI UX Pro Max + taste skill): a dátumok a főszereplők, nagy „jegyeken”; a férőhely kis kártyákból áll
 // (egy kártya = egy hely); a szabályt az üres helyek mutatják, amelyeket a választott dátumok töltenek ki. Sima, egyszínű
-// felületek, nincs színátmenet és árnyék. Két nyelven: a magyar a fő szöveg, alatta kisebben az angol.
+// felületek, nincs színátmenet és árnyék. A létszámok és a nevek 3 mp-enként frissülnek; a kijelölt dátumok helyét a szerver
+// 1 percig fenntartja (lib/seatHolds.js), gépelés közben meghosszabbítja. Két nyelven: a magyar a fő szöveg, alatta kisebben az angol.
 const PRIVACY_URL = process.env.NEXT_PUBLIC_PRIVACY_URL || '/adatkezeles';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REG_FIELDS = ['lastName', 'firstName', 'email', 'city'];
@@ -35,17 +37,19 @@ const timeOf = (d) => String(d || '').slice(11, 16);
 // magyar szöveg, alatta kisebben az angol
 const Bi = ({ hu, en }) => <>{hu}<span lang="en" className={s.en}>{en}</span></>;
 
-function Seats({ taken, max }) {
+function Seats({ taken, held, max }) {
   if (!max || max > SEATS_SHOWN) return null;
-  return <span className={s.seats} aria-hidden="true" data-helyek>{Array.from({ length: max }, (_, i) => <i key={i} className={i < taken ? s.taken : undefined} />)}</span>;
+  return <span className={s.seats} aria-hidden="true" data-helyek>{Array.from({ length: max }, (_, i) => <i key={i} className={i < taken ? s.taken : i < taken + held ? s.held : undefined} />)}</span>;
 }
 
 // Egy dátum: az egész jegy kattintható
-function Ticket({ e, checked, onToggle, disabled, registering }) {
-  const free = Math.max(0, e.max_players - e.current_players);
+function Ticket({ e, checked, mine, onToggle, disabled, registering }) {
+  const held = Math.max(0, (e.held || 0) - (mine ? 1 : 0)); // mások által épp tartott helyek
+  const free = Math.max(0, e.max_players - e.current_players - held);
   let state = null;
   if (!e.is_open) state = registering ? ['A jelentkezés lezárult', 'Registration closed'] : ['Lezárva, már nem lehet leiratkozni', 'Closed, you can no longer unregister'];
   else if (registering && free > 0) state = [`${free} szabad hely, összesen ${e.max_players}`, `${free} of ${e.max_players} places left`];
+  else if (registering && e.current_players < e.max_players) state = ['Az utolsó helyeket épp foglalják', 'The last places are being booked right now'];
   else if (registering) state = e.queue_count ? [`Betelt, ${e.queue_count} fő van a várólistán`, `Full, ${e.queue_count} on the waitlist`] : ['Betelt, várólistára kerülsz', 'Full, you will join the waitlist'];
   return (
     <label className={`${s.ticket} ${checked ? s.on : ''} ${disabled ? s.off : ''}`} data-idopont={e.id}>
@@ -59,7 +63,7 @@ function Ticket({ e, checked, onToggle, disabled, registering }) {
         <b className={s.name}>{e.name}</b>
         <span className={s.place}><b>{timeOf(e.date)}</b> {e.storeName}{e.address ? ', ' : ''}{e.address && <span>{e.address}</span>}</span>
         <span lang="en" className={s.en}>{longEn(e.date)}</span>
-        {registering && e.is_open && <Seats taken={e.current_players} max={e.max_players} />}
+        {registering && e.is_open && <Seats taken={e.current_players} held={held} max={e.max_players} />}
         {state && <span className={s.state}><Bi hu={state[0]} en={state[1]} /></span>}
       </span>
       <span className={s.check} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></span>
@@ -90,8 +94,23 @@ function Picks({ events, max, onRemove }) {
   );
 }
 
-export default function PrereleasePage({ city, events = [], settings, maintenance = false, loadError = false }) {
-  const router = useRouter();
+// Mennyi ideig tartjuk még a helyet (másodpercenként újrarajzolja csak magát)
+function HoldTimer({ until, full, onExpire }) {
+  const left = useCountdown(until, onExpire);
+  if (!left) return null;
+  return (
+    <p className={s.hold} data-helytartas={left}>
+      <span><Bi hu={full ? 'A helyed lefoglaltuk, amíg kitöltöd.' : 'A szabad helyeidet lefoglaltuk, amíg kitöltöd.'} en="Your place is held while you fill this in." /></span>
+      <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b>
+    </p>
+  );
+}
+
+export default function PrereleasePage({ city, events: firstEvents = [], settings: firstSettings, maintenance = false, loadError = false }) {
+  const [live, setLive] = useState(null); // a friss adat (GET /api/prerelease), amíg nincs, a szerver első adata
+  const events = live?.events || firstEvents;
+  const settings = live?.settings || firstSettings;
+  const { hold, request: requestHold, keep, clear: clearHold, id: holderId } = useSeatHold(city);
   const [tab, setTab] = useState('register');
   const [values, setValues] = useState({ lastName: '', firstName: '', email: '', city: '', code: '', website: '' });
   const [touched, setTouched] = useState({});
@@ -102,6 +121,13 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
+
+  const refresh = useCallback(async (fresh = false) => {
+    const res = await fetch(`/api/prerelease?place=${city}${fresh ? `&friss=${Date.now()}` : ''}`);
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.settings) setLive(data);
+  }, [city]);
+  useLiveRefresh(refresh, 3000, !maintenance && !loadError);
 
   const cityName = PRERELEASE_CITIES[city].name;
   const first = events[0], last = events[events.length - 1];
@@ -125,7 +151,6 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
         </header>
         {content}
         <nav className={s.foot} aria-label="Tovább / More">
-          {Object.keys(PRERELEASE_CITIES).filter(c => c !== city).map(c => <a key={c} href={cityPath(c)}><Bi hu={`Prerelease ${PRERELEASE_CITIES[c].name}`} en={`Dates in ${PRERELEASE_CITIES[c].name}`} /></a>)}
           <a href="/naptar"><Bi hu="Eseménynaptár" en="Event calendar" /></a>
         </nav>
       </div>
@@ -146,9 +171,11 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
   const { maxChoices, onePerGroup } = settings;
   const groups = groupEvents(events);
   const hasGroups = groups.some(g => g.group);
-  const pickedEvents = events.filter(e => picked.includes(e.id));
+  const pickedEvents = events.filter(e => picked.includes(e.id) && e.is_open);
   const registering = tab === 'register';
-  const set = (f) => (ev) => { setValues(v => ({ ...v, [f]: ev.target.value })); if (serverErr[f]) setServerErr(x => ({ ...x, [f]: '' })); };
+  // gépelés közben a tartás meghosszabbodik (legfeljebb 15 mp-enként kér újat)
+  const keepHold = () => { if (registering) keep(picked); };
+  const set = (f) => (ev) => { keepHold(); setValues(v => ({ ...v, [f]: ev.target.value })); if (serverErr[f]) setServerErr(x => ({ ...x, [f]: '' })); };
   const leave = (f) => () => { if (values[f]) setTouched(t => ({ ...t, [f]: true })); };
   const errorOf = (f) => serverErr[f] || ((touched[f] || tries > 0) ? check(f, values[f]) : '');
   const okOf = (f) => !!values[f].trim() && !check(f, values[f]) && !serverErr[f];
@@ -156,18 +183,17 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
     <Field id={`pre-${f}`} label={LABELS[f]} icon={ICONS[icon]} value={values[f]} onChange={set(f)} onBlur={leave(f)} error={errorOf(f)} ok={okOf(f)} {...props} />
   );
   const emailField = field('email', 'mail', { type: 'email', inputMode: 'email', maxLength: 120, autoComplete: 'email', autoCapitalize: 'none', enterKeyHint: 'next' });
-  const switchTab = (t) => { if (t === tab) return; setTab(t); setTries(0); setServerErr({}); setFormError(''); setNotice(''); setPicked([]); };
+  const switchTab = (t) => { if (t === tab) return; setTab(t); setTries(0); setServerErr({}); setFormError(''); setNotice(''); setPicked([]); if (hold.ids.length) requestHold([]); };
 
   // Kiválasztás: csoportonként egynél (ha a szabály ezt kéri) a csoport másik időpontja helyett ezt jelöli be
   const toggle = (e) => {
     setServerErr(x => ({ ...x, events: '' }));
-    setPicked(cur => {
-      if (cur.includes(e.id)) return cur.filter(id => id !== e.id);
-      const next = registering && onePerGroup && e.group ? cur.filter(id => events.find(x => x.id === id)?.group !== e.group) : cur;
-      return [...next, e.id];
-    });
+    const others = registering && onePerGroup && e.group ? picked.filter(id => events.find(x => x.id === id)?.group !== e.group) : picked;
+    const next = picked.includes(e.id) ? picked.filter(id => id !== e.id) : [...others, e.id];
+    setPicked(next);
+    if (registering) requestHold(next);
   };
-  const limitReached = registering && maxChoices > 0 && picked.length >= maxChoices;
+  const limitReached = registering && maxChoices > 0 && pickedEvents.length >= maxChoices;
   const swaps = (e) => onePerGroup && e.group && pickedEvents.some(x => x.group === e.group);
   const disabledFor = (e) => !e.is_open || (limitReached && !picked.includes(e.id) && !swaps(e));
 
@@ -193,7 +219,7 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
     setBusy(true);
     try {
       const { ok, data } = await call(registering
-        ? { action: 'register', lastName: values.lastName, firstName: values.firstName, email: values.email, city: values.city, eventIds: picked, website: values.website }
+        ? { action: 'register', lastName: values.lastName, firstName: values.firstName, email: values.email, city: values.city, eventIds: pickedEvents.map(e => e.id), website: values.website, holder: holderId() }
         : { action: 'unregister', email: values.email, code: values.code, eventIds: picked });
       if (!ok) {
         const msg = data?.error || 'Most nem sikerült. Próbáld újra. / Something went wrong. Please try again.';
@@ -202,7 +228,8 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
       }
       setResult({ mode: tab, ...data });
       window.scrollTo({ top: 0 });
-      router.refresh(); // a létszámok és a „Ki jön?” lista frissül
+      clearHold(); // a jelentkezés elhasználta
+      refresh(true).catch(() => {}); // a létszámok és a „Ki jön?” lista rögtön frissül
     } catch {
       setFormError(NETWORK);
     } finally {
@@ -290,7 +317,7 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
                 <span>{group || (hasGroups ? <Bi hu="További időpontok" en="Other dates" /> : registering ? <Bi hu="Mikor jössz?" en="When are you coming?" /> : <Bi hu="Melyikről iratkozol le?" en="Which date do you want to leave?" />)}</span>
                 {registering && group && onePerGroup && items.length > 1 && <span className={s.pickOne} data-egyet><Bi hu="Egyet választhatsz" en="Pick one" /></span>}
               </legend>
-              {items.map(e => <Ticket key={e.id} e={e} checked={picked.includes(e.id)} disabled={disabledFor(e)} onToggle={() => toggle(e)} registering={registering} />)}
+              {items.map(e => <Ticket key={e.id} e={e} checked={picked.includes(e.id)} mine={hold.ids.includes(e.id)} disabled={disabledFor(e)} onToggle={() => toggle(e)} registering={registering} />)}
             </fieldset>
           ))}
         </div>
@@ -300,6 +327,7 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
           {registering
             ? <Picks events={pickedEvents} max={maxChoices} onRemove={toggle} />
             : <h2 className={s.h2}><span><Bi hu="Lejelentkezés" en="Unregister" /></span></h2>}
+          {registering && hold.ids.length > 0 && hold.until > 0 && <HoldTimer key={hold.until} until={hold.until} full={hold.ids.length === pickedEvents.length} onExpire={clearHold} />}
           {eventsError && <p id="idopont-hiba" className={s.error} role="alert">{eventsError}</p>}
           {registering ? (
             <>

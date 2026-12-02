@@ -23,8 +23,6 @@ export default async function sitemap() {
     { path: '/elorendeles', priority: 0.8, changeFrequency: 'weekly' },
     { path: '/asztalfoglalas', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/liga', priority: 0.6, changeFrequency: 'weekly' },
-    { path: '/pokemon/prerelease-debrecen', priority: 0.6, changeFrequency: 'weekly' },
-    { path: '/pokemon/prerelease-miskolc', priority: 0.6, changeFrequency: 'weekly' },
     { path: '/hirek', priority: 0.6, changeFrequency: 'weekly' },
     { path: '/galeria', priority: 0.6, changeFrequency: 'weekly' },
     { path: '/aszf', priority: 0.2, changeFrequency: 'yearly' },

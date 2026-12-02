@@ -1,6 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
 import { isPokemonPrerelease } from '@/lib/eventTypes';
-import { prereleasePath } from '@/lib/prerelease';
 import { getPublicEvent, isMaintenanceOn } from '@/lib/events';
 import RegistrationPage from '@/components/RegistrationPage';
 
@@ -21,7 +20,7 @@ export default async function JoinPage({ params, searchParams }) {
   }
   const event = await getPublicEvent(id).catch(() => null);
   if (!event) notFound();
-  // a prerelease-re a saját oldalán lehet jelentkezni (több időpont, a szabály ott érvényes: lib/prerelease.js)
-  if (isPokemonPrerelease(event)) redirect(prereleasePath(event));
+  // a prerelease-re csak a megosztott linkkel, a saját oldalán lehet jelentkezni (több időpont, a szabály ott érvényes: lib/prerelease.js)
+  if (isPokemonPrerelease(event)) redirect(`/esemeny/${encodeURIComponent(id)}`);
   return <RegistrationPage event={event} embed={isEmbed} />;
 }

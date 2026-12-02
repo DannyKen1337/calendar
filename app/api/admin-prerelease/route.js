@@ -65,6 +65,7 @@ export async function POST(request) {
       const set = Object.fromEntries(Object.entries({ ...fields, updatedAt: new Date(), updatedBy: session.username }).map(([k, v]) => [`cities.${body.city}.${k}`, v]));
       const doc = await db.collection('settings').findOneAndUpdate({ _id: SETTINGS_ID }, { $set: set }, { upsert: true, returnDocument: 'after' });
       await db.collection('audit_logs').insertOne({ adminName: session.username, action: 'PRERELEASE BEÁLLÍTÁS', details: `${PRERELEASE_CITIES[body.city].name}: ${details}`, date: new Date() });
+      refreshPublic(TAG.naptar);
       return NextResponse.json({ success: true, settings: citySettings(doc, body.city) });
     };
     if (body.action === 'open') return await save({ open: body.open === true }, `a jelentkező oldal ${body.open === true ? 'bekapcsolva' : 'kikapcsolva'}`);

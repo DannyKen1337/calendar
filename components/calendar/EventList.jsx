@@ -15,10 +15,9 @@ export const EventList = ({ tournamentsData, app }) => {
   const { formatEventDate, initiateJoin, initiateUnsubscribe, setSelectedEventDetails, setIsEventDetailsModalOpen } = app;
   const renderCard = (evt) => {
       const isFull = evt.current_players >= evt.max_players;
-      const prerelease = isPokemonPrerelease(evt); // a naptárban nem lehet rá jelentkezni, csak a saját oldalára visz
+      const prerelease = isPokemonPrerelease(evt); // a naptárban nem lehet rá jelentkezni, és a jelentkező oldalára sincs hivatkozás
       let btnText = "Csatlakozom!"; let btnType = "primary"; let btnIcon = <TeamOutlined />;
       if (evt.external_url) { btnText = "Tovább a weboldalra"; btnType = "default"; btnIcon = <LinkOutlined />; } 
-      else if (prerelease) { btnText = "Prerelease oldal"; btnType = "default"; btnIcon = <LinkOutlined />; }
       else if (isFull) { btnText = "Várólista"; btnType = "dashed"; btnIcon = <UsergroupAddOutlined />; }
       
       const eventColor = getGameColor(evt);
@@ -52,12 +51,12 @@ export const EventList = ({ tournamentsData, app }) => {
                   {evt.isOpenAttendance ? null : evt.external_url ? ( rgnEventId(evt.external_url) && evt.rgn?.syncedAt && evt.rgn?.ok !== false ? <><Text type="secondary" style={{color: '#baaaac'}}>Létszám: <Text strong style={{color: '#E0D6C8'}}>{evt.current_players}{evt.rgn.capacity ? ` / ${evt.rgn.capacity}` : ''}</Text></Text>{evt.queue_count > 0 && <Tag color="warning" style={S.queueTag}>Várólistán: {evt.queue_count}</Tag>}<Text type="secondary" style={S.extLinkText}><LinkOutlined style={S.linkIcon}/> Jelentkezés a Riftbound oldalán</Text></> : <Text type="secondary" style={S.extLinkText}><LinkOutlined style={S.linkIcon}/> Külső oldal</Text> ) : ( <><Text type="secondary" style={{color: '#baaaac'}}>Létszám: <Text strong style={{color: '#E0D6C8'}}>{evt.current_players} / {evt.max_players}</Text></Text>{evt.queue_count > 0 && <Tag color="warning" style={S.queueTag}>Várólistán: {evt.queue_count}</Tag>}<AttendeeNames attendees={evt.attendees} max={8} size="small" /></> )}
                 </div>
               </div>
-              {!evt.isOpenAttendance && (
+              {!evt.isOpenAttendance && !prerelease && (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                  <Button type={btnType} icon={btnIcon} shape="round" size="large" disabled={!evt.is_open && !evt.external_url && !prerelease} onClick={() => initiateJoin(evt)} style={btnType === 'primary' ? S.primaryBtn : { background: '#2B1A1C', color: '#E0D6C8', borderColor: '#4A2E33' }}>
-                    {(!evt.is_open && !evt.external_url && !prerelease) ? "Lezárva" : btnText}
+                  <Button type={btnType} icon={btnIcon} shape="round" size="large" disabled={!evt.is_open && !evt.external_url} onClick={() => initiateJoin(evt)} style={btnType === 'primary' ? S.primaryBtn : { background: '#2B1A1C', color: '#E0D6C8', borderColor: '#4A2E33' }}>
+                    {(!evt.is_open && !evt.external_url) ? "Lezárva" : btnText}
                   </Button>
-                  {!evt.external_url && !prerelease && <Button type="link" danger size="small" onClick={() => initiateUnsubscribe(evt)}>Leiratkozás</Button>}
+                  {!evt.external_url && <Button type="link" danger size="small" onClick={() => initiateUnsubscribe(evt)}>Leiratkozás</Button>}
                 </div>
               )}
             </div>

@@ -60,8 +60,8 @@ export default function EventPageClient({ eventId, initialEvent, maintenance = f
   } else if (isPast) {
     action = <p className={s.note}>Az esemény már lezajlott.</p>;
   } else if (isPokemonPrerelease(evt)) {
-    // a prerelease-re csak a saját oldalán lehet jelentkezni (lib/prerelease.js)
-    action = <button type="button" className={s.primary} onClick={() => app.initiateJoin(evt)} data-prerelease-link>Prerelease oldal</button>;
+    // a jelentkező oldalra nincs hivatkozás: a linket a szervezők osztják meg a helyi közösséggel (a felhasználó kérése)
+    action = <p className={s.note} data-prerelease-megjegyzes>A jelentkezés linkjét a helyi közösségben osztjuk meg.</p>;
   } else {
     action = (
       <>
