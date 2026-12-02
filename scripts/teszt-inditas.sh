@@ -4,7 +4,7 @@
 # lib/testEnv.js): csak a tesztfiókokkal lehet belépni, levél és telefonos értesítés nem megy ki. A beállítások
 # (adatbázis címe, kulcsok) a repón kívül vannak: ~/Library/Application Support/TavernTeszt/env (az első indítás
 # elkészíti; csak a MONGODB_URI-t kell beírni). Az első sikeres indításkor átmásolja az éles adatokat a teszt
-# adatbázisba. Az ablak bezárásakor (vagy Ctrl+C-re) a szerver leáll. --no-open: nem nyitja meg a böngészőt.
+# adatbázisba. Ha már fut, újraindítja a legfrissebb változattal. Az ablak bezárásakor (vagy Ctrl+C-re) a szerver leáll. --no-open: nem nyitja meg a böngészőt.
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="${TAVERN_TESZT_DIR:-$HOME/Library/Application Support/TavernTeszt}"
 ENVFILE="$DIR/env"
@@ -50,10 +50,21 @@ if [ -z "$MONGODB_URI" ] || [ "$MONGODB_URI" = "[Sensitive]" ]; then
   wait_close
 fi
 if lsof -ti "tcp:$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "A tesztkörnyezet már fut."
-  [ "$OPEN" = 1 ] && open "$URL"
-  sleep 2; exit 0
+  # egy napok óta futó szerver régi kódot adhat: leállítjuk, és megvárjuk, amíg a régi indító ablaka is végez
+  # (az a leálláskor a porton lévő szervert is leállítja, különben az újat vinné el)
+  echo "A tesztkörnyezet már futott: újraindítom a legfrissebb változattal…"
+  lsof -ti "tcp:$PORT" -sTCP:LISTEN 2>/dev/null | xargs kill -TERM 2>/dev/null
+  for i in $(seq 1 20); do
+    OTHERS="$(pgrep -f '^/bin/bash /.*/scripts/teszt-inditas\.sh( --no-open)?$' | grep -vx "$$")"
+    PORTPID="$(lsof -ti "tcp:$PORT" -sTCP:LISTEN 2>/dev/null)"
+    [ -z "$OTHERS$PORTPID" ] && break
+    [ "$i" = 10 ] && echo $OTHERS $PORTPID | xargs kill -TERM 2>/dev/null
+    [ "$i" = 16 ] && echo $OTHERS $PORTPID | xargs kill -9 2>/dev/null
+    sleep 1
+  done
 fi
+# a korábban lefordított kód törlése, hogy biztosan a mostani fusson
+rm -rf "$REPO/.next-teszt/dev"
 
 # külön build-mappa (.next-teszt), hogy a tesztek szerverével (.next) ne akadjon össze
 export NEXT_DIST_DIR=.next-teszt

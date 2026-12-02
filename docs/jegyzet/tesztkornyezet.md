@@ -11,3 +11,7 @@ A projektjegyzet (CLAUDE.md) része: a döntések és a működés részletei eh
 
 ## Teszt postafiók (2026-12-02, a felhasználó kérése)
 - A tesztkörnyezetből „kiküldött” levelek a `/teszt-posta` oldalon jelennek meg (minden teszt oldal alján „Teszt postafiók” link): `lib/testMailbox.js` (`test_mails` gyűjtemény, a legutóbbi 200), `components/TestMailbox.jsx` (zárt keretben, a gombok új lapon működnek, 2 mp-enként frissül). A levelezés itt mindig „be van állítva” (`isMailConfigured`), valódi címre semmi nem megy (csak a `TEST_MAIL_TO`-ra, ha be van állítva). Az élő oldalon 404. Teszt: `tesztkornyezet-helyi`.
+
+## Újraindítás (2026-12-02)
+- Az „1. Indítás” (Mac és Windows) a már futó tesztkörnyezetet **újraindítja**, és törli a korábban lefordított kódot (`.next-teszt/dev`). Ok: egy napok óta futó `next dev` a `/api/prerelease` régi, e-mailes megerősítés nélküli változatát adta. Ha a tesztben régi működés látszik, először ez a teendő. Az „Admin” és a „Weboldal” ikon csak akkor indít, ha semmi nem fut.
+- A lejárt prerelease jelentkezéseket a tesztkörnyezetben az `/api/live` lekérdezés is törli (kétperces időzítő csak a Vercelen van).

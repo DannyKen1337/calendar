@@ -88,7 +88,9 @@ async function confirm(request, token) {
   const db = await getTavernDb();
   if (!(await consumeRateLimit(db, `prerelease-confirm-ip:${ipOf(request)}`, 120, 60 * 60 * 1000))) return err('Túl sok próbálkozás. Próbáld újra később.', 'Too many attempts. Please try again later.', 429);
   const regs = db.collection('registrations');
-  const changed = await regs.updateMany({ confirmToken: token, pending: true }, { $set: { confirmedAt: new Date() }, $unset: { pending: '', confirmBy: '' } });
+  // a lejárt jelentkezés akkor sem erősíthető meg, ha a takarítás még nem ért oda: előbb törlődik, a hely a várólistáé
+  if (await regs.findOne({ confirmToken: token, pending: true, confirmBy: { $lte: new Date() } }, { projection: { _id: 1 } })) await settlePrereleases(request);
+  const changed = await regs.updateMany({ confirmToken: token, pending: true, confirmBy: { $gt: new Date() } }, { $set: { confirmedAt: new Date() }, $unset: { pending: '', confirmBy: '' } });
   let mine = await regs.find({ confirmToken: token }).toArray();
   if (!mine.length) return err('Ez a link már nem érvényes.', 'This link is no longer valid.', 404);
   const events = await eventsOf(db, mine);

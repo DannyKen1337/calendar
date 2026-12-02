@@ -2,7 +2,7 @@
 # Ugyanaz, mint a Macen a teszt-inditas.sh: a mostani munkapéldányt futtatja (http://localhost:3100) a teszt
 # adatbázissal (TavernTeszt, lib/testEnv.js): csak a tesztfiókokkal lehet belépni, levél és telefonos értesítés nem
 # megy ki. A beállítások (adatbázis címe, kulcsok) a repón kívül vannak: %APPDATA%\TavernTeszt\env.
-# Az ablak bezárásakor (vagy Ctrl+C-re) a szerver leáll. -NoOpen: nem nyitja meg a böngészőt.
+# Ha már fut, újraindítja a legfrissebb változattal. Az ablak bezárásakor (vagy Ctrl+C-re) a szerver leáll. -NoOpen: nem nyitja meg a böngészőt.
 param([switch]$NoOpen)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -58,9 +58,19 @@ if (-not $cfg['MONGODB_URI'] -or $cfg['MONGODB_URI'] -eq '[Sensitive]') {
 }
 
 if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) {
-  Write-Host 'A tesztkörnyezet már fut, megnyitom.'
-  if (-not $NoOpen) { Start-Process $Url }; Start-Sleep 2; exit 0
+  # egy napok óta futó szerver régi kódot adhat: leállítjuk, és megvárjuk, amíg a régi indító ablaka is végez
+  # (az a leálláskor a porton lévő szervert is leállítja, különben az újat vinné el)
+  Write-Host 'A tesztkörnyezet már futott: újraindítom a legfrissebb változattal…'
+  Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+  for ($i = 0; $i -lt 20; $i++) {
+    $others = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*teszt-inditas.ps1*' })
+    if (-not $others.Count -and -not (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) { break }
+    if ($i -eq 12) { $others | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } }
+    Start-Sleep 1
+  }
 }
+# a korábban lefordított kód törlése, hogy biztosan a mostani fusson
+Remove-Item -Recurse -Force (Join-Path $Repo '.next-teszt\dev') -ErrorAction SilentlyContinue
 
 foreach ($k in $cfg.Keys) { [Environment]::SetEnvironmentVariable($k, $cfg[$k], 'Process') }
 # külön build-mappa (.next-teszt), hogy a tesztek szerverével (.next) ne akadjon össze

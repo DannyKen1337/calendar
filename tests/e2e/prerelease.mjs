@@ -202,6 +202,13 @@ try {
   ok(!(await regsOf('pre40@pelda.hu')).length && (await regsOf('pre42@pelda.hu'))[0].status === 'Aktív' && (await regsOf('pre41@pelda.hu'))[0].status === 'Várólista' && m1e.current_players === 1 && m1e.queue_count === 1, 'lejártakor törlődik, és a sor első megerősített embere jut be (a meg nem erősített nem)');
   ok(!!(await mailTo(smtp, 'pre42@pelda.hu', /Bejutottál/)), 'levelet kap, hogy bejutott a várólistáról');
 
+  // a 15 perc után megnyomott gomb akkor sem erősít meg, ha a takarítás még nem futott le
+  await mreg(43);
+  const late = (await regsOf('pre43@pelda.hu'))[0];
+  await db.collection('registrations').updateOne({ _id: late._id }, { $set: { confirmBy: new Date(Date.now() - 1000) } });
+  r = await api({ action: 'confirm', token: late.confirmToken }, '10.7.1.43');
+  ok(r.status === 404 && !(await regsOf('pre43@pelda.hu')).length, '15 perc után a levél gombja már nem erősít meg, a jelentkezés törlődik');
+
   // lezárt időpontról nincs leiratkozás (kóddal és a levél linkjével sem)
   const v3 = person(3);
   ok((await api({ action: 'register', ...v3, eventIds: [E4] }, '10.7.0.3')).status === 200, 'a harmadik jelentkezik');
