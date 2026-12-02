@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getPublicEvent, isMaintenanceOn } from '@/lib/events';
 import RegistrationPage from '@/components/RegistrationPage';
 
@@ -19,5 +19,7 @@ export default async function JoinPage({ params, searchParams }) {
   }
   const event = await getPublicEvent(id).catch(() => null);
   if (!event) notFound();
+  // a prerelease-re a saját oldalán lehet jelentkezni (több időpont, a szabály ott érvényes: lib/prerelease.js)
+  if (event.eventType === 'prerelease') redirect('/prerelease');
   return <RegistrationPage event={event} embed={isEmbed} />;
 }

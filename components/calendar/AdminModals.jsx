@@ -141,6 +141,15 @@ export const AdminModals = ({ app: v }) => {
           <Form.Item name="eventType" label="Esemény típusa" initialValue="tournament" extra="A szett megjelenés, az expo, a különleges és a közösségi esemény feltűnőbb, saját megjelenést kap a naptárban. A közösségi esemény (pl. Pokeween) jelentkezés nélkül lefoglal megadott számú helyet. Ha nincs rá jelentkezés, pipáld be a „Kötetlen létszám” opciót.">
             <Select options={Object.entries(EVENT_TYPES).map(([value, t]) => ({ value, label: `${t.icon ? `${t.icon} ` : ''}${t.label}` }))} />
           </Form.Item>
+          {/* Prerelease: a jelentkezés a /prerelease oldalon, több időpontra egyszerre; a csoportból (ha a szabály kéri) csak egy választható */}
+          <Form.Item noStyle shouldUpdate={(prev, cur) => prev.eventType !== cur.eventType}>
+            {({ getFieldValue }) => getFieldValue('eventType') === 'prerelease' ? (
+              <Form.Item name="prereleaseGroup" label="Csoport (nem kötelező)" data-prerelease-csoport
+                extra="A jelentkezés a www.tavern.hu/prerelease oldalon van. Az azonos csoportú időpontokból (pl. „1. hétvége”) csak egyet választhat egy ember, ha az Prerelease beállításokban ez be van kapcsolva.">
+                <Input maxLength={40} placeholder="Pl. 1. hétvége / Option 1" />
+              </Form.Item>
+            ) : null}
+          </Form.Item>
           
           <div className="grid grid-cols-2 gap-4">
             <Form.Item name="store" label="Helyszín" rules={[{ required: true, message: 'Kérlek válassz boltot!' }]}>
