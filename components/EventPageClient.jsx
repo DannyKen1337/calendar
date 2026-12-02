@@ -1,5 +1,6 @@
 "use client";
 import { isPokemonPrerelease } from '@/lib/eventTypes';
+import { formatFt } from '@/lib/prerelease';
 import { useState } from 'react';
 import Link from 'next/link';
 import { ConfigProvider } from 'antd';
@@ -99,6 +100,7 @@ export default function EventPageClient({ eventId, initialEvent, maintenance = f
           <ul className={s.facts}>
             <li><Icon d={CALENDAR} />{app.formatEventDate(evt.date)}</li>
             <li><Icon d={PIN} />{store?.name || 'Tavern'}</li>
+            {evt.price > 0 && <li data-ar><b>{formatFt(evt.price)}</b></li>}
           </ul>
 
           {counted && (

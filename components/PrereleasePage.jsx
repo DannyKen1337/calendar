@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Field, ErrorSummary, SubmitButton, Success, ICONS } from '@/components/FormKit';
 import useLiveRefresh from '@/lib/useLiveRefresh';
 import useSeatHold, { useCountdown } from '@/lib/useSeatHold';
-import { groupEvents, choiceError, PRERELEASE_CITIES } from '@/lib/prerelease';
+import { groupEvents, choiceError, formatFt, PRERELEASE_CITIES } from '@/lib/prerelease';
 import s from './PrereleasePage.module.css';
 
 // Pokémon prerelease jelentkezés (www.tavern.hu/pokemon/prerelease-<város>; lib/prerelease.js, app/api/prerelease).
@@ -60,7 +60,7 @@ function Ticket({ e, checked, mine, onToggle, disabled, registering }) {
         <span className={s.weekday}>{weekdayHu(e.date)}</span>
       </span>
       <span className={s.info}>
-        <b className={s.name}>{e.name}</b>
+        <span className={s.nameRow}><b className={s.name}>{e.name}</b>{e.price && <b className={s.price} data-ar>{formatFt(e.price)}</b>}</span>
         <span className={s.place}><b>{timeOf(e.date)}</b> {e.storeName}{e.address ? ', ' : ''}{e.address && <span>{e.address}</span>}</span>
         <span lang="en" className={s.en}>{longEn(e.date)}</span>
         {registering && e.is_open && <Seats taken={e.current_players} held={held} max={e.max_players} />}
@@ -105,6 +105,9 @@ function HoldTimer({ until, full, onExpire }) {
     </p>
   );
 }
+
+// Az eredmény kerete: siker pipával, vagy (amíg meg nem erősítette) csak a lista
+const ResultBox = ({ plain, title, waiting, children }) => (plain ? <div>{children}</div> : <Success title={title} waiting={waiting}>{children}</Success>);
 
 export default function PrereleasePage({ city, events: firstEvents = [], settings: firstSettings, maintenance = false, loadError = false }) {
   const [live, setLive] = useState(null); // a friss adat (GET /api/prerelease), amíg nincs, a szerver első adata
@@ -272,12 +275,19 @@ export default function PrereleasePage({ city, events: firstEvents = [], setting
 
   if (result) {
     const registered = result.mode === 'register';
+    const toConfirm = registered && result.confirm; // a levélben lévő gombbal kell megerősíteni
     const items = result.results || [];
     return shell(
       <>
         <div className={s.done}>
-          <Success title={registered ? 'Megkaptuk a jelentkezésed!' : 'Leiratkoztál'} waiting={registered && items.some(r => r.isQueue)}>
-            <p lang="en" className={s.doneEn}>{registered ? 'We received your registration!' : 'You are unregistered'}</p>
+          {toConfirm && (
+            <div className={s.confirm} role="status" data-megerosites-kell>
+              <h2><Bi hu="Még egy lépés: erősítsd meg e-mailben!" en="One more step: confirm by email!" /></h2>
+              <p><Bi hu={`Elküldtük a levelet ide: ${values.email.trim()}. Nyomd meg benne a gombot ${result.minutes} percen belül, csak így biztos a helyed. Utána a jelentkezést töröljük, és a hely másé lehet. Ha nem látod, nézd meg a spam mappát is.`} en={`We sent an email to ${values.email.trim()}. Press the button in it within ${result.minutes} minutes, otherwise your registration is deleted. Check your spam folder too.`} /></p>
+            </div>
+          )}
+          <ResultBox plain={toConfirm} title={registered ? 'Megkaptuk a jelentkezésed!' : 'Leiratkoztál'} waiting={registered && items.some(r => r.isQueue)}>
+            {!toConfirm && <p lang="en" className={s.doneEn}>{registered ? 'We received your registration!' : 'You are unregistered'}</p>}
             <ul className={s.results} data-eredmeny>
               {items.map(r => {
                 const date = r.date || events.find(x => x.id === r.id)?.date;
@@ -288,13 +298,13 @@ export default function PrereleasePage({ city, events: firstEvents = [], setting
                     {r.error ? <span className={s.resultErr}>{r.error}</span>
                       : !registered ? <span><Bi hu="Leiratkozva" en="Unregistered" /></span>
                         : r.isQueue ? <span data-varolista-hely><Bi hu={r.queuePosition ? `Várólista, ${r.queuePosition}. vagy a sorban` : 'Várólistán vagy'} en={r.queuePosition ? `Waitlist, number ${r.queuePosition}` : 'You are on the waitlist'} /></span>
-                          : <span><Bi hu="Biztos helyed van" en="Your place is confirmed" /></span>}
+                          : toConfirm ? <span><Bi hu={`A helyedet ${result.minutes} percig tartjuk`} en={`We hold your place for ${result.minutes} minutes`} /></span>
+                            : <span><Bi hu="Biztos helyed van" en="Your place is confirmed" /></span>}
                   </li>
                 );
               })}
             </ul>
-            {registered && result.mailSent && <p className={s.note}><Bi hu="Elküldtük e-mailben a visszaigazolást, a leiratkozó linket és a lemondó kódot." en="We have emailed your confirmation, the unregister links and your cancellation code." /></p>}
-          </Success>
+          </ResultBox>
           <button type="button" className={s.again} onClick={() => { setResult(null); setTries(0); setPicked([]); setServerErr({}); }}><Bi hu="Vissza az időpontokhoz" en="Back to the dates" /></button>
         </div>
         {attendees}
@@ -350,7 +360,7 @@ export default function PrereleasePage({ city, events: firstEvents = [], setting
           <SubmitButton busy={busy} busyText="Küldés…" data-kuld><Bi hu={registering ? 'Jelentkezem' : 'Lejelentkezem'} en={registering ? 'Register' : 'Unregister'} /></SubmitButton>
           {registering && (
             <>
-              <p className={s.note}><Bi hu="E-mailben kapod a visszaigazolást, a leiratkozó linket és a lemondó kódot. Ha egy időpont betelt, várólistára kerülsz, és szólunk, ha bejutottál." en="You get your confirmation, an unregister link and a cancellation code by email. If a date is full you join the waitlist, and we email you when you get in." /></p>
+              <p className={s.note}><Bi hu="Kapsz egy e-mailt, benne egy gombbal: a helyed akkor biztos, ha 15 percen belül megnyomod. Ha egy időpont betelt, várólistára kerülsz, és szólunk, ha bejutottál." en="You will get an email with a button: your place is only confirmed if you press it within 15 minutes. If a date is full you join the waitlist, and we email you when you get in." /></p>
               <details className={s.privacy}>
                 <summary>Mi történik az adataiddal? <span lang="en">/ Your data</span></summary>
                 <p>A neved rövidítve (vezetéknév és a keresztnév kezdőbetűje) megjelenik a jelentkezők között. Az e-mail címedet és a városodat csak a szervezők látják, kizárólag az esemény szervezéséhez használjuk, és az esemény után legfeljebb 2 hónappal automatikusan töröljük.</p>

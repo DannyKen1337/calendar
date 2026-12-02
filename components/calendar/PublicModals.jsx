@@ -1,5 +1,6 @@
 "use client";
 import { isPokemonPrerelease } from '@/lib/eventTypes';
+import { formatFt } from '@/lib/prerelease';
 import { Typography, Button, Tag, Modal, Form, Input } from "antd";
 import { CloseOutlined, StarFilled } from "@ant-design/icons";
 import { getGameColor } from '@/lib/gameConfig';
@@ -44,6 +45,7 @@ export const PublicModals = ({ app }) => {
               <p className="mb-2"><strong style={{ color: '#E5B15D' }}>Időpont:</strong> {formatEventDate(selectedEventDetails.date)}</p>
               {selectedEventDetails._otherStore && <p className="mb-2"><strong style={{ color: '#E5B15D' }}>Helyszín:</strong> {STORES[selectedEventDetails._otherStore]?.name} <span style={{ color: '#9a8a8c' }}>(másik bolt)</span></p>}
               
+              {selectedEventDetails.price > 0 && <p data-ar><strong style={{ color: '#E5B15D' }}>Ár:</strong> {formatFt(selectedEventDetails.price)}</p>}
               {!selectedEventDetails.isOpenAttendance && !selectedEventDetails.external_url && ( <p><strong style={{ color: '#E5B15D' }}>Létszám:</strong> {selectedEventDetails.current_players} / {selectedEventDetails.max_players}</p> )}
               {selectedEventDetails.external_url && rgnEventId(selectedEventDetails.external_url) && selectedEventDetails.rgn?.syncedAt && selectedEventDetails.rgn?.ok !== false && ( <p><strong style={{ color: '#E5B15D' }}>Létszám:</strong> {selectedEventDetails.current_players}{selectedEventDetails.rgn.capacity ? ` / ${selectedEventDetails.rgn.capacity}` : ''}{selectedEventDetails.queue_count > 0 ? ` (várólistán: ${selectedEventDetails.queue_count})` : ''} <span style={{ color: '#9a8a8c' }}>· a Riftbound oldal szerint</span></p> )}
             </div>

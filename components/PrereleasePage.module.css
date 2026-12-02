@@ -45,6 +45,8 @@
 .day { font-size: 72px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .name { font-size: 20px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.nameRow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.price { font-size: 20px; font-weight: 800; white-space: nowrap; }
 .place { font-size: 16px; }
 .place span { display: inline-block; }
 .state { margin-top: 2px; font-size: 16px; font-weight: 700; }
@@ -105,6 +107,12 @@
 
 /* Siker, üzenet, lábléc */
 .done { width: 100%; max-width: 620px; padding: clamp(24px, 4vw, 40px); box-sizing: border-box; border-radius: 20px; background: var(--panel); }
+.doneTitle { margin: 0 0 8px; font-size: 28px; font-weight: 800; line-height: 1.2; }
+.doneTitle .en { margin-top: 6px; font-size: 16px; }
+.confirm { padding: 20px; border-radius: 14px; background: var(--accent); color: var(--accent-text); }
+.confirm h2 { margin: 0 0 10px; font-size: 24px; font-weight: 800; line-height: 1.2; }
+.confirm p { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.confirm .en { color: #4a4310; margin-top: 4px; }
 .doneEn { margin: -4px 0 0; color: var(--soft); }
 .results { width: 100%; margin: 16px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; text-align: left; }
 .results li { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 12px; background: var(--raised); }

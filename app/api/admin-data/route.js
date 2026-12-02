@@ -39,7 +39,7 @@ export async function GET(request) {
 
     const [tournaments, registrations, users, logs, blacklist, settings, staff] = await Promise.all([
       db.collection('tournaments').find({}, { projection: { holds: 0 } }).toArray(),
-      db.collection('registrations').find({}, { projection: { cancelToken: 0 } }).toArray(),
+      db.collection('registrations').find({}, { projection: { cancelToken: 0, confirmToken: 0, prereleaseCode: 0 } }).toArray(),
       // Felhasználók, napló és feketelista: csak a tulajdonosnak (a kezelésük is csak neki engedélyezett)
       isOwner ? db.collection('users').find({}, { projection: { password: 0 } }).toArray() : [],
       // A tevékenységnapló (csak a tulajdonos látja): a legutóbbi 500 bejegyzés

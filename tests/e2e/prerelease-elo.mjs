@@ -66,6 +66,8 @@ try {
   ok(leaks.every(x => !x), 'a foglalások azonosítói sehol nem mennek ki');
   await hold(60, []);
 
+  ok((await fetch(`${BASE}/teszt-posta`)).status === 404 && (await fetch(`${BASE}/api/test-env/posta`)).status === 404, 'teszt postafiók az élő oldalon nincs');
+
   // --- a felületen ---
   const a = await page(b, null, 1280, 900);
   await a.goto(`${BASE}/pokemon/prerelease-debrecen`, { waitUntil: 'networkidle2', timeout: 240000 });

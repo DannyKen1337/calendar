@@ -7,10 +7,11 @@ import { logSystemError } from '@/lib/systemLog';
 import { isMailConfigured, sendMail, escapeHtml, mailLayout, mailButton, appUrl } from '@/lib/mailer';
 import { queuePosition } from '@/lib/attendance';
 import { STORE_NAMES } from '@/lib/permissions';
-import { choiceError, newPrereleaseCode, normalizeCode, bi, isCity, cityPath, PRERELEASE_CITIES } from '@/lib/prerelease';
+import { choiceError, newPrereleaseCode, normalizeCode, bi, isCity, cityPath, cityOfStore, formatFt, validPrice, CONFIRM_MINUTES, PRERELEASE_CITIES } from '@/lib/prerelease';
 import { upcomingPrereleases, citySettings, loadPrereleasePage, SETTINGS_ID } from '@/lib/prereleaseData';
 import { setHolds, validHolder, ipKey, HOLD_SECONDS } from '@/lib/seatHolds';
-import { settlePrereleases } from '@/app/api/actions/common';
+import { settlePrereleases, promoteFromQueue, addLog } from '@/app/api/actions/common';
+import { ObjectId } from 'mongodb';
 import { seatRegistration, removeRegistration, newCancelToken, cancelLink, formatHuDate } from '@/app/api/actions/common';
 import { refreshPublic, TAG } from '@/lib/publicCache';
 
@@ -20,7 +21,9 @@ export const dynamic = 'force-dynamic';
 // művelet csak annak az időpontjaira vonatkozik. Műveletek:
 // - register: vezetéknév, keresztnév, e-mail, város és a választott időpontok (a szabály: legfeljebb N, csoportonként egy –
 //   a már meglévő jelentkezésekkel együtt). Időpontonként ugyanaz a helyfoglalás, mint a naptárban (betelt: várólista).
-//   Egy közös, két nyelvű levél megy: az állapot (várólistán a hely), időpontonként leiratkozó link és a lemondó kód.
+//   A hely 15 percre foglalt (pending, confirmBy), és egy levél megy a megerősítő gombbal.
+// - confirm: a levél gombja (confirmToken; egy beküldés összes időpontja): innen biztos a hely, és megy a második levél: az
+//   állapot (várólistán a hely), időpontonként leiratkozó link és a lemondó kód. Meg nem erősítve törlődik (settlePrereleases).
 // - unregister: e-mail + lemondó kód + időpontok. Lezárt (is_open: false) időpontról nem lehet leiratkozni.
 // - hold: a kijelölt dátumok helyének fenntartása 1 percre (lib/seatHolds.js); üres lista: elengedés.
 // GET ?place=<város>: az oldal friss adata (létszámok, nevek, szabály); az oldal pár másodpercenként kéri.
@@ -41,7 +44,20 @@ async function ensureCode(db, email, upcomingIds) {
   return code;
 }
 
-const eventLine = (e) => `<b>${escapeHtml(e.name)}</b><br><span style="color:#baaaac">${escapeHtml(formatHuDate(e.date))} · ${escapeHtml(STORE_NAMES[e.store || 'debrecen'] || 'Tavern')}</span>`;
+const eventLine = (e) => `<b>${escapeHtml(e.name)}</b><br><span style="color:#baaaac">${escapeHtml(formatHuDate(e.date))} · ${escapeHtml(STORE_NAMES[e.store || 'debrecen'] || 'Tavern')}${validPrice(e.price) ? ` · ${formatFt(e.price)}` : ''}</span>`;
+
+// Az első levél: a megerősítő gomb. A lemondó kód és a leiratkozó link csak a megerősítés utáni levélben van.
+function confirmMail(request, { firstName, results, token, place }) {
+  const link = `${appUrl(request)}/pokemon/megerosites?token=${encodeURIComponent(token)}&hely=${place}`;
+  const html = mailLayout('Erősítsd meg a jelentkezésed! / Please confirm!', `
+    <p>Kedves ${escapeHtml(firstName)}! / Dear ${escapeHtml(firstName)}!</p>
+    <p>A helyedet <b>${CONFIRM_MINUTES} percig</b> tartjuk fenn. Nyomd meg a gombot, hogy biztos legyen, különben a jelentkezésed törlődik.<br><i>We hold your place for <b>${CONFIRM_MINUTES} minutes</b>. Press the button to confirm, otherwise your registration is deleted.</i></p>
+    ${mailButton(link, 'Megerősítem / Confirm')}
+    <ul style="padding-left:18px">${results.map(r => `<li style="margin:0 0 14px">${eventLine(r.event)}${r.isQueue ? `<br><b style="color:#faad14">Várólista / Waitlist</b>${r.queuePosition ? ` – ${r.queuePosition}. a sorban / #${r.queuePosition} in line` : ''}` : ''}</li>`).join('')}</ul>
+    <p style="color:#9a8a8c;font-size:13px">Ha nem te jelentkeztél, nincs teendőd. / If this wasn't you, just ignore this email.</p>
+  `);
+  return { subject: `Erősítsd meg / Please confirm – Prerelease ${PRERELEASE_CITIES[place].name}`, html };
+}
 
 function registerMail(request, { firstName, results, code, place }) {
   const items = results.map(r => `
@@ -64,11 +80,45 @@ function registerMail(request, { firstName, results, code, place }) {
   return { subject: `Prerelease ${PRERELEASE_CITIES[place].name} – jelentkezés / registration`, html };
 }
 
+const eventsOf = async (db, regs) => new Map((await db.collection('tournaments').find({ _id: { $in: regs.map(r => new ObjectId(r.tournamentId)) } }).toArray()).map(e => [String(e._id), e]));
+
+// A levélben lévő gomb. Másodszorra is ugyanazt az eredményt adja (nem küld újabb levelet).
+async function confirm(request, token) {
+  if (typeof token !== 'string' || token.length < 20 || token.length > 100) return err('Érvénytelen link.', 'Invalid link.');
+  const db = await getTavernDb();
+  if (!(await consumeRateLimit(db, `prerelease-confirm-ip:${ipOf(request)}`, 120, 60 * 60 * 1000))) return err('Túl sok próbálkozás. Próbáld újra később.', 'Too many attempts. Please try again later.', 429);
+  const regs = db.collection('registrations');
+  const changed = await regs.updateMany({ confirmToken: token, pending: true }, { $set: { confirmedAt: new Date() }, $unset: { pending: '', confirmBy: '' } });
+  let mine = await regs.find({ confirmToken: token }).toArray();
+  if (!mine.length) return err('Ez a link már nem érvényes.', 'This link is no longer valid.', 404);
+  const events = await eventsOf(db, mine);
+  if (changed.modifiedCount) {
+    // ha közben felszabadult egy hely, és a megerősített van a sor elején, rögtön bejut
+    for (const r of mine.filter(x => x.status === 'Várólista')) {
+      const promoted = await promoteFromQueue(db, r.tournamentId);
+      if (promoted.length) await addLog(db, 'Rendszer', 'VÁRÓLISTA', `Előléptetve (${r.tournamentName}): ${promoted.join(', ')}`);
+    }
+    mine = await regs.find({ confirmToken: token }).toArray();
+    refreshPublic(TAG.naptar);
+  }
+  const results = [];
+  for (const r of mine) {
+    const event = events.get(r.tournamentId);
+    if (event) results.push({ event, isQueue: r.status === 'Várólista', queuePosition: await queuePosition(db, r), cancelToken: r.cancelToken });
+  }
+  results.sort((a, b) => String(a.event.date).localeCompare(String(b.event.date)));
+  if (changed.modifiedCount && results.length && isMailConfigured()) {
+    try { await sendMail({ to: mine[0].email, ...registerMail(request, { firstName: mine[0].firstName, results, code: mine[0].prereleaseCode, place: cityOfStore(results[0].event.store) }) }); } catch (e) { await logSystemError('prerelease mail', e); }
+  }
+  return json({ success: true, results: results.map(r => ({ id: String(r.event._id), name: r.event.name, date: r.event.date, price: validPrice(r.event.price) ? r.event.price : null, isQueue: r.isQueue, queuePosition: r.queuePosition })) });
+}
+
 async function handle(request) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== 'object') return err('Hiányzó adatok.', 'Missing data.');
   if (body.website) return json({ success: true, results: [] }); // robotcsapda
   const action = body.action;
+  if (action === 'confirm') return confirm(request, body.token);
   const place = body.place;
   if (!isCity(place)) return err('Ismeretlen prerelease oldal.', 'Unknown prerelease page.');
   const db = await getTavernDb();
@@ -149,28 +199,50 @@ async function handle(request) {
   if (chosen.some(e => e.is_open !== true)) return err('Valamelyik időpontra a jelentkezés lezárult.', 'Registration for one of the dates is closed.', 409, { field: 'events' });
   const mine = await db.collection('registrations').find({ email, tournamentId: { $in: upcomingIds } }, { projection: { tournamentId: 1 } }).toArray();
   const mineIds = new Set(mine.map(r => r.tournamentId));
+  // ugyanarra az időpontra még meg nem erősített jelentkezés: a levelet küldjük újra, nem kell újra jelentkeznie
+  const waiting = isMailConfigured() ? await db.collection('registrations').findOne({ email, tournamentId: { $in: ids }, pending: true }) : null;
+  if (waiting) {
+    const same = await db.collection('registrations').find({ confirmToken: waiting.confirmToken }).toArray();
+    const evts = await eventsOf(db, same);
+    const again = [];
+    for (const r of same) if (evts.get(r.tournamentId)) again.push({ event: evts.get(r.tournamentId), isQueue: r.status === 'Várólista', queuePosition: await queuePosition(db, r) });
+    try { await sendMail({ to: email, ...confirmMail(request, { firstName: waiting.firstName, results: again, token: waiting.confirmToken, place }) }); } catch (e) { await logSystemError('prerelease confirm mail', e); }
+    return err('Erre már jelentkeztél, csak még nem erősítetted meg. A megerősítő levelet most újra elküldtük.', 'You have already registered but not confirmed yet. We have just sent the confirmation email again.', 409, { code: 'PENDING' });
+  }
   if (ids.some(id => mineIds.has(id))) return err('Erre az időpontra már jelentkeztél ezzel az e-mail címmel.', 'You have already registered for this date with this email.', 400, { field: 'events' });
   const rule = choiceError(chosen, settings, [...mineIds].map(id => byId.get(id)).filter(Boolean));
   if (rule) return json({ error: bi(rule.hu, rule.en), field: 'events' }, 400);
 
   const code = await ensureCode(db, email, upcomingIds);
+  // levélküldés nélkül (nincs beállítva) nincs mit megerősíteni: rögtön biztos
+  const confirmToken = newCancelToken();
+  const pending = isMailConfigured() ? { pending: true, confirmBy: new Date(Date.now() + CONFIRM_MINUTES * 60 * 1000), confirmToken } : {};
   const results = [];
   for (const e of chosen) {
     const cancelToken = newCancelToken();
     const seat = await seatRegistration(db, { _id: e._id }, {
-      tournamentId: String(e._id), name: `${lastName} ${firstName}`, lastName, firstName, city, email, cancelToken, prereleaseCode: code, source: 'prerelease',
+      tournamentId: String(e._id), name: `${lastName} ${firstName}`, lastName, firstName, city, email, cancelToken, prereleaseCode: code, source: 'prerelease', ...pending,
     }, { holder });
     if (seat.error) { results.push({ id: String(e._id), event: e, error: seat.error }); continue; }
     const pos = seat.isQueue ? await queuePosition(db, await db.collection('registrations').findOne({ _id: seat.insertedId })) : null;
-    results.push({ id: String(e._id), event: e, isQueue: seat.isQueue, queuePosition: pos, cancelToken });
+    results.push({ id: String(e._id), regId: seat.insertedId, event: e, isQueue: seat.isQueue, queuePosition: pos, cancelToken });
   }
   const okResults = results.filter(r => !r.error);
-  if (okResults.length) refreshPublic(TAG.naptar);
   let mailSent = false;
   if (okResults.length && isMailConfigured()) {
-    try { await sendMail({ to: email, ...registerMail(request, { firstName, results: okResults, code, place }) }); mailSent = true; } catch (e) { await logSystemError('prerelease mail', e); }
+    try {
+      await sendMail({ to: email, ...confirmMail(request, { firstName, results: okResults, token: confirmToken, place }) });
+      mailSent = true;
+    } catch (e) {
+      // levél nélkül nem tudná megerősíteni: a helyek rögtön felszabadulnak
+      await logSystemError('prerelease confirm mail', e);
+      for (const reg of await db.collection('registrations').find({ confirmToken }).toArray()) await removeRegistration(db, reg, request);
+      refreshPublic(TAG.naptar);
+      return err('A megerősítő levelet most nem sikerült elküldeni, ezért a jelentkezés nem jött létre. Próbáld újra pár perc múlva.', 'We could not send the confirmation email, so you are not registered. Please try again in a few minutes.', 502);
+    }
   }
-  return json({ success: okResults.length > 0, mailSent, results: results.map(r => ({ id: r.id, name: r.event.name, date: r.event.date, isQueue: !!r.isQueue, queuePosition: r.queuePosition || null, ...(r.error && { error: r.error }) })) });
+  if (okResults.length) refreshPublic(TAG.naptar);
+  return json({ success: okResults.length > 0, mailSent, confirm: mailSent, minutes: CONFIRM_MINUTES, results: results.map(r => ({ id: r.id, name: r.event.name, date: r.event.date, isQueue: !!r.isQueue, queuePosition: r.queuePosition || null, ...(r.error && { error: r.error }) })) });
 }
 
 // Az oldal friss adata. A CDN 2 mp-ig tárolja, így sok nyitott oldal is csak egy lekérdezés; a háttérben az is bejut a sorból,
@@ -180,7 +252,7 @@ export async function GET(request) {
   if (!isCity(place)) return err('Ismeretlen prerelease oldal.', 'Unknown prerelease page.');
   try {
     const data = await loadPrereleasePage(place);
-    if (data.events.some(e => e.queue_count > 0 && e.current_players < e.max_players)) after(() => settlePrereleases(request));
+    after(() => settlePrereleases(request));
     return json(data.settings.open ? data : { settings: data.settings, events: [] }, 200, { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Vercel-CDN-Cache-Control': 'max-age=2' });
   } catch (error) {
     await logSystemError('prerelease GET', error);

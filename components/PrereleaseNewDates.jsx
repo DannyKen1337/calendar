@@ -5,7 +5,7 @@ import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 import { STORE_NAMES } from '@/lib/permissions';
 import { getOpeningHoursWarning } from '@/lib/storeHours';
 import { addDays } from '@/lib/eventDates';
-import { checkNewDates, firstGroupName, nextGroupName, groupOf, NEW_DATES_MAX, NEW_GROUP_MAX_LENGTH } from '@/lib/prerelease';
+import { checkNewDates, firstGroupName, nextGroupName, groupOf, NEW_DATES_MAX, NEW_GROUP_MAX_LENGTH, PRICE_MAX } from '@/lib/prerelease';
 import s from './PrereleaseNewDates.module.css';
 
 // Új prerelease időpontok egyszerre, csoportonként (pl. „1. hétvége”: szombat és vasárnap; „2. hétvége”: …). A felhasználó
@@ -17,7 +17,7 @@ const DEFAULT_MAX = 20;
 
 export default function PrereleaseNewDates({ open, onClose, city, stores, existing, now, messageApi, onCreated }) {
   const used = [...new Set(existing.map(groupOf).filter(Boolean))];
-  const fresh = () => ({ name: 'Pokémon Prerelease', description: '', groups: [{ name: firstGroupName(used), dates: [{ date: '', time: EMPTY_TIME, store: stores[0], max: DEFAULT_MAX }] }] });
+  const fresh = () => ({ name: 'Pokémon Prerelease', description: '', groups: [{ name: firstGroupName(used), dates: [{ date: '', time: EMPTY_TIME, store: stores[0], max: DEFAULT_MAX, price: null }] }] });
   const [draft, setDraft] = useState(null);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -65,7 +65,7 @@ export default function PrereleaseNewDates({ open, onClose, city, stores, existi
   };
 
   return (
-    <Modal open={open} onCancel={onClose} width={760} mask={{ closable: false }} title="Új prerelease időpontok"
+    <Modal open={open} onCancel={onClose} width={900} mask={{ closable: false }} title="Új prerelease időpontok"
       footer={[
         <Button key="megse" size="large" onClick={onClose}>Bezárás</Button>,
         <Button key="letrehoz" size="large" type="primary" loading={busy} disabled={!total} onClick={create} data-uj-letrehoz>{total > 1 ? `${total} időpont létrehozása` : 'Időpont létrehozása'}</Button>,
@@ -95,6 +95,7 @@ export default function PrereleaseNewDates({ open, onClose, city, stores, existi
                   <label className={s.field}><span>Kezdés</span><Input size="large" type="time" value={d.time} onChange={(e) => setDate(gi, di, { time: e.target.value })} status={error ? 'error' : undefined} data-uj-ido /></label>
                   <div className={s.field}><span>Bolt</span><Select size="large" aria-label={`Bolt: ${label}`} value={d.store} disabled={stores.length === 1} onChange={(v) => setDate(gi, di, { store: v })} options={stores.map(id => ({ value: id, label: STORE_NAMES[id] }))} /></div>
                   <label className={s.field}><span>Férőhely</span><InputNumber size="large" min={1} max={500} precision={0} value={d.max} onChange={(v) => setDate(gi, di, { max: v })} style={{ width: '100%' }} data-uj-ferohely /></label>
+                  <label className={s.field}><span>Ár (Ft)</span><InputNumber size="large" min={1} max={PRICE_MAX} precision={0} value={d.price} onChange={(v) => setDate(gi, di, { price: v })} placeholder="Nem kötelező" formatter={(v) => `${v ?? ''}`.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} parser={(v) => { const n = String(v || '').replace(/\D/g, ''); return n ? Number(n) : null; }} style={{ width: '100%' }} data-uj-ar /></label>
                   <Button size="large" type="text" icon={<DeleteOutlined />} onClick={() => removeDate(gi, di)} disabled={total === 1} aria-label={`Törlés: ${label}`} className={s.remove} data-uj-torol />
                   {error && <em role="alert">{error}</em>}
                   {hours && <p className={s.warn}>{hours}</p>}

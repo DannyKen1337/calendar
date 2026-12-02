@@ -1,9 +1,10 @@
 // A saját gépen futó tesztkörnyezet (asztali indító: TEST_ENV=1 és TEST_LOCAL=1): belépés nélkül nem az élő oldalra,
 // hanem a teszt-belépőre visz (?vissza= a kért címmel), és belépés után oda tér vissza. Az API továbbra is 401.
-// A vissza-cím csak saját útvonal lehet (más oldalra nem irányít).
+// A vissza-cím csak saját útvonal lehet (más oldalra nem irányít). Teszt postafiók: a levelek a /teszt-posta oldalra kerülnek,
+// a prerelease megerősítő gombja onnan végigpróbálható.
 import bcrypt from 'bcryptjs';
 import { ObjectId } from 'mongodb';
-import { openDb, browser, page, ok, summary, wait, BASE } from './lib.mjs';
+import { openDb, browser, page, ok, summary, wait, SHOTS, BASE } from './lib.mjs';
 
 const { client, db: live } = await openDb();
 const test = client.db('TavernTeszt');
@@ -32,6 +33,36 @@ try {
   await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle2', timeout: 120000 }), p.keyboard.press('Enter')]);
   await wait(800);
   ok(new URL(p.url()).pathname === '/', `belépés után vissza a weboldalra (${p.url()})`);
+
+  // teszt postafiók: prerelease jelentkezés → a megerősítő levél a /teszt-posta oldalon → a gombja megerősít
+  const d = new Date(); d.setDate(d.getDate() + 10);
+  const evId = String((await test.collection('tournaments').insertOne({ name: 'Posta próba', date: `${d.toLocaleDateString('sv-SE')}T10:30`, category: 'Pokémon TCG', store: 'debrecen', eventType: 'prerelease', max_players: 5, current_players: 0, queue_count: 0, is_open: true })).insertedId);
+  await p.goto(`${BASE}/pokemon/prerelease-debrecen`, { waitUntil: 'networkidle2', timeout: 240000 });
+  ok(!!(await p.$('a[data-teszt-posta-link][href="/teszt-posta"]')), 'minden teszt oldalon ott a „Teszt postafiók” link');
+  await p.click(`[data-idopont="${evId}"]`);
+  for (const [id, v] of [['lastName', 'Posta'], ['firstName', 'Piroska'], ['email', 'piroska@pelda.hu'], ['city', 'Debrecen']]) await p.type(`#pre-${id}`, v);
+  await p.click('[data-kuld]');
+  await p.waitForSelector('[data-megerosites-kell]', { timeout: 20000 }).catch(() => {});
+  ok(!!(await p.$('[data-megerosites-kell]')), 'a tesztben is kéri az e-mailes megerősítést');
+  await p.goto(`${BASE}/teszt-posta`, { waitUntil: 'networkidle2', timeout: 240000 });
+  await p.waitForSelector('[data-teszt-level]', { timeout: 20000 }).catch(() => {});
+  const first = await p.$eval('[data-teszt-level]', e => e.textContent).catch(() => '');
+  ok(/Erősítsd meg/.test(first) && first.includes('piroska@pelda.hu'), 'a levél a teszt postafiókban, a címzettel');
+  await p.click('[data-teszt-level]');
+  await p.waitForSelector('[data-teszt-posta] iframe', { timeout: 10000 });
+  await wait(600);
+  const frame = await (await p.$('[data-teszt-posta] iframe')).contentFrame();
+  const popup = new Promise(res => b.once('targetcreated', t => res(t)));
+  await (await frame.$('a[href*="/pokemon/megerosites"]')).click();
+  const cp = await (await Promise.race([popup, wait(10000)]))?.page();
+  await cp?.waitForSelector('[data-megerosites="done"]', { timeout: 60000 }).catch(() => {});
+  ok(!!(await cp?.$('[data-megerosites="done"]')) && !(await test.collection('registrations').findOne({ email: 'piroska@pelda.hu' })).pending, 'a levél gombja megerősíti a jelentkezést');
+  await cp?.close();
+  await p.bringToFront();
+  await p.waitForFunction(() => document.querySelectorAll('[data-teszt-level]').length === 2, { timeout: 15000 }).catch(() => {});
+  await p.screenshot({ path: `${SHOTS}teszt-posta.jpg`, quality: 70 });
+  ok((await p.$$('[data-teszt-level]')).length === 2 && !(await live.collection('test_mails').countDocuments()), 'a második levél (a lemondó kóddal) magától megjelenik; az élő adatbázisba semmi nem kerül');
+  ok((await raw('/api/test-env/posta')).status === 401, 'belépés nélkül a postafiók nem olvasható');
 
   // idegen vissza-cím: nem visz el a saját oldalról
   const q = await page(await b.createBrowserContext(), null, 402, 874); // új, belépés nélküli böngészőprofil

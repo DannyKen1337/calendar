@@ -38,6 +38,8 @@ export const AdminModals = ({ app: v, prerelease = false }) => {
   const formCategory = Form.useWatch('category', v.eventForm);
   // Pokémon prerelease-nél nincs decklist, külső link és kötetlen létszám (a szerver is így menti: applyPrerelease)
   const isPre = isPokemonPrerelease({ eventType: Form.useWatch('eventType', v.eventForm), category: formCategory });
+  // prerelease: 15 percig foglalt, amíg a jelentkező az e-mailben meg nem erősíti
+  const pendingTag = (r) => (r.pending ? <Tag color="orange" style={{ margin: 0 }} data-nem-erositette>Még nem erősítette meg</Tag> : null);
   // Előbb az aktív jelentkezők, utána a várólista, mindkettő jelentkezési sorrendben
   const isActiveReg = (r) => r.status === 'Aktív' || r.status === 'Active';
   const currentAttendees = (v.registrations || [])
@@ -223,6 +225,7 @@ export const AdminModals = ({ app: v, prerelease = false }) => {
               return (
                 <>
                   <Form.Item name="max_players" label={isPre ? 'Férőhely' : 'Max Létszám'} extra={isPre ? undefined : '0 = kötetlen létszám (nincs jelentkezés)'}><Input type="number" min={isPre ? 1 : 0} placeholder={isOpenChecked ? 'Kötetlen létszám' : 'Alapértelmezett: 16'} disabled={isOpenChecked} /></Form.Item>
+                  <Form.Item name="price" hidden={!isPre} label="Ár (Ft, nem kötelező)" extra="Csak tájékoztatás, fizetni a boltban lehet."><Input type="number" inputMode="numeric" min={1} max={1000000} placeholder="Pl. 12000" /></Form.Item>
                   <Form.Item name="external_url" hidden={isPre} label="Külső jelentkezési link (Opcionális)"><Input placeholder="https://..." disabled={isOpenAttendance} /></Form.Item>
                 </>
               );
@@ -294,7 +297,7 @@ export const AdminModals = ({ app: v, prerelease = false }) => {
                     {fullData && record.email && <div style={{ color: '#9a8a8c', fontSize: 13 }}>{record.email}</div>}
                     {record.addedBy && <div style={{ color: '#6b7280', fontSize: 12 }}>Felvette: {record.addedBy}</div>}
                   </div>
-                  {statusTag(record.status)}
+                  <span className="flex flex-col items-end gap-1">{statusTag(record.status)}{pendingTag(record)}</span>
                 </div>
                 {attendedToggle(record)}
                 {showDecklist && decklistToggle(record)}
@@ -307,7 +310,7 @@ export const AdminModals = ({ app: v, prerelease = false }) => {
           { title: 'Felhasználónév / Teljes név', dataIndex: 'name', key: 'name', render: (_, record) => nameBlock(record) },
           // Az e-mail cím csak 2. szinten (személyes adatok joga); 1. szinten a szerver el sem küldi
           ...(fullData ? [{ title: 'E-mail', dataIndex: 'email', key: 'email', render: (text, record) => <div><span style={{ color: '#baaaac' }}>{text || '—'}</span>{record.addedBy && <div style={{ color: '#6b7280', fontSize: 12 }}>Felvette: {record.addedBy}</div>}</div> }] : []),
-          { title: 'Státusz', dataIndex: 'status', key: 'status', render: (st) => statusTag(st) },
+          { title: 'Státusz', dataIndex: 'status', key: 'status', render: (st, record) => <span className="flex flex-col items-start gap-1">{statusTag(st)}{pendingTag(record)}</span> },
           { title: 'Megjelent?', key: 'attended', render: (_, record) => attendedToggle(record) },
           ...(showDecklist ? [{ title: 'Decklist?', key: 'decklist', render: (_, record) => decklistToggle(record) }] : []),
           { title: 'Művelet', key: 'action', render: (_, record) => actionButtons(record) },

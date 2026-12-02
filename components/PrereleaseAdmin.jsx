@@ -6,7 +6,7 @@ import { InputNumber, Switch, Button } from 'antd';
 import { PlusOutlined, LinkOutlined, ExportOutlined } from '@ant-design/icons';
 import { STORE_NAMES } from '@/lib/permissions';
 import { isPokemonPrerelease } from '@/lib/eventTypes';
-import { PRERELEASE_CITIES, cityOfStore, cityPath, groupEvents } from '@/lib/prerelease';
+import { PRERELEASE_CITIES, cityOfStore, cityPath, formatFt, groupEvents } from '@/lib/prerelease';
 import PrereleaseNewDates from '@/components/PrereleaseNewDates';
 import { checkinPageUrl } from '@/components/calendar/shared';
 import s from './PrereleaseAdmin.module.css';
@@ -43,7 +43,7 @@ function DateRow({ e, app }) {
       </div>
       <div className={s.info}>
         <h3>{e.name}</h3>
-        <p>{String(e.date).slice(11, 16)}, {STORE_NAMES[e.store || 'debrecen']}</p>
+        <p>{String(e.date).slice(11, 16)}, {STORE_NAMES[e.store || 'debrecen']}{e.price ? `, ${formatFt(e.price)}` : ''}</p>
       </div>
       <div className={s.seats}>
         <p><b>{taken}</b> / {e.max_players || 0}{e.queue_count > 0 && <span> +{e.queue_count} várólistán</span>}</p>

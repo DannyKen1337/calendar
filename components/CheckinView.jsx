@@ -153,6 +153,7 @@ export default function CheckinView({ app, eventId }) {
             <div className="flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 <div style={{ color: '#f3ece3', fontWeight: 800, fontSize: 17, overflowWrap: 'anywhere' }}>{r.username || r.name}</div>
+                {r.pending && <div style={{ color: '#ffb86b', fontSize: 14, fontWeight: 700 }}>Még nem erősítette meg e-mailben</div>}
                 {r.username && r.name && r.name !== r.username && <div style={{ color: '#E0D6C8', fontSize: 14, overflowWrap: 'anywhere' }}>{r.name}</div>}
                 {!isActiveReg(r) && <Tag color="warning" style={{ marginTop: 4 }}>Várólista</Tag>}
               </div>

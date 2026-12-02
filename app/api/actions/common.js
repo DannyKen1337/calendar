@@ -8,6 +8,7 @@ import { isMailConfigured, sendMail, appUrl, escapeHtml, mailLayout, mailButton 
 import { sanitizeEventType, sanitizeReservedSeats, isPokemonPrerelease, RESERVED_SEATS_MAX } from '@/lib/eventTypes';
 import { effectiveAccess, getGroupsMap } from '@/lib/userAccess';
 import { hasFreeSeat } from '@/lib/seatHolds';
+import { validPrice, formatFt } from '@/lib/prerelease';
 import { getTavernDb } from '@/lib/mongodb';
 import { refreshPublic, TAG } from '@/lib/publicCache';
 
@@ -15,7 +16,7 @@ export const TEMP_PASSWORD_TTL_MS = 7 * 24 * 60 * 60 * 1000; // az ideiglenes je
 
 export const TOURNAMENT_EDIT_FIELDS = [
   'name', 'store', 'category', 'date', 'max_players', 'external_url',
-  'description', 'imageUrl', 'isExternalEvent', 'color', 'isFeatured', 'isOpenAttendance', 'eventType', 'decklistEnabled', 'reservedSeats', 'prereleaseGroup',
+  'description', 'imageUrl', 'isExternalEvent', 'color', 'isFeatured', 'isOpenAttendance', 'eventType', 'decklistEnabled', 'reservedSeats', 'prereleaseGroup', 'price',
 ];
 
 // Kötetlen létszámú esemény: nincs max. létszám, nincs jelentkezés, nincs külső jelentkezési link
@@ -57,6 +58,7 @@ export function typedTournamentField(key, value) {
     const n = Number(value);
     return Number.isFinite(n) ? Math.max(0, Math.min(10000, Math.round(n))) : undefined;
   }
+  if (key === 'price') return value == null || value === '' ? null : (validPrice(Number(value)) ? Number(value) : undefined);
   if (key === 'color') return value == null || value === '' ? '' : (typeof value === 'string' && SAFE_COLOR.test(value.trim()) ? value.trim() : undefined);
   return value; // eventType, decklistEnabled, reservedSeats: lent külön ellenőrizve
 }
@@ -127,7 +129,7 @@ export async function promoteFromQueue(db, tournamentId, request = null) {
   const promoted = [];
 
   for (let i = 0; i < 500; i++) {
-    const next = await registrations.findOne({ tournamentId: tId, status: { $nin: ['Aktív', 'Active'] } }, { sort: { date: 1 } });
+    const next = await registrations.findOne({ tournamentId: tId, status: { $nin: ['Aktív', 'Active'] }, pending: { $ne: true } }, { sort: { date: 1 } }); // csak megerősített jelentkezés léphet elő
     if (!next) break;
 
     const seat = await tournaments.findOneAndUpdate(
@@ -148,18 +150,23 @@ export async function promoteFromQueue(db, tournamentId, request = null) {
   return promoted;
 }
 
-// A prerelease sorának rendezése: ha a helyet egy közben lejárt helytartás (lib/seatHolds.js) fogta vissza, a sor eleje most bejut
+// A prerelease jelentkezések rendezése: a meg nem erősítettek törlése; ha a helyet egy közben lejárt helytartás (lib/seatHolds.js) fogta vissza, a sor eleje most bejut
 export async function settlePrereleases(request) {
   try {
     const db = await getTavernDb();
     const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' });
+    // a 15 percen belül meg nem erősített jelentkezések törlése (a hely a várólista elejéé)
+    const expired = await db.collection('registrations').find({ pending: true, confirmBy: { $lte: new Date() } }).limit(100).toArray();
+    let removed = 0;
+    for (const reg of expired) if (await removeRegistration(db, reg, request, { pending: true })) removed++;
+    if (removed) await addLog(db, 'Rendszer', 'PRERELEASE', `Törölve, mert nem erősítették meg időben: ${removed} jelentkezés`);
     const stuck = await db.collection('tournaments').find({ eventType: 'prerelease', date: { $gte: today }, queue_count: { $gt: 0 }, $expr: hasFreeSeat() }, { projection: { name: 1 } }).toArray();
     let moved = 0;
     for (const t of stuck) {
       const promoted = await promoteFromQueue(db, String(t._id), request);
       if (promoted.length) { moved += promoted.length; await addLog(db, 'Rendszer', 'VÁRÓLISTA', `Előléptetve (${t.name}): ${promoted.join(', ')}`); }
     }
-    if (moved) refreshPublic(TAG.naptar);
+    if (moved || removed) refreshPublic(TAG.naptar);
     return moved;
   } catch (err) {
     await logSystemError('prerelease várólista', err);
@@ -175,6 +182,19 @@ export async function sendPromotedMail(request, db, tournament, reg) {
     if (!token) {
       token = newCancelToken();
       await db.collection('registrations').updateOne({ _id: reg._id }, { $set: { cancelToken: token } });
+    }
+    if (isPokemonPrerelease(tournament)) {
+      // a prerelease-re két nyelven jelentkeznek
+      const pre = mailLayout('Bejutottál a prerelease-re! / You got a place!', `
+        <p>Kedves ${escapeHtml(reg.firstName || reg.name || '')}! / Dear ${escapeHtml(reg.firstName || reg.name || '')}!</p>
+        <p>Felszabadult egy hely, így a <b>várólistáról bejutottál</b>. A helyed biztos, nincs más teendőd.<br><i>A place freed up and you moved up from the waitlist. Your place is confirmed, there is nothing else to do.</i></p>
+        <p style="font-size:18px;color:#E5B15D"><b>${escapeHtml(tournament.name)}</b><br><span style="color:#baaaac">${escapeHtml(formatHuDate(tournament.date))}${validPrice(tournament.price) ? `, ${formatFt(tournament.price)}` : ''}</span></p>
+        <p>Ha mégsem tudsz jönni, iratkozz le, hogy a helyed másé lehessen. / If you can't come, please unregister so someone else can have your place.</p>
+        ${mailButton(cancelLink(request, token), 'Leiratkozás / Unregister')}
+      `);
+      await sendMail({ to: reg.email, subject: `Bejutottál / You got a place: ${tournament.name}`, html: pre });
+      await db.collection('registrations').updateOne({ _id: reg._id }, { $set: { promotedMailAt: new Date() } });
+      return;
     }
     const eventLink = `${appUrl(request)}/esemeny/${encodeURIComponent(String(tournament._id || tournament.id))}`;
     const html = mailLayout('Felkerültél a versenyre!', `
@@ -203,9 +223,10 @@ export async function addLog(db, adminName, action, details) {
 }
 
 // Jelentkezés törlése + számláló csökkentése + várólista előléptetés (leiratkozás és admin törlés közös része)
-export async function removeRegistration(db, reg, request = null) {
-  const deleted = await db.collection('registrations').deleteOne({ _id: reg._id });
-  if (deleted.deletedCount !== 1) return; // párhuzamos kérés már törölte
+// match: csak akkor törli, ha ez is igaz rá (pl. közben meg nem erősítette)
+export async function removeRegistration(db, reg, request = null, match = {}) {
+  const deleted = await db.collection('registrations').deleteOne({ _id: reg._id, ...match });
+  if (deleted.deletedCount !== 1) return false; // párhuzamos kérés már törölte
   const tId = String(reg.tournamentId);
   let tQuery;
   try { tQuery = { $or: [{ id: tId }, { _id: new ObjectId(tId) }] }; } catch { tQuery = { id: tId }; }
@@ -219,6 +240,7 @@ export async function removeRegistration(db, reg, request = null) {
     const promoted = await promoteFromQueue(db, tId, request);
     if (promoted.length > 0) await addLog(db, 'Rendszer', 'VÁRÓLISTA', `Előléptetve (${reg.tournamentName}): ${promoted.join(', ')}`);
   }
+  return true;
 }
 
 // Egy jelentkezés helyfoglalása (a naptár és a prerelease oldal közös része): ha van szabad hely, aktív, ha betelt,
