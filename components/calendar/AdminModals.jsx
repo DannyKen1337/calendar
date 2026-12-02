@@ -30,11 +30,14 @@ const ReliabilityTag = ({ stats }) => {
 
 // Az admin felület ablakai: esemény létrehozása / szerkesztése / másolása, saját jelszó, jelentkezők, Riftbound-jelentkezők,
 // feketelista. Az admin felület (components/AdminApp) használja.
-export const AdminModals = ({ app: v }) => {
+// prerelease: a Pokémon prerelease oldalról nyitva (a típus és a játék fix, nem látszik)
+export const AdminModals = ({ app: v, prerelease = false }) => {
   const [messageTo, setMessageTo] = useState(null); // üzenet egy jelentkezőnek (MessageModal)
   const fullData = !!v.messaging?.personalData; // 2. szint: az e-mail cím is látszik
   const manageableGames = Object.keys(GAME_CONFIG).filter(g => v.canManageGame(g));
   const formCategory = Form.useWatch('category', v.eventForm);
+  // Pokémon prerelease-nél nincs decklist, külső link és kötetlen létszám (a szerver is így menti: applyPrerelease)
+  const isPre = isPokemonPrerelease({ eventType: Form.useWatch('eventType', v.eventForm), category: formCategory });
   // Előbb az aktív jelentkezők, utána a várólista, mindkettő jelentkezési sorrendben
   const isActiveReg = (r) => r.status === 'Aktív' || r.status === 'Active';
   const currentAttendees = (v.registrations || [])
@@ -107,7 +110,7 @@ export const AdminModals = ({ app: v }) => {
   return (
     <div>
       
-      <Modal title={<span style={{ fontFamily: 'Georgia, serif', fontSize: '1.2rem' }}>{v.editingEventId ? "Esemény szerkesztése" : v.isCopyingEvent ? "Esemény másolása" : "Új Esemény Létrehozása"}</span>} open={v.isEventModalOpen} onCancel={() => v.setIsEventModalOpen(false)} onOk={() => v.eventForm.submit()} closeIcon={<CloseOutlined style={{ color: '#E5B15D' }} />} okText={v.editingEventId && v.editingSeries && v.seriesScope && v.seriesScope !== 'one' ? `Mentés (${v.editingSeries[v.seriesScope].length} alkalom)` : 'Mentés'} cancelText="Mégse" okButtonProps={{ style: { color: '#000', fontWeight: 'bold' } }}>
+      <Modal title={<span style={{ fontFamily: 'Georgia, serif', fontSize: '1.2rem' }}>{prerelease ? (v.editingEventId ? 'Prerelease szerkesztése' : 'Prerelease másolása') : v.editingEventId ? "Esemény szerkesztése" : v.isCopyingEvent ? "Esemény másolása" : "Új Esemény Létrehozása"}</span>} open={v.isEventModalOpen} onCancel={() => v.setIsEventModalOpen(false)} onOk={() => v.eventForm.submit()} closeIcon={<CloseOutlined style={{ color: '#E5B15D' }} />} okText={v.editingEventId && v.editingSeries && v.seriesScope && v.seriesScope !== 'one' ? `Mentés (${v.editingSeries[v.seriesScope].length} alkalom)` : 'Mentés'} cancelText="Mégse" okButtonProps={{ style: { color: '#000', fontWeight: 'bold' } }}>
         <Form form={v.eventForm} layout="vertical" onFinish={v.saveEvent} className="mt-4" onValuesChange={(changed, all) => {
           if (('category' in changed || 'store' in changed) && Array.isArray(all.hosts)) {
             const eligible = v.eligibleHosts(all.category, all.store);
@@ -140,7 +143,7 @@ export const AdminModals = ({ app: v }) => {
             </div>
           )}
           <Form.Item name="name" label="Esemény neve" rules={[{ required: true, message: 'Kötelező!' }]}><Input placeholder="Pl.: Nexus Night BO1" /></Form.Item>
-          <Form.Item name="eventType" label="Esemény típusa" initialValue="tournament" extra="A szett megjelenés, az expo, a különleges és a közösségi esemény feltűnőbb, saját megjelenést kap a naptárban. A közösségi esemény (pl. Pokeween) jelentkezés nélkül lefoglal megadott számú helyet. Ha nincs rá jelentkezés, pipáld be a „Kötetlen létszám” opciót.">
+          <Form.Item name="eventType" hidden={prerelease} label="Esemény típusa" initialValue="tournament" extra="A szett megjelenés, az expo, a különleges és a közösségi esemény feltűnőbb, saját megjelenést kap a naptárban. A közösségi esemény (pl. Pokeween) jelentkezés nélkül lefoglal megadott számú helyet. Ha nincs rá jelentkezés, pipáld be a „Kötetlen létszám” opciót.">
             {/* Pokémon prerelease csak a „Pokémon prerelease” joggal (a szerver is ellenőrzi: canManageEvent) */}
             <Select options={Object.entries(EVENT_TYPES).filter(([value]) => value !== 'prerelease' || v.canPrerelease || (formCategory && formCategory !== 'Pokémon TCG')).map(([value, t]) => ({ value, label: `${t.icon ? `${t.icon} ` : ''}${t.label}` }))} />
           </Form.Item>
@@ -148,19 +151,19 @@ export const AdminModals = ({ app: v }) => {
           <Form.Item noStyle shouldUpdate={(prev, cur) => prev.eventType !== cur.eventType || prev.category !== cur.category || prev.store !== cur.store}>
             {({ getFieldValue }) => isPokemonPrerelease({ eventType: getFieldValue('eventType'), category: getFieldValue('category') }) ? (
               <Form.Item name="prereleaseGroup" label="Csoport (nem kötelező)" data-prerelease-csoport
-                extra={`A jelentkezés a www.tavern.hu${prereleasePath({ store: getFieldValue('store') })} oldalon van, a naptárban nem lehet rá jelentkezni. Az azonos csoportú időpontokból (pl. „1. hétvége”) csak egyet választhat egy ember, ha ez a Továbbiak › Pokémon prerelease oldalon be van kapcsolva.`}>
+                extra={prerelease ? 'Az azonos csoportú időpontokból csak egyet választhat egy ember, ha a szabály be van kapcsolva.' : `A jelentkezés a www.tavern.hu${prereleasePath({ store: getFieldValue('store') })} oldalon van, a naptárban nem lehet rá jelentkezni. Az azonos csoportú időpontokból (pl. „1. hétvége”) csak egyet választhat egy ember, ha ez a Továbbiak › Pokémon prerelease oldalon be van kapcsolva.`}>
                 <Input maxLength={40} placeholder="Pl. 1. hétvége / Option 1" />
               </Form.Item>
             ) : null}
           </Form.Item>
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className={prerelease ? undefined : 'grid grid-cols-2 gap-4'}>
             <Form.Item name="store" label="Helyszín" rules={[{ required: true, message: 'Kérlek válassz boltot!' }]}>
               <Select placeholder="Válassz boltot..." allowClear>
                 {Object.values(STORES).filter(store => v.canManageStore(store.id)).map(store => (<Select.Option key={store.id} value={store.id}>{store.name}</Select.Option>))}
               </Select>
             </Form.Item>
-            <Form.Item name="category" label="Kategória (Játék)" rules={[{ required: true, message: 'Kérlek válassz játékot!' }]}>
+            <Form.Item name="category" hidden={prerelease} label="Kategória (Játék)" rules={[{ required: true, message: 'Kérlek válassz játékot!' }]}>
               <Select placeholder="Válassz játékot..." allowClear>
                 {manageableGames.map(game => (<Select.Option key={game} value={game}>{game}</Select.Option>))}
               </Select>
@@ -209,7 +212,7 @@ export const AdminModals = ({ app: v }) => {
                 <Input type="number" min={1} max={500} inputMode="numeric" placeholder="Pl. 30" />
               </Form.Item>
             ) : (
-          <Form.Item name="isOpenAttendance" valuePropName="checked" extra="Nincs maximum létszám és nem lehet jelentkezni: az esemény csak tájékoztatásul jelenik meg a naptárban."><Checkbox>Kötetlen létszám (nincs jelentkezés)</Checkbox></Form.Item>
+          <Form.Item name="isOpenAttendance" hidden={isPre} valuePropName="checked" extra="Nincs maximum létszám és nem lehet jelentkezni: az esemény csak tájékoztatásul jelenik meg a naptárban."><Checkbox>Kötetlen létszám (nincs jelentkezés)</Checkbox></Form.Item>
             )}
           </Form.Item>
           <Form.Item noStyle shouldUpdate={(prev, cur) => prev.isOpenAttendance !== cur.isOpenAttendance || prev.max_players !== cur.max_players || prev.eventType !== cur.eventType}>
@@ -219,15 +222,15 @@ export const AdminModals = ({ app: v }) => {
               const isOpenAttendance = resolveAttendance(getFieldValue('max_players'), isOpenChecked).isOpenAttendance;
               return (
                 <>
-                  <Form.Item name="max_players" label="Max Létszám" extra="0 = kötetlen létszám (nincs jelentkezés)"><Input type="number" min={0} placeholder={isOpenChecked ? 'Kötetlen létszám' : 'Alapértelmezett: 16'} disabled={isOpenChecked} /></Form.Item>
-                  <Form.Item name="external_url" label="Külső jelentkezési link (Opcionális)"><Input placeholder="https://..." disabled={isOpenAttendance} /></Form.Item>
+                  <Form.Item name="max_players" label={isPre ? 'Férőhely' : 'Max Létszám'} extra={isPre ? undefined : '0 = kötetlen létszám (nincs jelentkezés)'}><Input type="number" min={isPre ? 1 : 0} placeholder={isOpenChecked ? 'Kötetlen létszám' : 'Alapértelmezett: 16'} disabled={isOpenChecked} /></Form.Item>
+                  <Form.Item name="external_url" hidden={isPre} label="Külső jelentkezési link (Opcionális)"><Input placeholder="https://..." disabled={isOpenAttendance} /></Form.Item>
                 </>
               );
             }}
           </Form.Item>
           <Form.Item name="description" label="Leírás (Opcionális)"><Input.TextArea rows={4} placeholder="További részletek a versenyről..." /></Form.Item>
           <Form.Item name="isFeatured" valuePropName="checked" style={{ marginBottom: 8 }}><Checkbox>Kiemelt verseny/esemény</Checkbox></Form.Item>
-          <Form.Item name="decklistEnabled" valuePropName="checked" extra="A „Jelentkezők” ablakban és a mobilos check-inben jelölhető, ki adta le a decklistet."><Checkbox>Decklist leadás jelölése</Checkbox></Form.Item>
+          <Form.Item name="decklistEnabled" hidden={isPre} valuePropName="checked" extra="A „Jelentkezők” ablakban és a mobilos check-inben jelölhető, ki adta le a decklistet."><Checkbox>Decklist leadás jelölése</Checkbox></Form.Item>
         </Form>
       </Modal>
 

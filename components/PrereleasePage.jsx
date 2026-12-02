@@ -136,6 +136,9 @@ export default function PrereleasePage({ city, events = [], settings, maintenanc
       ? <Bi hu="A jelentkezés átmenetileg nem elérhető. Nézz vissza később!" en="Registration is temporarily unavailable. Please check back later." />
       : <Bi hu="Az oldal most nem tölthető be. Próbáld újra pár perc múlva." en="The page could not be loaded. Please try again in a few minutes." />}</p>);
   }
+  if (!settings.open) {
+    return shell(<p className={s.message} data-kikapcsolva><Bi hu="A prerelease jelentkezés most nincs nyitva. Nézz vissza később!" en="Prerelease registration is not open right now. Please check back later." /></p>);
+  }
   if (!events.length) {
     return shell(<p className={s.message} data-nincs-prerelease><Bi hu="Most nincs meghirdetett prerelease. Amint lesz új időpont, itt jelenik meg." en="No prerelease is announced right now. New dates will appear here." /></p>);
   }

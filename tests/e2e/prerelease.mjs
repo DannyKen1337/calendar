@@ -172,6 +172,8 @@ try {
 
   // --- admin: a szabály kézzel állítható ---
   const ad = await page(b, tok, 1280, 900);
+  const warns = [];
+  ad.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) warns.push(m.text().slice(0, 300)); });
   await ad.goto(`${BASE}/admin/prerelease`, { waitUntil: 'networkidle2', timeout: 240000 });
   await ad.waitForSelector('[data-pre-valaszto]', { timeout: 30000 }).catch(() => {});
   const choices = await ad.$$eval('[data-pre-valaszt]', els => els.map(e => e.dataset.preValaszt));
@@ -193,7 +195,7 @@ try {
   await ad.click('[data-pre-varos="debrecen"] [data-pre-mentes]');
   await wait(800);
   const st = await db.collection('settings').findOne({ _id: 'prerelease' });
-  ok(st?.cities?.debrecen?.maxChoices === 3 && st.cities.debrecen.onePerGroup === false && !st.cities.miskolc, 'a debreceni szabály mentve (3 időpont, csoport nélkül), a miskolci nem változott');
+  ok(st?.cities?.debrecen?.maxChoices === 3 && st.cities.debrecen.onePerGroup === false && !st.cities.miskolc && st.cities.debrecen.open === undefined, 'a debreceni szabály mentve (3 időpont, csoport nélkül), a miskolci nem változott');
   ok(!!(await db.collection('audit_logs').findOne({ action: 'PRERELEASE BEÁLLÍTÁS' })), 'naplózva');
   await ad.screenshot({ path: `${SHOTS}prerelease-admin.jpg`, quality: 60 });
   r = await api({ action: 'register', ...person(4), eventIds: [E1, E2, E3] }, '10.7.0.4');
@@ -211,17 +213,84 @@ try {
   ok(/Teszt/.test(await ad.$eval('.ant-modal', e => e.textContent).catch(() => '')), 'a jelentkezők ablaka itt is megnyílik');
   await ad.keyboard.press('Escape');
   await wait(600);
+  await ad.reload({ waitUntil: 'networkidle2' });
+  await ad.waitForSelector('[data-pre-uj]', { timeout: 30000 });
   await ad.click('[data-pre-uj]');
+  await ad.waitForSelector('[data-uj-idopontok]', { timeout: 15000 }).catch(() => {});
+  await wait(500);
+  const row = (id) => `[data-uj-sor="${id}"]`;
+  const setDate = (id, value) => ad.$eval(`${row(id)} [data-uj-datum]`, (i, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); }, value);
+  const dates = () => ad.$$eval('[data-uj-datum]', els => els.map(e => e.value));
+  const groupNames = () => ad.$$eval('[data-uj-csoportnev]', els => els.map(e => e.value));
+  ok((await ad.$eval('[data-uj-nev]', i => i.value)) === 'Pokémon Prerelease' && (await groupNames()).join() === '3. hétvége' && (await dates()).length === 1, `az „Új időpontok” ablaka előre kitöltve, a következő szabad csoportnévvel (${(await groupNames()).join()})`);
+  await ad.click('[data-uj-letrehoz]');
+  await wait(300);
+  ok(/Add meg a dátumot/.test(await ad.$eval('[data-uj-idopontok]', e => e.textContent)), 'dátum nélkül szól, melyik sort kell javítani');
+  await setDate('0-0', day(40));
+  await ad.click('[data-uj-meg]');
+  await ad.click('[data-uj-csoport-gomb]');
+  await wait(400);
+  ok((await dates()).join() === [day(40), day(41), day(47), day(48)].join() && (await groupNames()).join() === '3. hétvége,4. hétvége', `ajánlás: a következő nap, az új csoport egy héttel később (${(await dates()).join(', ')} | ${(await groupNames()).join(', ')})`);
+  await ad.click(`${row('1-1')} [data-uj-torol]`);
+  await wait(300);
+  await ad.screenshot({ path: `${SHOTS}prerelease-uj-idopontok.jpg`, quality: 75 });
+  ok(/3 időpont létrehozása/.test(await ad.$eval('[data-uj-letrehoz]', e => e.textContent)), 'a gomb megmondja, hány időpont jön létre');
+  await ad.click('[data-uj-letrehoz]');
+  await ad.waitForFunction(() => document.querySelectorAll('[data-pre-csoportnev="3. hétvége"] [data-pre-esemeny]').length === 2, { timeout: 20000 }).catch(() => {});
+  const made = await db.collection('tournaments').find({ prereleaseGroup: { $in: ['3. hétvége', '4. hétvége'] } }).sort({ date: 1 }).toArray();
+  ok(made.length === 3 && made.map(e => e.date).join() === [day(40), day(41), day(47)].map(x => `${x}T10:30`).join() && made.every(e => e.eventType === 'prerelease' && e.category === 'Pokémon TCG' && e.max_players === 20 && e.is_open === true && e.current_players === 0 && e.store === 'debrecen'), 'egy gombra 3 időpont két csoportban');
+  ok((await ad.$$('[data-pre-csoportnev="3. hétvége"] [data-pre-esemeny]')).length === 2 && (await ad.$$('[data-pre-csoportnev="4. hétvége"] [data-pre-esemeny]')).length === 1, 'a listában csoportonként látszanak');
+  const bulk = (t, groups, city = 'debrecen') => adm(t, { action: 'create', city, name: 'Tömeges', groups }).then(async x => ({ status: x.status, data: await x.json() }));
+  const one = (o, extra = {}) => ({ date: day(o), time: '10:30', store: 'debrecen', max: 10, ...extra });
+  const half = await bulk(tok, [{ name: 'X', dates: [one(60), one(40)] }]);
+  ok(half.status === 400 && half.data.errors['0-1'] && !(await db.collection('tournaments').findOne({ name: 'Tömeges' })), 'ha egy sor hibás (ott már van prerelease), egyik sem jön létre');
+  const deniedBulk = [(await bulk(without, [{ name: 'X', dates: [one(60)] }])).status, (await bulk(withRight, [{ name: 'X', dates: [one(60, { store: 'miskolc' })] }], 'miskolc')).status, (await bulk(withRight, [{ name: 'X', dates: [one(60, { store: 'miskolc' })] }])).status];
+  ok(deniedBulk.join() === '403,403,400' && !(await db.collection('tournaments').findOne({ name: 'Tömeges' })), `jog nélkül, más városba vagy más boltba nem lehet (${deniedBulk.join(', ')})`);
+  await p.goto(`${BASE}/pokemon/prerelease-debrecen`, { waitUntil: 'networkidle2' });
+  ok((await p.$$eval('[data-csoport]', els => els.map(e => e.dataset.csoport))).filter(x => /^[34]\. hétvége$/.test(x)).length === 2, 'az új csoportok rögtön a jelentkező oldalon vannak');
+  // szerkesztés a prerelease oldalról: a típus és a játék fix, nincs decklist, külső link és kötetlen létszám
+  const visible = (id) => ad.$eval(id, e => !!e.closest('.ant-form-item')?.offsetParent).catch(() => null);
+  await ad.bringToFront();
+  await ad.click(`[data-pre-esemeny="${E1}"] [data-pre-szerkeszt]`);
   await ad.waitForSelector('#prereleaseGroup', { timeout: 15000 }).catch(() => {});
-  ok(!!(await ad.$('#prereleaseGroup')) && (await ad.$eval('#name', i => i.value)) === 'Pokémon Prerelease', 'az „Új időpont” űrlapja előre kitöltve (Pokémon, Prerelease)');
+  await wait(500);
+  const seenFields = Object.fromEntries(await Promise.all(['eventType', 'category', 'decklistEnabled', 'external_url', 'isOpenAttendance', 'max_players', 'prereleaseGroup', 'store'].map(async id => [id, await visible(`#${id}`)])));
+  ok(['eventType', 'category', 'decklistEnabled', 'external_url', 'isOpenAttendance'].every(k => seenFields[k] === false) && ['max_players', 'prereleaseGroup', 'store'].every(k => seenFields[k] === true), `szerkesztéskor csak a prerelease mezői látszanak (${JSON.stringify(seenFields)})`);
+  await ad.screenshot({ path: `${SHOTS}prerelease-szerkesztes.jpg`, quality: 75 });
   await ad.keyboard.press('Escape');
   await wait(400);
+  const forced = [await act(tok, 'EDIT_TOURNAMENT', { id: E1, decklistEnabled: true, external_url: 'https://example.com/x', isExternalEvent: true }), await act(tok, 'EDIT_TOURNAMENT', { id: E1, isOpenAttendance: true }), await act(tok, 'EDIT_TOURNAMENT', { id: E1, max_players: 0 })];
+  const e1 = await db.collection('tournaments').findOne({ name: 'Prerelease szombat' });
+  ok(forced.join() === '200,400,400' && e1.decklistEnabled === false && !e1.external_url && !e1.isExternalEvent && !e1.isOpenAttendance && e1.max_players === 2, `a szerver sem ment decklistet, külső linket vagy kötetlen létszámot (${forced.join(', ')})`);
+
+  // az oldal ki- és bekapcsolása városonként
+  await ad.click('[data-pre-nyitva]');
+  await ad.waitForSelector('[data-pre-kikapcsolva]', { timeout: 15000 }).catch(() => {});
+  await p.goto(`${BASE}/pokemon/prerelease-debrecen`, { waitUntil: 'networkidle2' });
+  const offHtml = await p.content();
+  ok(!!(await p.$('[data-kikapcsolva]')) && !(await p.$('[data-idopont]')) && !offHtml.includes('Prerelease vasárnap'), 'kikapcsolva az oldalon csak üzenet van, az időpontok és a nevek nem mennek ki');
+  ok((await api({ action: 'register', ...person(8), eventIds: [E2] }, '10.7.0.8')).data.code === 'OFF', 'kikapcsolva a szerver sem fogad jelentkezést');
+  await p.goto(`${BASE}/pokemon/prerelease-miskolc`, { waitUntil: 'networkidle2' });
+  ok(!!(await p.$('[data-idopont]')), 'a miskolci oldal közben működik');
+  ok((await adm(tok, { city: 'debrecen', maxChoices: 3, onePerGroup: false })).status === 200 && (await db.collection('settings').findOne({ _id: 'prerelease' })).cities.debrecen.open === false, 'a szabály mentése nem kapcsolja vissza');
+  ok((await adm(without, { city: 'debrecen', action: 'open', open: true })).status === 403, 'jog nélkül nem kapcsolható');
+  await ad.click('[data-pre-kikapcsolva] button');
+  await ad.waitForFunction(() => !document.querySelector('[data-pre-kikapcsolva]'), { timeout: 15000 }).catch(() => {});
+  await p.goto(`${BASE}/pokemon/prerelease-debrecen`, { waitUntil: 'networkidle2' });
+  ok(!!(await p.$('[data-idopont]')), 'visszakapcsolva újra ott vannak az időpontok');
+
   const adPhone = await page(b, tok, 402, 874);
   await adPhone.goto(`${BASE}/admin/prerelease?varos=debrecen`, { waitUntil: 'networkidle2' });
   await adPhone.waitForSelector('[data-pre-varos="debrecen"]', { timeout: 30000 }).catch(() => {});
   const small = await adPhone.$$eval('[data-prerelease-admin] button:not([role="switch"]), [data-prerelease-admin] a', els => els.filter(e => e.getBoundingClientRect().height < 44 && !e.closest('.ant-input-number')).map(e => e.textContent));
   ok(small.length === 0 && await adPhone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `az admin telefonon: minden gomb legalább 44 px, nincs vízszintes görgetés (${small.join(', ')})`);
   await adPhone.screenshot({ path: `${SHOTS}prerelease-admin-telefon.jpg`, quality: 70, fullPage: true });
+  await adPhone.click('[data-pre-uj]');
+  await adPhone.waitForSelector('[data-uj-idopontok]', { timeout: 15000 }).catch(() => {});
+  await wait(600);
+  const tiny = await adPhone.$$eval('.ant-modal button:not(.ant-modal-close), .ant-modal input:not([type="search"])', els => els.filter(e => e.offsetParent && !e.closest('.ant-input-number, .ant-select') && e.getBoundingClientRect().height < 40).map(e => e.outerHTML.slice(0, 80)));
+  ok(tiny.length === 0 && await adPhone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `az új időpontok ablaka telefonon is jó (${tiny.join(' | ')})`);
+  await adPhone.screenshot({ path: `${SHOTS}prerelease-uj-telefon.jpg`, quality: 75 });
   await adPhone.close();
   // az eseménynél a csoport menthető
   const add = await fetch(`${BASE}/api/actions`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: `tavern_session=${tok}` }, body: JSON.stringify({ actionType: 'ADD_TOURNAMENT', payload: { name: 'Új prerelease', category: 'Pokémon TCG', store: 'debrecen', date: `${day(30)}T10:00`, max_players: 20, eventType: 'prerelease', prereleaseGroup: '3. hétvége' } }) });
@@ -268,6 +337,7 @@ try {
   await g.waitForSelector('nav[aria-label="Gyors gombok"]', { timeout: 30000 });
   ok(!(await g.$('a[href="/admin/prerelease"]')), 'Pokémon játékjog nélkül a gomb sem látszik');
   await g.close();
+  ok(warns.length === 0, `az admin oldalon nincs konzolhiba ${warns[0] || ''}`);
   console.log('  böngészőhibák:', [...p.errs, ...ad.errs].join(' | ') || 'nincs');
 } finally {
   await b.close(); await smtp.close(); await client.close(); summary();

@@ -1,0 +1,25 @@
+/* Új prerelease időpontok ablaka (components/PrereleaseNewDates.jsx): csoportonként egy egyszínű doboz, benne soronként egy
+   időpont. Minden vezérlő legalább 44 px; telefonon a sor két oszlopba törik. Az ablak a body-ban van, ezért saját színek. */
+.form { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; color-scheme: dark; color: #f3ece3; font-size: 15px; }
+.form :global(.ant-btn), .form :global(.ant-input:not(textarea)), .form :global(.ant-select), .form :global(.ant-input-number) { min-height: 44px; }
+.form :global(.ant-btn) { font-weight: 700; }
+.form em { color: #ff9d96; font-style: normal; font-size: 14px; font-weight: 600; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > span { color: #b8aca7; font-size: 13px; font-weight: 700; }
+.group { display: flex; flex-direction: column; gap: 14px; min-width: 0; margin: 0; padding: 16px; border: 0; border-radius: 14px; background: #2a2022; animation: rise 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.4fr) 96px 44px; gap: 8px; align-items: end; animation: rise 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.row > em, .warn { grid-column: 1 / -1; }
+.warn { margin: 0; color: #ffd591; font-size: 14px; }
+.remove { width: 44px !important; }
+.add { align-self: flex-start; white-space: normal; height: auto !important; }
+.summary { margin: 0; padding: 12px 16px; border-radius: 10px; background: #4b1f22; color: #ffdcd9; font-weight: 600; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+  .group { padding: 12px; }
+  .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-bottom: 14px; border-bottom: 1px solid #3a2d30; }
+  .remove { justify-self: end; }
+  .row > :nth-child(3) { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .group, .row { animation: none; } }

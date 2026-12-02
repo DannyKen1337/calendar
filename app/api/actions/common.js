@@ -5,7 +5,7 @@ import { ObjectId } from 'mongodb';
 import { randomBytes } from 'crypto';
 import { canManageEvent } from '@/lib/permissions';
 import { isMailConfigured, sendMail, appUrl, escapeHtml, mailLayout, mailButton } from '@/lib/mailer';
-import { sanitizeEventType, sanitizeReservedSeats, RESERVED_SEATS_MAX } from '@/lib/eventTypes';
+import { sanitizeEventType, sanitizeReservedSeats, isPokemonPrerelease, RESERVED_SEATS_MAX } from '@/lib/eventTypes';
 import { effectiveAccess, getGroupsMap } from '@/lib/userAccess';
 
 export const TEMP_PASSWORD_TTL_MS = 7 * 24 * 60 * 60 * 1000; // az ideiglenes jelszó 7 napig érvényes
@@ -84,6 +84,15 @@ export function applyCommunity(doc, merged) {
   } else if (merged.reservedSeats != null) {
     doc.reservedSeats = null;
   }
+  return null;
+}
+
+// Pokémon prerelease: nincs decklist, külső jelentkezési link és kötetlen létszám (a saját oldalán lehet rá jelentkezni), a
+// férőhely kötelező. merged: az esemény mentés utáni állapota; doc: amit mentünk. Hiba: szöveg, különben null.
+export function applyPrerelease(doc, merged) {
+  if (!isPokemonPrerelease(merged)) return null;
+  if (!(Number(merged.max_players) >= 1)) return 'A prerelease-hez add meg, hány férőhely van (legalább 1).';
+  Object.assign(doc, { decklistEnabled: false, external_url: '', isExternalEvent: false, isOpenAttendance: false });
   return null;
 }
 

@@ -8,7 +8,7 @@ import { runCleanup } from '@/lib/cleanup';
 import { normalizeEventDate, budapestDateTime } from '@/lib/eventDates';
 import { SERIES_ID_RE, SERIES_FIELDS, seriesMembers } from '@/lib/series';
 import { rgnEventId } from '@/lib/rgn';
-import { applyOpenAttendance, pickTournamentFields, applyCommunity, sanitizeHosts, promoteFromQueue, addLog } from '../common';
+import { applyOpenAttendance, pickTournamentFields, applyCommunity, applyPrerelease, sanitizeHosts, promoteFromQueue, addLog } from '../common';
 
 export async function handle({ request, actionType, payload, session, db, getQuery, noPermission }) {
   // --- ESEMÉNYEK ---
@@ -19,6 +19,8 @@ export async function handle({ request, actionType, payload, session, db, getQue
     }
     const communityError = applyCommunity(doc, doc);
     if (communityError) return NextResponse.json({ error: communityError }, { status: 400 });
+    const prereleaseError = applyPrerelease(doc, doc);
+    if (prereleaseError) return NextResponse.json({ error: prereleaseError }, { status: 400 });
     // Az időpont mindig magyar helyi idő; a böngésző időzónája nem számít
     doc.date = normalizeEventDate(doc.date);
     if (!doc.date) return NextResponse.json({ error: 'Érvénytelen dátum vagy időpont.' }, { status: 400 });
@@ -53,6 +55,8 @@ export async function handle({ request, actionType, payload, session, db, getQue
     }
     const communityError = applyCommunity(updates, updatedEvent);
     if (communityError) return NextResponse.json({ error: communityError }, { status: 400 });
+    const prereleaseError = applyPrerelease(updates, updatedEvent);
+    if (prereleaseError) return NextResponse.json({ error: prereleaseError }, { status: 400 });
     if (rest.hosts !== undefined) updates.hosts = await sanitizeHosts(db, rest.hosts, updatedEvent);
     // Ha a Riftbound link másik eseményre mutat (vagy megszűnt), a korábbi jelentkezőlista már nem érvényes
     const linkChanged = updates.external_url !== undefined && rgnEventId(updates.external_url) !== rgnEventId(existingEvent.external_url);
@@ -114,7 +118,7 @@ export async function handle({ request, actionType, payload, session, db, getQue
       if (String(m._id) === anchorId) continue;
       const set = { ...changes, ...(time ? { date: `${String(m.date).slice(0, 10)}T${time}` } : {}) };
       const next = { ...m, ...set };
-      if (!canManageEvent(session, m) || !canManageEvent(session, next)) { skipped++; continue; }
+      if (!canManageEvent(session, m) || !canManageEvent(session, next) || applyPrerelease(set, next)) { skipped++; continue; }
       if (hostsChanged) set.hosts = await sanitizeHosts(db, allowed.hosts, next);
       await db.collection('tournaments').updateOne({ _id: m._id }, { $set: set });
       const promoted = await promoteFromQueue(db, String(m._id), request);

@@ -17,7 +17,7 @@ export default function PrereleaseAdminPage() {
     <AdminPage title="Pokémon prerelease">
       {app.contextHolder}
       <PrereleaseAdmin app={app} />
-      <AdminModals app={app} />
+      <AdminModals app={app} prerelease />
     </AdminPage>
   );
 }

@@ -70,6 +70,8 @@ async function handle(request) {
   const db = await getTavernDb();
   const global = await db.collection('settings').findOne({ _id: 'global_settings' });
   if (global?.isMaintenance) return err('A jelentkezés átmenetileg nem elérhető. Nézz vissza később!', 'Registration is temporarily unavailable. Please check back later.', 503);
+  const settings = citySettings(await db.collection('settings').findOne({ _id: SETTINGS_ID }), place);
+  if (!settings.open) return err('Ez a prerelease oldal most ki van kapcsolva.', 'This prerelease page is switched off right now.', 403, { code: 'OFF' });
   const email = String(body.email ?? '').trim().toLowerCase();
   if (!isValidEmail(email)) return err('Érvényes e-mail címet adj meg.', 'Please enter a valid email address.', 400, { field: 'email' });
   const ip = ipOf(request);
@@ -135,7 +137,6 @@ async function handle(request) {
   const mine = await db.collection('registrations').find({ email, tournamentId: { $in: upcomingIds } }, { projection: { tournamentId: 1 } }).toArray();
   const mineIds = new Set(mine.map(r => r.tournamentId));
   if (ids.some(id => mineIds.has(id))) return err('Erre az időpontra már jelentkeztél ezzel az e-mail címmel.', 'You have already registered for this date with this email.', 400, { field: 'events' });
-  const settings = citySettings(await db.collection('settings').findOne({ _id: SETTINGS_ID }), place);
   const rule = choiceError(chosen, settings, [...mineIds].map(id => byId.get(id)).filter(Boolean));
   if (rule) return json({ error: bi(rule.hu, rule.en), field: 'events' }, 400);
 
