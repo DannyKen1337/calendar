@@ -1,4 +1,5 @@
 "use client";
+import { isPokemonPrerelease } from '@/lib/eventTypes';
 import { useState } from 'react';
 import Link from 'next/link';
 import { ConfigProvider } from 'antd';
@@ -58,6 +59,9 @@ export default function EventPageClient({ eventId, initialEvent, maintenance = f
     action = <button type="button" className={s.primary} onClick={() => app.initiateJoin(evt)}>Tovább a jelentkezéshez</button>;
   } else if (isPast) {
     action = <p className={s.note}>Az esemény már lezajlott.</p>;
+  } else if (isPokemonPrerelease(evt)) {
+    // a prerelease-re csak a saját oldalán lehet jelentkezni (lib/prerelease.js)
+    action = <button type="button" className={s.primary} onClick={() => app.initiateJoin(evt)} data-prerelease-link>Prerelease oldal</button>;
   } else {
     action = (
       <>

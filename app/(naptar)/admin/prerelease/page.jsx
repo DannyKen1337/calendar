@@ -5,14 +5,14 @@ import { useLoaderGate } from '@/lib/loaderGate';
 import AdminPage, { AdminLoading } from '@/components/AdminPage';
 import PrereleaseAdmin from '@/components/PrereleaseAdmin';
 
-// Prerelease beállítások: a választási szabály és a közelgő prerelease időpontok (lib/prerelease.js)
+// Pokémon prerelease („Pokémon prerelease” jog): városonként a választási szabály és a közelgő prerelease időpontok (lib/prerelease.js)
 export default function PrereleaseAdminPage() {
   const app = useCalendar();
   const waiting = useLoaderGate(app.loading);
   if (waiting) return <AdminLoading name={app.userDisplayName} />;
-  if (app.userRole !== 'admin' && app.userRole !== 'owner') redirect('/admin');
+  if (app.userRole !== 'owner' && !(app.userRole === 'admin' && app.hasFeature('prerelease'))) redirect('/admin');
   return (
-    <AdminPage title="Prerelease" width="narrow">
+    <AdminPage title="Pokémon prerelease" width="narrow">
       {app.contextHolder}
       <PrereleaseAdmin />
     </AdminPage>

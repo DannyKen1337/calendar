@@ -21,10 +21,10 @@ await db.collection('preorder_products').insertOne({ name: 'Link teszt doboz', c
 const postId = String((await db.collection('website_posts_live').insertOne({ title: 'Link teszt hír', text: 'Szombaton verseny!', date: new Date(), published: true, createdAt: new Date() })).insertedId);
 const ownTok = await token(owner, 'LinkTulaj', 'owner');
 
-const PUBLIC = ['/', '/hirek', `/hirek/${postId}`, '/galeria', '/naptar', '/naptar?nezet=lista', '/elorendeles', '/asztalfoglalas', '/liga', '/liga/pokemon-liga',
+const PUBLIC = ['/', '/hirek', `/hirek/${postId}`, '/galeria', '/naptar', '/naptar?nezet=lista', '/elorendeles', '/asztalfoglalas', '/liga', '/liga/pokemon-liga', '/pokemon/prerelease-debrecen', '/pokemon/prerelease-miskolc',
   `/esemeny/${evIds[0]}`, `/esemeny/${evIds[1]}`, `/jelentkezes/${evIds[0]}`, '/embed', '/aszf', '/adatkezeles', '/impresszum'];
 const ADMIN = ['/admin', '/admin?lap=foglalasok', '/admin?lap=tovabbiak', '/admin/checkin', `/admin/checkin?id=${evIds[0]}`, '/admin/elorendeles', '/admin/felhasznalok',
-  '/admin/generator', '/admin/jatekosok', '/admin/levelek', '/admin/liga', '/admin/rendszer', '/admin/statisztika', '/admin/telitettseg', '/admin/uzenetek',
+  '/admin/generator', '/admin/jatekosok', '/admin/levelek', '/admin/liga', '/admin/prerelease', '/admin/rendszer', '/admin/statisztika', '/admin/telitettseg', '/admin/uzenetek',
   '/weblapteszt/admin', '/weblapteszt/elonezet'];
 // amit nem jár be: kijelentkezés, leiratkozás (tokennel), a Next belső fájljai (azokat mint erőforrást kéri le)
 const SKIP_PAGE = /^\/(api\/auth|leiratkozas|_next|_vercel)/;

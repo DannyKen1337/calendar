@@ -2,7 +2,8 @@
 import { Button, Tag, theme } from "antd";
 import { ShareAltOutlined } from "@ant-design/icons";
 import { getGameConfig } from '@/lib/gameConfig';
-import { getEventTypeConfig, isSpecialEvent } from '@/lib/eventTypes';
+import { getEventTypeConfig, isSpecialEvent, isPokemonPrerelease } from '@/lib/eventTypes';
+import { prereleasePath } from '@/lib/prerelease';
 
 export const tavernTheme = {
   algorithm: theme.darkAlgorithm,
@@ -38,7 +39,8 @@ export const getCategoryImage = (category) => {
 };
 
 
-export const registrationPageUrl = (evt) => `/jelentkezes/${encodeURIComponent(String(evt._id || evt.id))}`;
+// a Pokémon prerelease-nek saját jelentkező oldala van (lib/prerelease.js)
+export const registrationPageUrl = (evt) => (isPokemonPrerelease(evt) ? prereleasePath(evt) : `/jelentkezes/${encodeURIComponent(String(evt._id || evt.id))}`);
 export const checkinPageUrl = (evt) => `/admin/checkin?event=${encodeURIComponent(String(evt._id || evt.id))}`;
 
 export const eventShareUrl = (evt) => `${window.location.origin}/esemeny/${encodeURIComponent(String(evt._id || evt.id))}`;

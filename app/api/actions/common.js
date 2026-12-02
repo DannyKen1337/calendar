@@ -88,7 +88,7 @@ export function applyCommunity(doc, merged) {
 }
 
 // Az eseményt tartó szervezők (felhasználó-azonosítók). Csak létező admin / tulajdonos maradhat benne,
-// aki az esemény játékát és boltját kezelheti; a nem jogosultakat csendben kihagyjuk. Csak az adminok látják.
+// aki az esemény játékát és boltját kezelheti (a prerelease külön joga a tartásához nem kell); a nem jogosultakat csendben kihagyjuk. Csak az adminok látják.
 export async function sanitizeHosts(db, value, evt) {
   if (!Array.isArray(value)) return [];
   const ids = [...new Set(value.map(String))].filter(id => ObjectId.isValid(id) && id.length === 24).slice(0, 20);
@@ -97,7 +97,7 @@ export async function sanitizeHosts(db, value, evt) {
     .find({ _id: { $in: ids.map(id => new ObjectId(id)) }, role: { $in: ['admin', 'owner'] }, disabled: { $ne: true } }, { projection: { role: 1, allowedCategories: 1, allowedStores: 1, features: 1, groupIds: 1, accessMode: 1 } })
     .toArray();
   const groupsById = await getGroupsMap(db);
-  const eligible = new Set(users.filter(u => canManageEvent({ role: u.role, ...effectiveAccess(u, groupsById) }, evt)).map(u => String(u._id)));
+  const eligible = new Set(users.filter(u => canManageEvent({ role: u.role, ...effectiveAccess(u, groupsById) }, { category: evt.category, store: evt.store })).map(u => String(u._id)));
   return ids.filter(id => eligible.has(id));
 }
 

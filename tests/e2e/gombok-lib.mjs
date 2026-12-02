@@ -45,10 +45,10 @@ const ligaId = String((await db.collection('leagues').findOne({}))._id);
 await db.collection('league_players').insertMany(['Levente', 'Bianka', 'Ádám'].map(n => ({ leagueId: ligaId, nickname: n, eventIds: [], createdAt: new Date() })));
 export const ownTok = await token(owner, 'GombTulaj', 'owner');
 
-export const PUBLIC = ['/', '/hirek', `/hirek/${postId}`, '/galeria', '/naptar', '/naptar?nezet=lista', '/elorendeles', '/asztalfoglalas', '/liga', '/liga/pokemon-liga',
+export const PUBLIC = ['/', '/hirek', `/hirek/${postId}`, '/galeria', '/naptar', '/naptar?nezet=lista', '/elorendeles', '/asztalfoglalas', '/liga', '/liga/pokemon-liga', '/pokemon/prerelease-debrecen', '/pokemon/prerelease-miskolc',
   `/esemeny/${evIds[0]}`, `/jelentkezes/${evIds[0]}`, '/aszf'];
 export const ADMIN = ['/admin', '/admin?lap=foglalasok', '/admin?lap=tovabbiak', '/admin/checkin', '/admin/elorendeles', '/admin/felhasznalok', '/admin/generator',
-  '/admin/jatekosok', '/admin/levelek', '/admin/liga', '/admin/rendszer', '/admin/statisztika', '/admin/telitettseg', '/admin/uzenetek', '/weblapteszt/admin'];
+  '/admin/jatekosok', '/admin/levelek', '/admin/liga', '/admin/prerelease', '/admin/rendszer', '/admin/statisztika', '/admin/telitettseg', '/admin/uzenetek', '/weblapteszt/admin'];
 export const PHONE = ['/', '/naptar', '/admin'];
 // a fejlesztői szerver zaja, és a szándékosan megszakított módosító kérések következménye
 const NOISE = /Failed to fetch|NetworkError|net::ERR_FAILED|aborted|Load failed|ResizeObserver loop/i;

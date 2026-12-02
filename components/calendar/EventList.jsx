@@ -5,6 +5,7 @@ import { S } from '@/app/styles';
 import { getGameColor } from '@/lib/gameConfig';
 import { getEventTypeConfig, isSpecialEvent } from '@/lib/eventTypes';
 import { rgnEventId } from '@/lib/rgn';
+import { isPokemonPrerelease } from '@/lib/eventTypes';
 import { AttendeeNames, EventTypeTag, OtherStoreTag, defaultLogoUrl, getCategoryImage, specialVars } from './shared';
 
 const { Title, Text } = Typography;
@@ -14,8 +15,10 @@ export const EventList = ({ tournamentsData, app }) => {
   const { formatEventDate, initiateJoin, initiateUnsubscribe, setSelectedEventDetails, setIsEventDetailsModalOpen } = app;
   const renderCard = (evt) => {
       const isFull = evt.current_players >= evt.max_players;
+      const prerelease = isPokemonPrerelease(evt); // a naptárban nem lehet rá jelentkezni, csak a saját oldalára visz
       let btnText = "Csatlakozom!"; let btnType = "primary"; let btnIcon = <TeamOutlined />;
       if (evt.external_url) { btnText = "Tovább a weboldalra"; btnType = "default"; btnIcon = <LinkOutlined />; } 
+      else if (prerelease) { btnText = "Prerelease oldal"; btnType = "default"; btnIcon = <LinkOutlined />; }
       else if (isFull) { btnText = "Várólista"; btnType = "dashed"; btnIcon = <UsergroupAddOutlined />; }
       
       const eventColor = getGameColor(evt);
@@ -51,10 +54,10 @@ export const EventList = ({ tournamentsData, app }) => {
               </div>
               {!evt.isOpenAttendance && (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                  <Button type={btnType} icon={btnIcon} shape="round" size="large" disabled={!evt.is_open && !evt.external_url} onClick={() => initiateJoin(evt)} style={btnType === 'primary' ? S.primaryBtn : { background: '#2B1A1C', color: '#E0D6C8', borderColor: '#4A2E33' }}>
-                    {(!evt.is_open && !evt.external_url) ? "Lezárva" : btnText}
+                  <Button type={btnType} icon={btnIcon} shape="round" size="large" disabled={!evt.is_open && !evt.external_url && !prerelease} onClick={() => initiateJoin(evt)} style={btnType === 'primary' ? S.primaryBtn : { background: '#2B1A1C', color: '#E0D6C8', borderColor: '#4A2E33' }}>
+                    {(!evt.is_open && !evt.external_url && !prerelease) ? "Lezárva" : btnText}
                   </Button>
-                  {!evt.external_url && <Button type="link" danger size="small" onClick={() => initiateUnsubscribe(evt)}>Leiratkozás</Button>}
+                  {!evt.external_url && !prerelease && <Button type="link" danger size="small" onClick={() => initiateUnsubscribe(evt)}>Leiratkozás</Button>}
                 </div>
               )}
             </div>

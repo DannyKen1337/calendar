@@ -474,7 +474,7 @@ export default function AdminApp({ app, onShowChangelog, unseenCount }) {
       <div className={s.group}>
         {buttonRow(PlusOutlined, 'Új esemény', null, openNewEvent)}
         {linkRow(UnorderedListOutlined, 'Generátor', 'Ismétlődő események egyszerre', '/admin/generator')}
-        {app.canManageGame('Pokémon TCG') && linkRow(StarOutlined, 'Prerelease', 'Jelentkezési szabály, közelgő időpontok', '/admin/prerelease')}
+        {has('prerelease') && linkRow(StarOutlined, 'Pokémon prerelease', 'Jelentkezési szabály, közelgő időpontok', '/admin/prerelease')}
         {linkRow(MailOutlined, 'Üzenetek', unreadMessages > 0 ? `${unreadMessages} új válasz` : 'Jelentkezőknek és előrendelőknek', '/admin/uzenetek')}
         {Object.keys(GAME_CONFIG).some(g => app.canManageGame(g)) && linkRow(TeamOutlined, 'Játékosok', 'Játékos bázis játékonként', '/admin/jatekosok')}
         {has('mailbox') && linkRow(InboxOutlined, 'Beérkezett levelek', 'A rendszer postafiókja', '/admin/levelek')}

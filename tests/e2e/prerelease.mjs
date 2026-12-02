@@ -1,5 +1,6 @@
-// Prerelease oldal (2026-12-01, a felhasználó kérése; lib/prerelease.js): www.tavern.hu/prerelease, két nyelven. Az időpontok
-// a naptár „Prerelease” eseményei; a szabályt az admin állítja (legfeljebb N időpont, csoportonként egy). Jelentkezés több
+// Pokémon prerelease (2026-12-02, a felhasználó kérése; lib/prerelease.js): www.tavern.hu/pokemon/prerelease-debrecen és
+// …-miskolc, két nyelven. Az időpontok a naptár „Prerelease” típusú Pokémon eseményei, a város a boltból; szerkeszteni csak a
+// „Pokémon prerelease” joggal lehet; a szabályt az admin állítja (legfeljebb N időpont, csoportonként egy). Jelentkezés több
 // időpontra (betelt: várólista sorszámmal), közös két nyelvű levél lemondó kóddal és leiratkozó linkekkel; lejelentkezés
 // e-mail + kóddal; „Elfelejtettem a kódot”; lezárt időpontról nincs leiratkozás. A naptárból nem lehet rá jelentkezni.
 // Hamis SMTP (levelezős kör).
@@ -17,11 +18,12 @@ const E2 = await ins({ name: 'Prerelease vasárnap', date: `${day(11)}T10:00`, p
 const E3 = await ins({ name: 'Prerelease Tavern', date: `${day(17)}T10:00`, prereleaseGroup: '2. hétvége', store: 'debrecen', max_players: 1 });
 const E4 = await ins({ name: 'Prerelease extra', date: `${day(20)}T16:00` });
 const E5 = await ins({ name: 'Prerelease lezárt', date: `${day(18)}T10:00`, prereleaseGroup: '2. hétvége', is_open: false });
+const M1 = await ins({ name: 'Prerelease Miskolc', date: `${day(12)}T10:00`, store: 'miskolc' });
 const PAST = await ins({ name: 'Régi prerelease', date: `${day(-3)}T10:00` });
 await db.collection('tournaments').insertOne({ name: 'Sima verseny', category: 'Pokémon TCG', store: 'debrecen', date: `${day(5)}T17:00`, max_players: 10, current_players: 0, is_open: true });
 
 const api = async (body, ip = '10.7.0.1') => {
-  const r = await fetch(`${BASE}/api/prerelease`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip }, body: JSON.stringify(body) });
+  const r = await fetch(`${BASE}/api/prerelease`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip }, body: JSON.stringify({ place: 'debrecen', ...body }) });
   return { status: r.status, data: await r.json().catch(() => ({})) };
 };
 const person = (n) => ({ lastName: `Teszt${n}`, firstName: `Elek${n}`, email: `pre${n}@pelda.hu`, city: 'Debrecen' });
@@ -33,11 +35,12 @@ const b = await browser();
 try {
   // --- nyilvános oldal, telefonon ---
   const p = await page(b, null, 402, 874);
-  const res = await p.goto(`${BASE}/prerelease`, { waitUntil: 'networkidle2', timeout: 240000 });
+  const res = await p.goto(`${BASE}/pokemon/prerelease-debrecen`, { waitUntil: 'networkidle2', timeout: 240000 });
   const t = await p.evaluate(() => document.body.innerText);
   ok(res.status() === 200 && /Prerelease/.test(t) && /Nyisd ki elsőként az új szettet! \/ Open the new set first!/.test(t), 'az oldal betölt, két nyelven');
   const slots = await p.$$eval('[data-idopont]', els => els.map(e => e.dataset.idopont));
-  ok(slots.length === 5 && !slots.includes(PAST), `csak a közelgő prerelease időpontok (${slots.length}; a régi és a sima verseny nem)`);
+  ok(slots.length === 5 && !slots.includes(PAST), `csak a közelgő prerelease időpontok (${slots.length}; a régi, a miskolci és a sima verseny nem)`);
+  ok(!slots.includes(M1), 'a miskolci időpont nincs a debreceni oldalon');
   const rules = await p.$eval('[data-szabalyok]', e => e.textContent).catch(() => '');
   const groupTitles = await p.$$eval('[data-prerelease] h3', els => els.map(e => e.textContent));
   ok(/Legfeljebb 2 időpontot választhatsz/.test(rules) && /Csoportonként csak egy időpontot/.test(rules) && groupTitles.includes('1. hétvége') && groupTitles.includes('2. hétvége'), `a szabály kiírva (alapból 2 időpont, csoportonként egy), a csoportok címmel [${rules.slice(0, 120)} | ${groupTitles.join(', ')}]`);
@@ -58,7 +61,7 @@ try {
   ok(/biztos hely \/ place confirmed/.test(await p.$eval('[data-eredmeny]', e => e.textContent).catch(() => '')), 'jelentkezés a felületen: biztos hely mindkét időpontra');
   const r1 = await regsOf(v1.email);
   ok(r1.length === 2 && r1.every(r => r.city === 'Debrecen' && r.source === 'prerelease' && /^[A-HJ-NP-Z2-9]{8}$/.test(r.prereleaseCode) && r.prereleaseCode === r1[0].prereleaseCode), 'két jelentkezés, közös lemondó kóddal, a várossal');
-  const m1 = await mailTo(smtp, v1.email, /Prerelease – jelentkezés/);
+  const m1 = await mailTo(smtp, v1.email, /Prerelease Debrecen – jelentkezés/);
   ok(m1 && m1.text.includes(r1[0].prereleaseCode) && (m1.html.match(/\/leiratkozas\?token=/g) || []).length === 2 && /Biztos hely \/ Place confirmed/.test(m1.text), 'egy közös, két nyelvű levél: állapot, lemondó kód, időpontonként leiratkozó link');
 
   // --- szerver: a szabály ---
@@ -73,16 +76,49 @@ try {
   // várólista: E3-ban 1 hely van, az első vevő már elfoglalta
   r = await api({ action: 'register', ...person(2), eventIds: [E3] }, '10.7.0.2');
   ok(r.status === 200 && r.data.results[0].isQueue && r.data.results[0].queuePosition === 1, 'betelt időpont: várólista, 1. hely');
-  const m2 = await mailTo(smtp, 'pre2@pelda.hu', /Prerelease – jelentkezés/);
+  const m2 = await mailTo(smtp, 'pre2@pelda.hu', /Prerelease Debrecen – jelentkezés/);
   ok(/Várólista \/ Waitlist – 1\. a sorban \/ #1 in line/.test(m2?.text || ''), 'a levélben a várólista helye');
-  await p.goto(`${BASE}/prerelease`, { waitUntil: 'networkidle2' });
+  await p.goto(`${BASE}/pokemon/prerelease-debrecen`, { waitUntil: 'networkidle2' });
   ok((await p.$$eval(`[data-lista="${E3}"] [data-varolista-sorszam]`, els => els.map(e => e.textContent))).join() === 'Teszt2 E.', 'a „Ki jön?” listában a várólista sorszámmal, rövidített névvel');
 
   // a naptárból nem lehet rá jelentkezni
   const join = await fetch(`${BASE}/api/actions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actionType: 'JOIN_TOURNAMENT', payload: { tournamentId: E1, username: 'x1', name: 'X Y', email: 'x@pelda.hu' } }) }).then(x => x.json());
   ok(join.code === 'PRERELEASE', 'a naptár jelentkezése prerelease-re elutasít');
   const jp = await fetch(`${BASE}/jelentkezes/${E1}`, { redirect: 'manual' });
-  ok([307, 308].includes(jp.status) && /\/prerelease$/.test(jp.headers.get('location') || ''), 'a /jelentkezes/<id> a prerelease oldalra visz');
+  ok([307, 308].includes(jp.status) && /\/pokemon\/prerelease-debrecen$/.test(jp.headers.get('location') || ''), 'a /jelentkezes/<id> a prerelease oldalra visz');
+
+  // a miskolci oldal: csak a miskolci időpont; a debreceni oldalról miskolcira nem lehet jelentkezni
+  const mp = await page(b, null, 402, 874);
+  await mp.goto(`${BASE}/pokemon/prerelease-miskolc`, { waitUntil: 'networkidle2' });
+  ok((await mp.$$eval('[data-idopont]', els => els.map(e => e.dataset.idopont))).join() === M1 && /Prerelease Miskolc/.test(await mp.$eval('h1', e => e.textContent)), 'a miskolci oldalon csak a miskolci időpont');
+  ok((await api({ action: 'register', ...person(9), eventIds: [M1] }, '10.7.0.9')).status === 409 && (await api({ place: 'miskolc', action: 'register', ...person(9), eventIds: [M1] }, '10.7.0.9')).status === 200, 'miskolci időpontra csak a miskolci oldalról lehet jelentkezni');
+  ok((await api({ place: 'budapest', action: 'register', ...person(9), eventIds: [M1] }, '10.7.0.9')).status === 400 && (await fetch(`${BASE}/pokemon/prerelease-budapest`)).status === 404 && (await fetch(`${BASE}/prerelease`)).status === 404, 'ismeretlen város: nincs ilyen oldal');
+  // az esemény oldalán nincs jelentkezés és leiratkozás, csak a prerelease oldal gombja (lezártnál is)
+  for (const [id, city] of [[E1, 'debrecen'], [M1, 'miskolc'], [E5, 'debrecen']]) {
+    await mp.goto(`${BASE}/esemeny/${id}`, { waitUntil: 'networkidle2' });
+    const btns = await mp.$$eval('button', els => els.map(e => e.textContent.trim()));
+    ok(btns.includes('Prerelease oldal') && !btns.some(x => /^(Jelentkez|Leiratkoz)/.test(x)), `esemény oldal (${city}): csak „Prerelease oldal” gomb`);
+    await Promise.all([mp.waitForNavigation({ waitUntil: 'networkidle2' }), mp.click('[data-prerelease-link]')]);
+    ok(mp.url() === `${BASE}/pokemon/prerelease-${city}`, `a gomb a ${city} oldalra visz`);
+  }
+
+  // --- a külön jog ---
+  const mk = async (username, features) => token((await db.collection('users').insertOne({ username, email: `${username}@pelda.hu`, password: 'x', role: 'admin', features, allowedCategories: ['Pokémon TCG'], allowedStores: ['debrecen', 'jatekceh'], lastSeenChangelog: '9999' })).insertedId, username, 'admin');
+  const without = await mk('JogNelkul', []), withRight = await mk('JoggalVan', ['prerelease']);
+  const act = (t, actionType, payload) => fetch(`${BASE}/api/actions`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: `tavern_session=${t}` }, body: JSON.stringify({ actionType, payload }) }).then(x => x.status);
+  const adm = (t, body) => fetch(`${BASE}/api/admin-prerelease`, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Cookie: `tavern_session=${t}` }, ...(body && { body: JSON.stringify(body) }) });
+  const plain = String((await db.collection('tournaments').findOne({ name: 'Sima verseny' }))._id);
+  const denied = [
+    await act(without, 'EDIT_TOURNAMENT', { id: E1, name: 'Átírva' }), await act(without, 'TOGGLE_GATE', { tournamentId: E1, newState: false }), await act(without, 'DELETE_TOURNAMENT', { id: E1 }),
+    await act(without, 'EDIT_TOURNAMENT', { id: plain, eventType: 'prerelease' }), await act(without, 'ADD_TOURNAMENT', { name: 'Tiltott', category: 'Pokémon TCG', store: 'debrecen', date: `${day(31)}T10:00`, max_players: 5, eventType: 'prerelease' }),
+    (await adm(without)).status, (await adm(without, { city: 'debrecen', maxChoices: 9, onePerGroup: false })).status,
+  ];
+  ok(denied.every(x => x === 403) && (await db.collection('tournaments').findOne({ name: 'Prerelease szombat' }))?.is_open === true, `jog nélkül a Pokémon szervező sem szerkesztheti, zárhatja, törölheti, hozhatja létre (${denied.join(', ')})`);
+  ok(await act(without, 'EDIT_TOURNAMENT', { id: plain, description: 'mehet' }) === 200, 'a sima Pokémon versenyt jog nélkül is szerkesztheti');
+  ok(await act(withRight, 'EDIT_TOURNAMENT', { id: E1, description: 'Hozd a kedved!' }) === 200 && (await adm(withRight)).status === 200, 'a joggal szerkesztheti');
+  ok((await (await adm(withRight)).json()).cities.map(c => c.id).join() === 'debrecen' && (await adm(withRight, { city: 'miskolc', maxChoices: 5, onePerGroup: true })).status === 403, 'csak a saját boltja városát látja és állíthatja');
+  const seen = await (await fetch(`${BASE}/api/admin-data`, { headers: { Cookie: `tavern_session=${without}` } })).json();
+  ok(Array.isArray(seen.registrations) && !seen.registrations.some(x => String(x.tournamentId) === E3), 'jog nélkül a prerelease jelentkezőit sem látja');
 
   // --- lejelentkezés kóddal ---
   ok((await api({ action: 'unregister', email: v1.email, code: 'ROSSZKOD', eventIds: [E3] })).status === 403, 'hibás kóddal nem');
@@ -91,6 +127,8 @@ try {
   await wait(500);
   ok(['Aktív', 'Active'].includes((await db.collection('registrations').findOne({ email: 'pre2@pelda.hu', tournamentId: E3 }))?.status) && !!(await mailTo(smtp, 'pre2@pelda.hu', /Felkerültél/)), 'a várólistás előlépett, és levelet kapott');
   // felületen is
+  await mp.close();
+  await p.bringToFront();
   await p.click('[data-ful="unregister"]');
   await p.type('#pre-email', v1.email); await p.type('#pre-code', r1[0].prereleaseCode);
   await p.click(`[data-idopont="${E2}"]`);
@@ -117,23 +155,50 @@ try {
   const ad = await page(b, tok, 1280, 900);
   await ad.goto(`${BASE}/admin/prerelease`, { waitUntil: 'networkidle2', timeout: 240000 });
   await ad.waitForSelector('[data-pre-mentes]', { timeout: 30000 }).catch(() => {});
-  ok((await ad.$$('[data-pre-esemeny]')).length === 5, 'az adminban a közelgő prerelease időpontok');
-  const maxSel = (await ad.$('input[data-pre-max]')) ? 'input[data-pre-max]' : '[data-pre-max] input';
+  ok((await ad.$$('[data-pre-varos="debrecen"] [data-pre-esemeny]')).length === 5 && (await ad.$$('[data-pre-varos="miskolc"] [data-pre-esemeny]')).length === 1, 'az adminban városonként a közelgő időpontok');
+  const maxSel = (await ad.$('input[data-pre-max]')) ? '[data-pre-varos="debrecen"] input[data-pre-max]' : '[data-pre-varos="debrecen"] [data-pre-max] input';
   await ad.click(maxSel, { clickCount: 3 }); await ad.type(maxSel, '3');
-  await ad.click('[data-pre-csoport]');
-  await ad.click('[data-pre-mentes]');
+  await ad.click('[data-pre-varos="debrecen"] [data-pre-csoport]');
+  await ad.click('[data-pre-varos="debrecen"] [data-pre-mentes]');
   await wait(800);
   const st = await db.collection('settings').findOne({ _id: 'prerelease' });
-  ok(st?.maxChoices === 3 && st?.onePerGroup === false, 'a szabály mentve (3 időpont, csoport nélkül)');
+  ok(st?.cities?.debrecen?.maxChoices === 3 && st.cities.debrecen.onePerGroup === false && !st.cities.miskolc, 'a debreceni szabály mentve (3 időpont, csoport nélkül), a miskolci nem változott');
   ok(!!(await db.collection('audit_logs').findOne({ action: 'PRERELEASE BEÁLLÍTÁS' })), 'naplózva');
   await ad.screenshot({ path: `${SHOTS}prerelease-admin.jpg`, quality: 60 });
   r = await api({ action: 'register', ...person(4), eventIds: [E1, E2, E3] }, '10.7.0.4');
   ok(r.status === 200 && r.data.results.length === 3, 'az új szabállyal egy csoportból kettő és összesen három is mehet');
-  await p.goto(`${BASE}/prerelease`, { waitUntil: 'networkidle2' });
+  await p.goto(`${BASE}/pokemon/prerelease-debrecen`, { waitUntil: 'networkidle2' });
   ok(/Legfeljebb 3 időpontot/.test(await p.evaluate(() => document.body.innerText)), 'az oldalon is az új szabály látszik');
   // az eseménynél a csoport menthető
   const add = await fetch(`${BASE}/api/actions`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: `tavern_session=${tok}` }, body: JSON.stringify({ actionType: 'ADD_TOURNAMENT', payload: { name: 'Új prerelease', category: 'Pokémon TCG', store: 'debrecen', date: `${day(30)}T10:00`, max_players: 20, eventType: 'prerelease', prereleaseGroup: '3. hétvége' } }) });
   ok(add.status === 200 && (await db.collection('tournaments').findOne({ name: 'Új prerelease' }))?.prereleaseGroup === '3. hétvége', 'új prerelease esemény csoporttal menthető');
+  // eseményűrlap: Pokémonnál a „Prerelease” típus csak a joggal választható; ilyenkor van csoport mező a jó címmel
+  for (const [t, name, expected] of [[without, 'jog nélkül', false], [withRight, 'joggal', true]]) {
+    const f = await page(b, t, 1280, 900);
+    await f.goto(`${BASE}/admin`, { waitUntil: 'networkidle2' });
+    await f.waitForFunction(() => [...document.querySelectorAll('button')].some(x => /Új esemény/.test(x.textContent) && x.offsetParent), { timeout: 30000 }).catch(() => {});
+    await f.evaluate(() => [...document.querySelectorAll('button')].find(x => /Új esemény/.test(x.textContent) && x.offsetParent)?.click());
+    await f.waitForSelector('#eventType', { timeout: 15000 });
+    await wait(500);
+    const choose = async (id, re) => {
+      await f.click(`#${id}`);
+      await wait(400);
+      const texts = await f.$$eval('.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option', els => els.map(e => e.textContent));
+      await f.evaluate((src) => [...document.querySelectorAll('.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option')].find(e => new RegExp(src).test(e.textContent))?.click(), re.source);
+      await wait(400);
+      return texts;
+    };
+    await choose('category', /Pokémon/);
+    const types = await choose('eventType', expected ? /^Prerelease$/ : /^Verseny$/);
+    ok(types.includes('Verseny') && types.includes('Prerelease') === expected, `eseményűrlap ${name}: a Prerelease típus ${expected ? 'választható' : 'nem választható'} (${types.join(', ')})`);
+    ok(!!(await f.$('#prereleaseGroup')) === expected, `eseményűrlap ${name}: csoport mező ${expected ? 'van' : 'nincs'}`);
+    if (expected) await f.screenshot({ path: `${SHOTS}prerelease-urlap.jpg`, quality: 60 });
+    const pr = await page(b, t, 1280, 900);
+    await pr.goto(`${BASE}/admin?lap=tovabbiak`, { waitUntil: 'networkidle2' });
+    await wait(800);
+    ok(!!(await pr.$('a[href="/admin/prerelease"]')) === expected, `Továbbiak ${name}: a Pokémon prerelease menüpont ${expected ? 'látszik' : 'nem látszik'}`);
+    await pr.close(); await f.close();
+  }
   console.log('  böngészőhibák:', [...p.errs, ...ad.errs].join(' | ') || 'nincs');
 } finally {
   await b.close(); await smtp.close(); await client.close(); summary();

@@ -4,11 +4,11 @@ import { useRouter } from 'next/navigation';
 import { getGameTheme } from '@/lib/gameThemes';
 import { getGameConfig } from '@/lib/gameConfig';
 import { Field, ErrorSummary, SubmitButton, Success, ICONS } from '@/components/FormKit';
-import { groupEvents, choiceError } from '@/lib/prerelease';
+import { groupEvents, choiceError, PRERELEASE_CITIES } from '@/lib/prerelease';
 import base from './RegistrationPage.module.css';
 import s from './PrereleasePage.module.css';
 
-// Prerelease jelentkezés (www.tavern.hu/prerelease; lib/prerelease.js, app/api/prerelease). Két nyelven (magyar / angol),
+// Pokémon prerelease jelentkezés (www.tavern.hu/pokemon/prerelease-<város>; lib/prerelease.js, app/api/prerelease). Két nyelven (magyar / angol),
 // mint a régi pokemon-debrecen.vercel.app oldal. Két fül: jelentkezés (több időpont, a szabály az adminban állítható) és
 // lejelentkezés (e-mail + lemondó kód; a levélben leiratkozó link is van). Alul a „Ki jön?” lista, a várólista sorszámmal.
 const PRIVACY_URL = process.env.NEXT_PUBLIC_PRIVACY_URL || '/adatkezeles';
@@ -52,7 +52,7 @@ function Slot({ e, checked, onToggle, disabled, mode }) {
   );
 }
 
-export default function PrereleasePage({ events = [], settings, maintenance = false, loadError = false }) {
+export default function PrereleasePage({ city, events = [], settings, maintenance = false, loadError = false }) {
   const router = useRouter();
   const theme = getGameTheme('Pokémon TCG');
   const vars = { '--accent': theme.accent, '--accent-text': theme.accentText, '--panel': theme.panel, '--glow': theme.glow, background: theme.bg };
@@ -76,7 +76,7 @@ export default function PrereleasePage({ events = [], settings, maintenance = fa
     <header className={base.head}>
       <span className={base.logo}><img src={getGameConfig('Pokémon TCG').logo || '/jatekok/egyeb.png'} alt="Pokémon TCG" /></span>
       <p className={base.kicker}>Tavern · Pokémon TCG</p>
-      <h1 className={base.title}>Prerelease</h1>
+      <h1 className={base.title}>Prerelease {PRERELEASE_CITIES[city].name}</h1>
       <p className={base.when}>Nyisd ki elsőként az új szettet! / Open the new set first!</p>
     </header>
   );
@@ -115,7 +115,7 @@ export default function PrereleasePage({ events = [], settings, maintenance = fa
   ] : [];
 
   const call = async (payload) => {
-    const res = await fetch('/api/prerelease', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const res = await fetch('/api/prerelease', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, place: city }) });
     const data = await res.json().catch(() => null);
     return { ok: res.ok && data && !data.error, data };
   };

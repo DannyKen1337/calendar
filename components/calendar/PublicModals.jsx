@@ -1,4 +1,5 @@
 "use client";
+import { isPokemonPrerelease } from '@/lib/eventTypes';
 import { Typography, Button, Tag, Modal, Form, Input } from "antd";
 import { CloseOutlined, StarFilled } from "@ant-design/icons";
 import { getGameColor } from '@/lib/gameConfig';
@@ -22,7 +23,7 @@ export const PublicModals = ({ app }) => {
       <Modal title={<span style={{ fontSize: '1.4rem', fontFamily: 'Georgia, serif' }}>Esemény részletei</span>} open={isEventDetailsModalOpen} onCancel={() => setIsEventDetailsModalOpen(false)} closeIcon={<CloseOutlined style={{ color: '#E5B15D' }} />} footer={[
           <Button key="close" onClick={() => setIsEventDetailsModalOpen(false)}>Bezárás</Button>,
           selectedEventDetails ? <ShareEventButton key="share" evt={selectedEventDetails} messageApi={app.messageApi} /> : null,
-          selectedEventDetails?.isOpenAttendance ? null : selectedEventDetails?.external_url ? ( <Button key="ext" type="primary" style={{ color: '#000', fontWeight: 'bold' }} onClick={() => { window.open(selectedEventDetails.external_url, '_blank', 'noopener,noreferrer'); setIsEventDetailsModalOpen(false); }}>Tovább a weboldalra</Button> ) : ( <Button key="join" type="primary" style={{ color: '#000', fontWeight: 'bold' }} disabled={!selectedEventDetails?.is_open} onClick={() => initiateJoin(selectedEventDetails)}>{selectedEventDetails?.is_open ? 'Jelentkezés' : 'Lezárva'}</Button> )
+          selectedEventDetails?.isOpenAttendance ? null : selectedEventDetails?.external_url ? ( <Button key="ext" type="primary" style={{ color: '#000', fontWeight: 'bold' }} onClick={() => { window.open(selectedEventDetails.external_url, '_blank', 'noopener,noreferrer'); setIsEventDetailsModalOpen(false); }}>Tovább a weboldalra</Button> ) : isPokemonPrerelease(selectedEventDetails) ? ( <Button key="pre" type="primary" style={{ color: '#000', fontWeight: 'bold' }} onClick={() => initiateJoin(selectedEventDetails)} data-prerelease-link>Prerelease oldal</Button> ) : ( <Button key="join" type="primary" style={{ color: '#000', fontWeight: 'bold' }} disabled={!selectedEventDetails?.is_open} onClick={() => initiateJoin(selectedEventDetails)}>{selectedEventDetails?.is_open ? 'Jelentkezés' : 'Lezárva'}</Button> )
         ]}>
         {selectedEventDetails && (() => {
           const detailsTagColor = getGameColor(selectedEventDetails);
@@ -60,7 +61,7 @@ export const PublicModals = ({ app }) => {
             {selectedEventDetails.description && (
               <div className="bg-[#2B1A1C] p-4 rounded-xl border border-[#4A2E33] mt-4"><strong style={{ color: '#E5B15D' }}>Leírás:</strong><p style={{ whiteSpace: 'pre-wrap', marginTop: 8, color: '#baaaac' }}>{selectedEventDetails.description}</p></div>
             )}
-            {!selectedEventDetails.isOpenAttendance && !selectedEventDetails.external_url && (
+            {!selectedEventDetails.isOpenAttendance && !selectedEventDetails.external_url && !isPokemonPrerelease(selectedEventDetails) && (
               <div style={{ textAlign: 'center', marginTop: 10 }}>
                 <Button type="link" danger onClick={() => initiateUnsubscribe(selectedEventDetails)}>Már jelentkeztem, de le szeretnék iratkozni</Button>
               </div>

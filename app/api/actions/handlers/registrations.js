@@ -5,6 +5,8 @@ import { checkEmailDomain } from '@/lib/emailDomain';
 import { logSystemError } from '@/lib/systemLog';
 import { consumeRateLimit, isValidEmail } from '@/lib/rateLimit';
 import { canManageEvent } from '@/lib/permissions';
+import { isPokemonPrerelease } from '@/lib/eventTypes';
+import { prereleasePath } from '@/lib/prerelease';
 import { isMailConfigured } from '@/lib/mailer';
 import { normalizeUsername, queuePosition } from '@/lib/attendance';
 import { syncRgnEvent } from '@/lib/rgnSync';
@@ -52,8 +54,8 @@ export async function handle({ request, actionType, payload, session, db, getQue
       return NextResponse.json({ error: "Ehhez az eseményhez nincs jelentkezés (kötetlen létszám)." }, { status: 400 });
     }
     // a prerelease-re a saját oldalán lehet jelentkezni (ott érvényes a több időpontos szabály: lib/prerelease.js)
-    if (targetEvent.eventType === 'prerelease') {
-      return NextResponse.json({ error: 'Erre a prerelease-re a www.tavern.hu/prerelease oldalon lehet jelentkezni.', code: 'PRERELEASE' }, { status: 400 });
+    if (isPokemonPrerelease(targetEvent)) {
+      return NextResponse.json({ error: `Erre a prerelease-re a www.tavern.hu${prereleasePath(targetEvent)} oldalon lehet jelentkezni.`, code: 'PRERELEASE' }, { status: 400 });
     }
     const existing = await db.collection('registrations').findOne({ tournamentId: String(tournamentId), email: normalizedEmail });
     if (existing) return NextResponse.json({ error: "Már jelentkeztél erre az eseményre.", code: 'ALREADY_REGISTERED' }, { status: 400 });
@@ -140,8 +142,8 @@ export async function handle({ request, actionType, payload, session, db, getQue
     const reg = await db.collection('registrations').findOne({ cancelToken: token });
     if (!reg) return NextResponse.json({ error: 'Ez a link már nem érvényes (lehet, hogy már leiratkoztál).' }, { status: 404 });
     // lezárt prerelease-ről már nem lehet leiratkozni (a felhasználó kérése, a régi prerelease oldal szabálya)
-    const evt = await db.collection('tournaments').findOne(getQuery(reg.tournamentId), { projection: { eventType: 1, is_open: 1 } });
-    if (evt?.eventType === 'prerelease' && evt.is_open === false) return NextResponse.json({ error: 'A jelentkezés lezárult, erről a prerelease-ről már nem lehet leiratkozni. Ha nem tudsz jönni, írj nekünk.' }, { status: 409 });
+    const evt = await db.collection('tournaments').findOne(getQuery(reg.tournamentId), { projection: { eventType: 1, category: 1, is_open: 1 } });
+    if (isPokemonPrerelease(evt) && evt.is_open === false) return NextResponse.json({ error: 'A jelentkezés lezárult, erről a prerelease-ről már nem lehet leiratkozni. Ha nem tudsz jönni, írj nekünk.' }, { status: 409 });
     await removeRegistration(db, reg, request);
     return NextResponse.json({ success: true, tournamentName: reg.tournamentName });
   }

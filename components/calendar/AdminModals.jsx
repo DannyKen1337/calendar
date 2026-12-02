@@ -4,7 +4,8 @@ import { useState } from "react";
 import { CheckOutlined, StopOutlined, DeleteOutlined, CloseOutlined, EyeOutlined, MobileOutlined, WarningOutlined, MailOutlined } from "@ant-design/icons";
 import { resolveAttendance } from '@/lib/attendance';
 import { GAME_CONFIG } from '@/lib/gameConfig';
-import { EVENT_TYPES, showsDecklist } from '@/lib/eventTypes';
+import { EVENT_TYPES, showsDecklist, isPokemonPrerelease } from '@/lib/eventTypes';
+import { prereleasePath } from '@/lib/prerelease';
 import { findHostConflicts } from '@/lib/hostConflicts';
 import RgnAttendeesModal from '@/components/RgnAttendeesModal';
 import MessageModal from '@/components/MessageModal';
@@ -33,6 +34,7 @@ export const AdminModals = ({ app: v }) => {
   const [messageTo, setMessageTo] = useState(null); // üzenet egy jelentkezőnek (MessageModal)
   const fullData = !!v.messaging?.personalData; // 2. szint: az e-mail cím is látszik
   const manageableGames = Object.keys(GAME_CONFIG).filter(g => v.canManageGame(g));
+  const formCategory = Form.useWatch('category', v.eventForm);
   // Előbb az aktív jelentkezők, utána a várólista, mindkettő jelentkezési sorrendben
   const isActiveReg = (r) => r.status === 'Aktív' || r.status === 'Active';
   const currentAttendees = (v.registrations || [])
@@ -139,13 +141,14 @@ export const AdminModals = ({ app: v }) => {
           )}
           <Form.Item name="name" label="Esemény neve" rules={[{ required: true, message: 'Kötelező!' }]}><Input placeholder="Pl.: Nexus Night BO1" /></Form.Item>
           <Form.Item name="eventType" label="Esemény típusa" initialValue="tournament" extra="A szett megjelenés, az expo, a különleges és a közösségi esemény feltűnőbb, saját megjelenést kap a naptárban. A közösségi esemény (pl. Pokeween) jelentkezés nélkül lefoglal megadott számú helyet. Ha nincs rá jelentkezés, pipáld be a „Kötetlen létszám” opciót.">
-            <Select options={Object.entries(EVENT_TYPES).map(([value, t]) => ({ value, label: `${t.icon ? `${t.icon} ` : ''}${t.label}` }))} />
+            {/* Pokémon prerelease csak a „Pokémon prerelease” joggal (a szerver is ellenőrzi: canManageEvent) */}
+            <Select options={Object.entries(EVENT_TYPES).filter(([value]) => value !== 'prerelease' || v.hasFeature('prerelease') || (formCategory && formCategory !== 'Pokémon TCG')).map(([value, t]) => ({ value, label: `${t.icon ? `${t.icon} ` : ''}${t.label}` }))} />
           </Form.Item>
-          {/* Prerelease: a jelentkezés a /prerelease oldalon, több időpontra egyszerre; a csoportból (ha a szabály kéri) csak egy választható */}
-          <Form.Item noStyle shouldUpdate={(prev, cur) => prev.eventType !== cur.eventType}>
-            {({ getFieldValue }) => getFieldValue('eventType') === 'prerelease' ? (
+          {/* Pokémon prerelease: a jelentkezés a saját oldalán (lib/prerelease.js); a csoportból (ha a szabály kéri) csak egy választható */}
+          <Form.Item noStyle shouldUpdate={(prev, cur) => prev.eventType !== cur.eventType || prev.category !== cur.category || prev.store !== cur.store}>
+            {({ getFieldValue }) => isPokemonPrerelease({ eventType: getFieldValue('eventType'), category: getFieldValue('category') }) ? (
               <Form.Item name="prereleaseGroup" label="Csoport (nem kötelező)" data-prerelease-csoport
-                extra="A jelentkezés a www.tavern.hu/prerelease oldalon van. Az azonos csoportú időpontokból (pl. „1. hétvége”) csak egyet választhat egy ember, ha az Prerelease beállításokban ez be van kapcsolva.">
+                extra={`A jelentkezés a www.tavern.hu${prereleasePath({ store: getFieldValue('store') })} oldalon van, a naptárban nem lehet rá jelentkezni. Az azonos csoportú időpontokból (pl. „1. hétvége”) csak egyet választhat egy ember, ha ez a Továbbiak › Pokémon prerelease oldalon be van kapcsolva.`}>
                 <Input maxLength={40} placeholder="Pl. 1. hétvége / Option 1" />
               </Form.Item>
             ) : null}

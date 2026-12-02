@@ -7,20 +7,21 @@ import { logSystemError } from '@/lib/systemLog';
 import { isMailConfigured, sendMail, escapeHtml, mailLayout, mailButton, appUrl } from '@/lib/mailer';
 import { queuePosition } from '@/lib/attendance';
 import { STORE_NAMES } from '@/lib/permissions';
-import { choiceError, prereleaseSettings, newPrereleaseCode, normalizeCode, bi } from '@/lib/prerelease';
-import { upcomingPrereleases, SETTINGS_ID } from '@/lib/prereleaseData';
+import { choiceError, newPrereleaseCode, normalizeCode, bi, isCity, cityPath, PRERELEASE_CITIES } from '@/lib/prerelease';
+import { upcomingPrereleases, citySettings, SETTINGS_ID } from '@/lib/prereleaseData';
 import { seatRegistration, removeRegistration, newCancelToken, cancelLink, formatHuDate } from '@/app/api/actions/common';
 import { refreshPublic, TAG } from '@/lib/publicCache';
 
 export const dynamic = 'force-dynamic';
 
-// Prerelease jelentkezés (www.tavern.hu/prerelease, lib/prerelease.js). Műveletek:
+// Pokémon prerelease jelentkezés (www.tavern.hu/pokemon/prerelease-<város>, lib/prerelease.js). A place a város: minden
+// művelet csak annak az időpontjaira vonatkozik. Műveletek:
 // - register: vezetéknév, keresztnév, e-mail, város és a választott időpontok (a szabály: legfeljebb N, csoportonként egy –
 //   a már meglévő jelentkezésekkel együtt). Időpontonként ugyanaz a helyfoglalás, mint a naptárban (betelt: várólista).
 //   Egy közös, két nyelvű levél megy: az állapot (várólistán a hely), időpontonként leiratkozó link és a lemondó kód.
 // - unregister: e-mail + lemondó kód + időpontok. Lezárt (is_open: false) időpontról nem lehet leiratkozni.
 // - resend_code: a lemondó kód újraküldése (mindig ugyanaz a válasz, hogy ne derüljön ki, kinek van jelentkezése).
-// A lemondó kód e-mail címenként egy (a közelgő prerelease-ek jelentkezésein: prereleaseCode).
+// A lemondó kód városonként és e-mail címenként egy (a közelgő prerelease-ek jelentkezésein: prereleaseCode).
 const json = (data, status = 200) => NextResponse.json(data, { status });
 const err = (hu, en, status = 400, extra = {}) => json({ error: bi(hu, en), ...extra }, status);
 const clean = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
@@ -38,7 +39,7 @@ async function ensureCode(db, email, upcomingIds) {
 
 const eventLine = (e) => `<b>${escapeHtml(e.name)}</b><br><span style="color:#baaaac">${escapeHtml(formatHuDate(e.date))} · ${escapeHtml(STORE_NAMES[e.store || 'debrecen'] || 'Tavern')}</span>`;
 
-function registerMail(request, { firstName, results, code }) {
+function registerMail(request, { firstName, results, code, place }) {
   const items = results.map(r => `
     <li style="margin:0 0 14px">${eventLine(r.event)}<br>
       ${r.isQueue
@@ -46,17 +47,17 @@ function registerMail(request, { firstName, results, code }) {
         : '<b style="color:#52c41a">Biztos hely / Place confirmed</b>'}<br>
       <a href="${escapeHtml(cancelLink(request, r.cancelToken))}" style="color:#E5B15D">Leiratkozás erről az időpontról / Unregister from this date</a>
     </li>`).join('');
-  const html = mailLayout('Prerelease – jelentkezés / registration', `
+  const html = mailLayout(`Prerelease ${PRERELEASE_CITIES[place].name} – jelentkezés / registration`, `
     <p>Kedves ${escapeHtml(firstName)}! / Dear ${escapeHtml(firstName)}!</p>
     <p>Megkaptuk a jelentkezésed az alábbi időpontokra:<br><i>We have received your registration for these dates:</i></p>
     <ul style="padding-left:18px">${items}</ul>
     ${results.some(r => r.isQueue) ? '<p>Ha felszabadul egy hely, automatikusan előlépsz, és erről e-mailt kapsz.<br><i>If a place frees up, you move up automatically and we will email you.</i></p>' : ''}
     <p>Lemondó kódod / Your cancellation code: <b style="font-size:20px;letter-spacing:2px">${escapeHtml(code)}</b><br>
     <span style="color:#baaaac">A prerelease oldalon ezzel is leiratkozhatsz. / You can also unregister with it on the prerelease page.</span></p>
-    ${mailButton(`${appUrl(request)}/prerelease`, 'Prerelease oldal / page')}
+    ${mailButton(`${appUrl(request)}${cityPath(place)}`, 'Prerelease oldal / page')}
     <p style="color:#9a8a8c;font-size:13px">Lezárt időpontról már nem lehet leiratkozni. / You can't unregister from a closed date.</p>
   `);
-  return { subject: `Prerelease – jelentkezés / registration (${results.length})`, html };
+  return { subject: `Prerelease ${PRERELEASE_CITIES[place].name} – jelentkezés / registration`, html };
 }
 
 async function handle(request) {
@@ -64,13 +65,15 @@ async function handle(request) {
   if (!body || typeof body !== 'object') return err('Hiányzó adatok.', 'Missing data.');
   if (body.website) return json({ success: true, results: [] }); // robotcsapda
   const action = body.action;
+  const place = body.place;
+  if (!isCity(place)) return err('Ismeretlen prerelease oldal.', 'Unknown prerelease page.');
   const db = await getTavernDb();
   const global = await db.collection('settings').findOne({ _id: 'global_settings' });
   if (global?.isMaintenance) return err('A jelentkezés átmenetileg nem elérhető. Nézz vissza később!', 'Registration is temporarily unavailable. Please check back later.', 503);
   const email = String(body.email ?? '').trim().toLowerCase();
   if (!isValidEmail(email)) return err('Érvényes e-mail címet adj meg.', 'Please enter a valid email address.', 400, { field: 'email' });
   const ip = ipOf(request);
-  const events = await upcomingPrereleases(db);
+  const events = await upcomingPrereleases(db, place);
   const upcomingIds = events.map(e => String(e._id));
   const byId = new Map(events.map(e => [String(e._id), e]));
 
@@ -132,7 +135,7 @@ async function handle(request) {
   const mine = await db.collection('registrations').find({ email, tournamentId: { $in: upcomingIds } }, { projection: { tournamentId: 1 } }).toArray();
   const mineIds = new Set(mine.map(r => r.tournamentId));
   if (ids.some(id => mineIds.has(id))) return err('Erre az időpontra már jelentkeztél ezzel az e-mail címmel.', 'You have already registered for this date with this email.', 400, { field: 'events' });
-  const settings = prereleaseSettings(await db.collection('settings').findOne({ _id: SETTINGS_ID }));
+  const settings = citySettings(await db.collection('settings').findOne({ _id: SETTINGS_ID }), place);
   const rule = choiceError(chosen, settings, [...mineIds].map(id => byId.get(id)).filter(Boolean));
   if (rule) return json({ error: bi(rule.hu, rule.en), field: 'events' }, 400);
 
@@ -151,7 +154,7 @@ async function handle(request) {
   if (okResults.length) refreshPublic(TAG.naptar);
   let mailSent = false;
   if (okResults.length && isMailConfigured()) {
-    try { await sendMail({ to: email, ...registerMail(request, { firstName, results: okResults, code }) }); mailSent = true; } catch (e) { await logSystemError('prerelease mail', e); }
+    try { await sendMail({ to: email, ...registerMail(request, { firstName, results: okResults, code, place }) }); mailSent = true; } catch (e) { await logSystemError('prerelease mail', e); }
   }
   return json({ success: okResults.length > 0, mailSent, results: results.map(r => ({ id: r.id, name: r.event.name, date: r.event.date, isQueue: !!r.isQueue, queuePosition: r.queuePosition || null, ...(r.error && { error: r.error }) })) });
 }
