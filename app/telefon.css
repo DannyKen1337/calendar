@@ -1,0 +1,37 @@
+/* A nyilvános oldalak közös telefonos szabályai (mindkét fő layout betölti; az admin: admin/app.css) */
+html, body { background: #0f0b0c; }
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, label, summary, select, [role="button"], [role="tab"], .ant-card { touch-action: manipulation; }
+
+/* A folyó szöveg és a benne lévő linkek kijelölhetők maradnak; a gyerekelemes link kártya vagy gomb */
+@media (pointer: coarse) {
+  button, label, summary, [role="button"], [role="tab"], .ant-card, a:has(> *) { -webkit-user-select: none; user-select: none; }
+  button, summary, [role="button"], [role="tab"] { -webkit-touch-callout: none; }
+}
+
+/* components/InstallApp.jsx: nem CSS-modul, mert a főoldal és a naptár közös moduljával a naptár a főoldal teljes
+   stíluslapját (kb. 100 KB) is letöltené */
+/* A háromszoros osztálynév a weboldal gomb-alapstílusát (fooldal.module.css, .page button) írja felül */
+.tavern-app-button.tavern-app-button.tavern-app-button { align-self: center; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid rgba(229, 177, 93, 0.5); border-radius: 999px; background: transparent; color: #f3ece3; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.tavern-app-button.tavern-app-button.tavern-app-button:active { background: rgba(229, 177, 93, 0.12); }
+.tavern-app-button.tavern-app-button.tavern-app-button:focus-visible, .tavern-app-close.tavern-app-close.tavern-app-close:focus-visible { outline: 2px solid #e5b15d; outline-offset: 3px; }
+
+.tavern-app-dialog { width: min(440px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; border: 1px solid #4a3a3d; border-radius: 20px; background: #191314; color: #f3ece3; font-size: 16px; line-height: 1.5; }
+.tavern-app-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.tavern-app-body { padding: 24px 20px 20px; }
+.tavern-app-body h2 { margin: 0 0 8px; font-size: 22px; font-weight: 700; line-height: 1.25; color: #e5b15d; }
+.tavern-app-body p { margin: 0 0 20px; color: #cbbdb8; }
+.tavern-app-body ol { display: grid; gap: 16px; margin: 0 0 24px; padding: 0; list-style: none; counter-reset: lepes; }
+.tavern-app-body li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; counter-increment: lepes; }
+.tavern-app-body li::before { content: counter(lepes); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #2a2022; color: #e5b15d; font-weight: 700; }
+.tavern-app-body li > span { padding-top: 4px; }
+.tavern-app-body svg { display: inline-block; vertical-align: -4px; color: #e5b15d; }
+.tavern-app-close.tavern-app-close.tavern-app-close { width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: #e5b15d; color: #0f0b0c; font: inherit; font-weight: 700; cursor: pointer; }
+
+.tavern-app-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+.tavern-app-links a { display: inline-flex; align-items: center; min-height: 44px; color: #cbbdb8; font-weight: 600; text-decoration: none; }
+.tavern-app-links a:active { color: #e5b15d; }

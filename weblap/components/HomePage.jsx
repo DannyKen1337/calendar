@@ -24,6 +24,7 @@ import { getGameConfig, DEFAULT_GAME_LOGO } from '@/lib/gameConfig';
 import { navProps } from '@/weblap/lib/site';
 import { withBase, CALENDAR_PATHS } from '@/weblap/lib/basePath';
 import PreorderContact from '@/components/PreorderContact';
+import InstallApp from '@/components/InstallApp';
 import { LEGAL_PAGES } from '@/weblap/lib/legalPages';
 import s from '@/weblap/fooldal.module.css';
 
@@ -319,6 +320,7 @@ export default async function HomePage({ content, feed, previewBar = null, base 
           <div className={s.footAddr}>
             {stores.map(st => <span key={st.id}>{st.name}: {st.address}</span>)}
           </div>
+          <div className={s.footApp}><InstallApp /></div>
           <div className={s.footLast}>
             {/* a szerkesztőfelületre nem mutat nyilvános link (a szerkesztők a naptár adminjának „Weboldal” gombjával érik el) */}
             {contact.imprint && <span>{contact.imprint}</span>}

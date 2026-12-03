@@ -6,7 +6,23 @@
 export const BASE_PATH = '/weblapteszt';
 const UNDER_BASE = /^\/(admin|elonezet|brand|images|photos|rajz)(\/|\?|#|$)/;
 
-export const withBase = (path) => {
+// A mentett tartalom a PNG címét őrzi; a mellette lévő WebP ugyanaz a kép töredék méretben (scripts/weblap-webp.mjs)
+export const WEBP_IMAGES = [
+  '/brand/tavern-ceger.png',
+  '/photos/bolt-asztalok.png',
+  '/photos/csapat.png',
+  '/photos/jatekceh-logo-mono.png',
+  '/photos/jatekceh-logo.png',
+  '/photos/jatekceh_logo.png',
+  '/photos/klub-asztal.png',
+  '/photos/nexus-night-plakat.png',
+  '/photos/pakli-bontas.png',
+  '/photos/pokemon-30.png',
+  '/photos/verseny.png',
+];
+
+export const withBase = (original) => {
+  const path = WEBP_IMAGES.includes(original) ? original.replace(/\.png$/, '.webp') : original;
   if (!path.startsWith('/')) return path;
   return UNDER_BASE.test(path) ? `${BASE_PATH}${path}` : path;
 };

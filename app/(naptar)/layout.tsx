@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { Geist, Geist_Mono, Cinzel, Manrope } from "next/font/google";
 import "../globals.css";
+import "../telefon.css";
 import TestBadge from "@/components/TestBadge";
+import AppSetup from "@/components/AppSetup";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,7 +28,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Tavern Calendar",
   description: "A Tavern Debrecen, a Tavern Miskolc és a JátékCéh kártyajáték-eseményei egy helyen: Pokémon, Magic, Lorcana, One Piece és más versenyek. Nézd meg a naptárat és jelentkezz online!",
+  manifest: "/tavern.webmanifest",
+  appleWebApp: { capable: true, title: "Tavern Klub", statusBarStyle: "black" },
+  other: { "apple-mobile-web-app-capable": "yes" },
+  icons: { apple: "/tavern-icon-180.png" },
 };
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0f0b0c" };
 
 // Az oldalak kérésenként renderelődnek: a CSP nonce-a (proxy.js) minden kérésnél új, és a Next csak így tudja
 // ráírni a scriptjeire (egy előre legyártott oldal scriptjei nonce nélkül maradnának, és a böngésző letiltaná őket)
@@ -37,7 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="hu"
       className={`${geistSans.variable} ${geistMono.variable} ${cinzel.variable} ${manrope.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}<TestBadge /></body>
+      <body className="min-h-full flex flex-col">{children}<TestBadge /><AppSetup /></body>
     </html>
   );
 }

@@ -1,0 +1,23 @@
+{
+  "name": "Tavern",
+  "short_name": "Tavern Klub",
+  "description": "A Tavern Debrecen, a JátékCéh és a Tavern Miskolc eseményei, ligái és előrendelései",
+  "lang": "hu",
+  "id": "/naptar",
+  "start_url": "/naptar",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f0b0c",
+  "theme_color": "#0f0b0c",
+  "icons": [
+    { "src": "/tavern-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/tavern-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/tavern-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Naptár", "url": "/naptar" },
+    { "name": "Előrendelés", "url": "/elorendeles" },
+    { "name": "Ligák", "url": "/liga" },
+    { "name": "Hírek", "url": "/hirek" }
+  ]
+}

@@ -18,6 +18,7 @@ import { STORE_HOURS } from '@/lib/storeHours';
 import { dayOccupancy, eventDay } from '@/lib/occupancy';
 import EmbedBridge from '@/components/EmbedBridge';
 import BoosterLoading from '@/components/BoosterLoading';
+import InstallApp from '@/components/InstallApp';
 import s from './PublicCalendar.module.css';
 
 // Ugyanabban a városban lévő boltok: játékszűrésnél egymás minden eseménye látszik (halványan)
@@ -337,6 +338,7 @@ function PublicCalendarView({ app, embed, fixedStore }) {
           </section>
         )}
 
+        {!embed && <InstallApp links />}
       </div>
     </main>
     </ConfigProvider>

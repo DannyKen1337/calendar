@@ -85,7 +85,7 @@ export default function BoosterLoading({ loading }) {
         <div className={s.body}>
           <span className={s.sheen} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.logo} src="/weblapteszt/brand/tavern-ceger.png" alt="" width={1499} height={403} />
+          <img className={s.logo} src="/weblapteszt/brand/tavern-ceger.webp" alt="" width={1499} height={403} />
           <b className={s.packTitle}>Booster</b>
           <span className={s.packSub}>Eseménynaptár · heti kiadás</span>
           <span className={`${s.crimp} ${s.crimpBottom}`} />

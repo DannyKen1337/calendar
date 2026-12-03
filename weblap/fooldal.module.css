@@ -51,7 +51,7 @@
 }
 
 /* --- Fejléc --- */
-.nav { position: absolute; inset: 0 0 auto; z-index: 30; display: flex; justify-content: flex-end; align-items: center; gap: 1.75rem; padding: 1.1rem var(--margin); }
+.nav { position: absolute; inset: env(safe-area-inset-top) env(safe-area-inset-right) auto env(safe-area-inset-left); z-index: 30; display: flex; justify-content: flex-end; align-items: center; gap: 1.75rem; padding: 1.1rem var(--margin); }
 .navBrand { margin-right: auto; display: block; flex: none; width: 168px; line-height: 0; }
 .navBrand img { width: 100%; height: auto; }
 /* a menüpontok helye: annyi pont látszik, amennyi kifér (SiteNav méri), a többi a „Több” listában */
@@ -507,7 +507,7 @@ a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-
 .fb a:hover .round { transform: translateX(6px); }
 
 /* --- Lábléc: a név tömbökből --- */
-.footer { background: var(--bg); padding: 4rem var(--margin) 2rem; }
+.footer { background: var(--bg); padding: 4rem var(--margin) max(2rem, env(safe-area-inset-bottom)); }
 .footSign { display: block; width: min(560px, 90%); }
 .footSign img { display: block; width: 100%; height: auto; }
 .foot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); margin-top: 56px; font-size: var(--step-small); color: var(--muted); }
@@ -515,6 +515,8 @@ a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-
 .foot a:hover { color: var(--ink); }
 .footLinks { grid-column: 1 / 9; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem var(--gutter); align-content: start; }
 .footAddr { grid-column: 9 / 13; display: flex; flex-direction: column; gap: 0.6rem; }
+.footApp { grid-column: 1 / -1; }
+.footApp > button { margin-top: 2rem; }
 .footLast { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 3rem; }
 
 /* --- Naptárablak: a kattintás helyéről kinyíló aranykör, belőle felúszik az élő naptár --- */
@@ -655,7 +657,7 @@ a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-
 .albumPhotos img { display: block; width: 100%; height: auto; min-height: 120px; object-fit: cover; transition: transform 600ms var(--ease-soft), opacity 300ms ease; }
 .albumPhotos button:hover img { transform: scale(1.03); }
 .albumCaption { display: block; padding-top: 0.35rem; color: var(--muted); font-size: var(--step-small); }
-.lightbox { position: fixed; inset: 0; z-index: 120; display: grid; grid-template-rows: auto 1fr; background: rgba(10, 10, 10, 0.97); animation: lbIn 220ms ease; }
+.lightbox { position: fixed; inset: 0; z-index: 120; display: grid; grid-template-rows: auto 1fr; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: rgba(10, 10, 10, 0.97); animation: lbIn 220ms ease; }
 @keyframes lbIn { from { opacity: 0; } }
 .lightboxBar { display: flex; justify-content: space-between; align-items: center; padding: 12px var(--margin); color: var(--muted); font-size: var(--step-small); font-variant-numeric: tabular-nums; }
 .lightboxFig { margin: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; padding: 0 72px 24px; }
@@ -672,7 +674,7 @@ a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-
 /* --- Az előnézet sávja: arany, a képernyő alján, mindig látszik --- */
 .withPreview { padding-bottom: 88px; }
 .withPreview .hero { height: calc(100svh - 76px); }
-.previewBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 14px var(--margin); background: var(--gold); color: var(--on-gold); font-size: var(--step-body); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35); }
+.previewBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 14px var(--margin) max(14px, env(safe-area-inset-bottom)); background: var(--gold); color: var(--on-gold); font-size: var(--step-body); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35); }
 .previewBar b { text-transform: uppercase; letter-spacing: 0.06em; }
 .previewActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
 .previewActions a { color: var(--on-gold); font-weight: 600; }
@@ -754,6 +756,7 @@ a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-
   .footLinks { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
   .footAddr { grid-column: 1 / -1; margin-top: 2rem; }
   .calSheet { inset: 0; }
+  .calSheet, .tableSheet, .mapSheet { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .calBar span { display: none; }
   .mapSheet { width: 100%; height: 100%; }
   .mapHead { grid-template-columns: 1fr 48px; }
@@ -854,6 +857,6 @@ a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-
 /* a lábléc jogi linkjei (főoldal) és az aloldalak alja */
 .footLegal { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
 .footLegal a { display: inline-flex; align-items: center; min-height: 44px; }
-.subFoot { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 2rem var(--margin) 2.5rem; font-size: var(--step-small); color: var(--muted); }
+.subFoot { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 2rem var(--margin) max(2.5rem, env(safe-area-inset-bottom)); font-size: var(--step-small); color: var(--muted); }
 .subFoot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
 .subFoot a:hover { color: var(--ink); }

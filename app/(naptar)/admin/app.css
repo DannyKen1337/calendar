@@ -1,5 +1,7 @@
 /* Az admin web app szerű viselkedése telefonon. Csak az /admin oldalakon töltődik be (admin/layout.jsx). */
 html, body { background: #0f0b0c; }
+/* a fejléc és a fülsáv saját maga kezeli a biztonsági sávokat */
+html > body { padding: 0; }
 
 /* Az esemény ablaka (AdminApp: EventDialog): a jobb felső X kerek háttérrel, hogy a görgetett tartalom fölött is látszódjon */
 .ant-modal-root .ant-modal.esemeny-ablak .ant-modal-close { top: 10px; right: 10px; z-index: 3; width: 40px; height: 40px; border-radius: 999px; background: #2a2022; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }

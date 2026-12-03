@@ -919,7 +919,8 @@ export const LEGAL = {
      "Belépési süti (csak a szervezőknél): a bejelentkezés fenntartása, 14 napig.",
      "A szervezői felület „kapu” sütije (csak a szervezőknél): a felület elérése, 400 napig.",
      "„Friss adat” süti: jelentkezés vagy foglalás után 1 percig, hogy a naptár a friss adatot mutassa.",
-     "A böngészőben tárolt beállítások (localStorage, sessionStorage): a választott naptárnézet és bolt, a betöltőképernyő megjelenése. Ezek az Ön gépén maradnak, a weboldal nem küldi el őket."
+     "A böngészőben tárolt beállítások (localStorage, sessionStorage): a választott naptárnézet és bolt, a betöltőképernyő megjelenése, a telepítési ajánlat bezárása (30 napig). Ezek az Ön gépén maradnak, a weboldal nem küldi el őket.",
+     "A már megnyitott nyilvános oldalak, képek és a naptár adatainak másolata, hogy az oldal gyorsabban és internet nélkül is megnyíljon. Ez is az Ön gépén marad, legfeljebb 1 évig, és a böngésző beállításaiban bármikor törölhető."
     ]
    },
    {

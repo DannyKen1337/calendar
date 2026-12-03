@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
+import { withSerwist } from "@serwist/turbopack";
 
 // Az admin és a leiratkozás oldalt nem lehet idegen oldalba ágyazni (clickjacking ellen). A beágyazás szabályai
 // (frame-ancestors) a Content-Security-Policy részeként a proxy.js-ben vannak (lib/csp.js); ez a régi böngészőknek szól.
 const noFraming = [{ key: "X-Frame-Options", value: "DENY" }];
+
+const workerHeaders = [
+  { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+  { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+];
 
 const nextConfig: NextConfig = {
   // ne árulja el a válasz fejléce, milyen keretrendszer fut
@@ -44,6 +50,8 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
       },
+      { source: "/serwist/sw.js", headers: [...workerHeaders, { key: "Service-Worker-Allowed", value: "/" }] },
+      { source: "/admin-sw.js", headers: workerHeaders },
       { source: "/admin", headers: noFraming },
       { source: "/admin/:path*", headers: noFraming },
       { source: "/weblapteszt/admin", headers: noFraming },
@@ -52,4 +60,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);
