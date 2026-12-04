@@ -20,6 +20,8 @@ const background = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="5
   <rect width="512" height="512" fill="url(#g)"/></svg>`);
 
 const shield = await cleanShield();
+// az albumok kártyahátára, átlátszó háttérrel (weblap/album.module.css)
+await sharp(shield).webp({ quality: 88, alphaQuality: 95, effort: 6 }).toFile(`${root}public/weblapteszt/brand/pajzs.webp`);
 async function icon(file, size, shieldHeight) {
   const logo = await sharp(shield).resize({ height: shieldHeight, kernel: 'lanczos3' }).toBuffer();
   const full = await sharp(background).composite([{ input: logo }]).png().toBuffer();

@@ -1,6 +1,6 @@
 // Weboldal: a Galéria oldal (menüpont fent, telefonon is), albumok mappa-feltöltéssel (mappánként egy album, a névből dátum
 // és játék), előnézet, kirakás, játékszűrő, album oldala és nagyító. FAKE_IMGBB=1 szerverrel (a feltöltés 1,5 mp után sikerül).
-import { openDb, token, browser, page, ok, summary, wait, SHOTS, BASE } from './lib.mjs';
+import { openDb, token, browser, page, ok, summary, wait, settle, SHOTS, BASE } from './lib.mjs';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -35,6 +35,7 @@ try {
   // feltöltés mappából a szerkesztőfelületen
   const a = await page(b, editor);
   await a.goto(`${BASE}/weblapteszt/admin?lap=albums`, { waitUntil: 'networkidle2', timeout: 240000 });
+  await settle(a);
   await a.waitForSelector('[data-mappa] input[type=file]', { timeout: 120000 });
   const input = await a.$('[data-mappa] input[type=file]');
   ok(await input.evaluate(i => i.webkitdirectory), 'a „Mappa feltöltése” mappát választ');
@@ -139,6 +140,7 @@ try {
   await ph.screenshot({ path: `${SHOTS}galeria-telefon.jpg`, quality: 60 });
   await ph.evaluate(() => [...document.querySelectorAll('[data-album]')].find(x => /Pokeween/.test(x.textContent)).click());
   await ph.waitForSelector('[data-kep]');
+  await wait(900); // a borító átnövése közben a böngésző nem enged kattintani
   await ph.click('[data-kep]');
   await wait(300);
   const nav = await ph.$$eval('[data-nagyito] button', bs => bs.map(x => Math.round(x.getBoundingClientRect().height)));

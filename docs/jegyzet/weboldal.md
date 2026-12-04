@@ -26,3 +26,10 @@ A projektjegyzet (CLAUDE.md) része: a döntések és a működés részletei eh
 ## Beépített képek WebP-ben (2026-12-03)
 - A `public/weblapteszt` PNG fotói és a logó mellett ott a WebP párjuk (az élő főoldalon kb. 3,4 MB helyett kb. 0,7 MB). A mentett tartalom a PNG címét őrzi, a `withBase` (`weblap/lib/basePath.js`, `WEBP_IMAGES`) adja helyette a WebP-t. Új beépített PNG: a listába, majd `node scripts/weblap-webp.mjs`.
 - A naptár és a weboldal közös komponense ne használjon CSS-modult: a build összeolvasztja a főoldal stíluslapjával, és a naptár is letölti (kb. 100 KB). A közös stílus helye: `app/telefon.css`. Az `alkalmazas-offline` teszt figyeli.
+
+## Album oldal: cégértábla és kiosztott lapok (2026-12-04, a felhasználó kérése, taste + UI UX Pro Max skill)
+- Ok: a fejlécben a 900 px-es bélyegkép volt teljes szélességre húzva (pixeles), a képek pedig egyforma rácsban. A felhasználó kérése: kreatív elrendezés 10 képre, galéria animáció, felül az esemény neve a Tavern stílusában.
+- **Fejléc** (`weblap/components/AlbumSign.jsx`, `weblap/album.module.css`): gerendáról láncon lógó cégértábla, belendül, a néven egyszer végigfut a fény. A tábla a valódi Tavern-cégér felirat nélkül (`scripts/cegertabla.mjs` → `brand/cegertabla.webp`, telefonra a magas `cegertabla-magas.webp`). A név sorokra bontása és betűmérete a hosszából jön (`signLines`, `weblap/lib/albumLayout.js`; gépen legfeljebb 2, telefonon 3 sor).
+- **Elrendezés** (`albumBands`): 10 kép = nagy kép + két kisebb / öt lap legyezőben / záró páros; 1–9 képnél rövidül. Telefonon a legyező két sor (3 + 2).
+- **Mozgás** (`AlbumTable.jsx`): a Galéria borítója az első kép helyére nő (ViewTransition), a két kisebb alóla csúszik ki, a lejjebb lévő lapok a Tavern pajzsos hátukkal fölfelé várnak, és görgetéskor osztódnak ki. Script nélkül és csökkentett mozgásnál minden a helyén van.
+- A nagy helyekre a teljes kép töltődik (`srcSet`), alatta azonnal a bélyegkép; telefonon a bélyegkép elég. Teszt: `album-oldal` (`ALBUM_KEPEK=<mappa>` valódi fotókkal), `albumLayout.test.mjs`.

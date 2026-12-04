@@ -1,18 +1,17 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import s from '@/weblap/fooldal.module.css';
 import SafeImg from '@/weblap/components/SafeImg';
 
-// Egy album képei rácsban; kattintásra nagyban (teljes képernyő): nyilak, Esc, billentyűzet és ujjal lapozás,
-// a szomszéd képek előre betöltődnek. pictures: [{ id, src, thumb, alt, caption }]; title: az album neve (a képleíráshoz)
-export default function AlbumPhotos({ pictures, title }) {
-  const [open, setOpen] = useState(null); // a megnyitott kép sorszáma
-  const lastFocus = useRef(null);
+// Egy kép nagyban (teljes képernyő): nyilak, Esc, billentyűzet és ujjal lapozás, a szomszéd képek előre betöltődnek.
+// pictures: [{ id, src, thumb, alt, caption }]; title: az album neve; alt(kép, sorszám): a leírása; open: a megnyitott kép
+// sorszáma vagy null, setOpen: a beállítója. Bezáráskor a fókusz a legutóbb nézett kép gombjára kerül (data-kep).
+export default function Lightbox({ pictures, title, alt, open, setOpen }) {
   const closeRef = useRef(null);
   const touch = useRef(null);
   const n = pictures.length;
-  const go = useCallback((d) => setOpen(i => (i === null ? i : (i + d + n) % n)), [n]);
-  const close = useCallback(() => { setOpen(null); lastFocus.current?.focus?.(); }, []);
+  const go = useCallback((d) => setOpen(i => (i === null ? i : (i + d + n) % n)), [n, setOpen]);
+  const close = useCallback(() => { document.querySelectorAll('[data-kep]')[open]?.focus(); setOpen(null); }, [open, setOpen]);
 
   useEffect(() => {
     if (open === null) return undefined;
@@ -27,21 +26,9 @@ export default function AlbumPhotos({ pictures, title }) {
   }, [open, go, close]);
   useEffect(() => { if (open !== null) closeRef.current?.focus(); }, [open === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const alt = (p, i) => p.alt || p.caption || `${title} – ${i + 1}. kép`;
   const cur = open !== null ? pictures[open] : null;
   return (
     <>
-      <ul className={s.albumPhotos}>
-        {pictures.map((p, i) => (
-          <li key={p.id || i}>
-            <button type="button" data-kep onClick={(e) => { lastFocus.current = e.currentTarget; setOpen(i); }} aria-label={`${alt(p, i)} – nagyítás`}>
-              {/* Külső képek (ImgBB): sima img, a rácsban a kisebb változat */}
-              <SafeImg src={p.thumb || p.src} alts={[p.src]} alt="" loading="lazy" />
-            </button>
-            {p.caption && <span className={s.albumCaption}>{p.caption}</span>}
-          </li>
-        ))}
-      </ul>
       {cur && (
         <div className={s.lightbox} role="dialog" aria-modal="true" aria-label={`${title}: ${open + 1}. kép a(z) ${n} közül`} data-nagyito
           onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
