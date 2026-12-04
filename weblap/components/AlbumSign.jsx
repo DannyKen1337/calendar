@@ -1,12 +1,12 @@
 import { Fragment } from 'react';
 import { withBase } from '@/weblap/lib/basePath';
-import { signLines } from '@/weblap/lib/albumLayout';
+import { signLines, signWords, SIGN_TALL, SIGN_WIDE } from '@/weblap/lib/albumLayout';
 import s from '@/weblap/album.module.css';
 
 // Az album fejléce: a Tavern cégértáblája, rajta az esemény neve, alatta a dátum és a bolt. Láncon lógva belendül.
 export default function AlbumSign({ title, plaque }) {
-  const words = title.split(/\s+/).filter(Boolean);
-  const wide = signLines(title, 2), tall = signLines(title, 3);
+  const words = signWords(title);
+  const wide = signLines(title, SIGN_WIDE), tall = signLines(title, SIGN_TALL);
   return (
     <div className={s.beam}>
       <div className={s.sign} style={{ '--wide-chars': Math.max(wide.chars, 6), '--wide-lines': wide.lines, '--tall-chars': Math.max(tall.chars, 5), '--tall-lines': tall.lines }} data-cegertabla>

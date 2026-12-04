@@ -7,21 +7,41 @@ export function albumBands(count) {
   return PLANS[Math.min(count, 10)].map(([kind, size]) => ({ kind, from: (from += size) - size, size }));
 }
 
-// A cím sorokra bontása a cégértáblára: legfeljebb max sor, a leghosszabb sor a lehető legrövidebb. Egyenlőségnél kevesebb sor.
-// Visszaad: { breaks: hányadik szavak után törjön, lines, chars: a leghosszabb sor hossza }
-export function signLines(title, max) {
-  const words = String(title || '').split(/\s+/).filter(Boolean);
-  const len = (a, b) => words.slice(a, b).join(' ').length;
-  let best = { breaks: [], lines: 1, chars: len(0, words.length) };
-  // a betűméretet a szélesség (chars) és a magasság (sorok) közül a szűkebb adja: ezt a kettőt hasonlítja
-  const fit = (o) => Math.max(o.chars * 0.78, o.lines * (max > 2 ? 2.6 : 5.4));
-  const walk = (start, breaks, longest) => {
-    const lines = breaks.length + 1;
-    const all = Math.max(longest, len(start, words.length));
-    const here = { breaks, lines, chars: all };
-    if (fit(here) < fit(best)) best = here;
-    if (lines < max) for (let i = start + 1; i < words.length; i++) walk(i, [...breaks, i], Math.max(longest, len(start, i)));
-  };
-  if (words.length <= 12) walk(0, [], 0);
+// A cím szavai; a magában álló jel (pl. „–”) az előző szóhoz tartozik, hogy ne kezdjen sort
+export function signWords(title) {
+  return String(title || '').split(/\s+/).filter(Boolean).reduce((out, w) => {
+    if (out.length && !/[\p{L}\p{N}]/u.test(w)) out[out.length - 1] += `\u00a0${w}`; else out.push(w);
+    return out;
+  }, []);
+}
+
+// A cégértábla belső mérete a tábla szélességének százalékában (cqw); az album.module.css ugyanezekkel számol betűméretet
+export const SIGN_WIDE = { height: 11.4, lines: 3 };
+export const SIGN_TALL = { height: 24, lines: 4 };
+export const SIGN_TEXT = 85;
+// több sornál az ékezeteknek hely kell a sorok között
+const rowsHeight = (lines) => 1 + (lines - 1) * 1.12;
+
+// A cím sorokra bontása úgy, hogy a betű a lehető legnagyobb legyen: a sorok száma a magasságból, a leghosszabb sor a
+// szélességből vesz el. Egyenlőségnél kevesebb sor. Visszaad: { breaks: hányadik szavak előtt törjön, lines, chars }
+export function signLines(title, { height, lines: max }) {
+  const words = signWords(title);
+  const len = (from, to) => words.slice(from, to).join(' ').length;
+  const size = (o) => Math.min(height / rowsHeight(o.lines), SIGN_TEXT / Math.max(o.chars, 1));
+  let best = null;
+  for (let lines = 1; lines <= Math.min(max, words.length || 1); lines++) {
+    // a legrövidebb „leghosszabb sor” ennyi sorral: a sorhosszt addig növeljük, amíg a szavak elférnek
+    const longest = Math.max(0, ...words.map(w => w.length));
+    for (let chars = Math.max(longest, Math.ceil(len(0, words.length) / lines) - 1); ; chars++) {
+      const breaks = [];
+      let start = 0;
+      for (let i = 1; i < words.length; i++) if (len(start, i + 1) > chars) { breaks.push(i); start = i; }
+      if (breaks.length + 1 > lines) continue;
+      const edges = [0, ...breaks, words.length];
+      const option = { breaks, lines: breaks.length + 1, chars: Math.max(...edges.slice(1).map((e, i) => len(edges[i], e))) };
+      if (!best || size(option) > size(best) + 0.01) best = option;
+      break;
+    }
+  }
   return best;
 }
