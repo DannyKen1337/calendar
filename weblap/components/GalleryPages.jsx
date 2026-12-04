@@ -1,14 +1,14 @@
-import { ViewTransition } from 'react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import SubPage from '@/weblap/components/SubPage';
 import AlbumList from '@/weblap/components/AlbumList';
-import AlbumPhotos from '@/weblap/components/Lightbox';
+import AlbumSign from '@/weblap/components/AlbumSign';
+import AlbumTable from '@/weblap/components/AlbumTable';
 import { visibleAlbums, albumDate, albumSlugs } from '@/weblap/lib/albums';
 import { ALBUM_GAMES, STORE_LABELS } from '@/weblap/lib/contentSchema';
 import { withBase } from '@/weblap/lib/basePath';
 import s from '@/weblap/fooldal.module.css';
-import SafeImg from '@/weblap/components/SafeImg';
+import album from '@/weblap/album.module.css';
 
 // A Galéria oldal (eseményenként egy album) és egy album oldala, élesben és az előnézetben is (preview: { bar, base }).
 // Az albumokat a szerkesztőfelület Galéria fülén töltik fel (content.albums).
@@ -64,24 +64,17 @@ export function GalleryAlbum({ id, content, preview = null }) {
   if (found.oldBy) redirect(withBase(`${base}/galeria/${found.slug}`));
   const a = found.album;
   // a helyi képek (/photos/...) a /weblapteszt előtaggal, a külsők (ImgBB) változatlanul
-  const pictures = a.pictures.filter(p => p.picture?.src).map(p => ({ id: p.id, src: withBase(p.picture.src), thumb: p.picture.thumb ? withBase(p.picture.thumb) : null, alt: p.picture.alt, caption: p.caption }));
+  const pictures = a.pictures.filter(p => p.picture?.src).map(p => ({ id: p.id, src: withBase(p.picture.src), thumb: p.picture.thumb ? withBase(p.picture.thumb) : null, alt: p.picture.alt, position: p.picture.position === '50% 50%' ? '' : p.picture.position, caption: p.caption }));
   return (
     <SubPage content={content} preview={preview} current="galeria">
-      <section className={s.section} aria-labelledby="album-cim">
-        <div className={s.sectionHead}>
-          <p className={s.postMeta}><Link href={withBase(`${base}/galeria`)}>← {content.albums.title}</Link><span>{meta(a)}</span></p>
-          <h1 id="album-cim" className={s.h2}>{a.title || 'Album'}</h1>
-          <p className={s.albumInfo}>{[gameLabel(a.game), `${pictures.length} kép`].filter(Boolean).join(' · ')}</p>
-        </div>
-        {/* a Galéria albumkártyájának borítója ide nő át (ViewTransition, ugyanaz a név) */}
-        {pictures[0] && (
-          <ViewTransition name={`album-${a.id}`} share="morph" default="none">
-            <span className={s.albumHero} data-album-hero>
-              <SafeImg src={pictures[0].thumb || pictures[0].src} alts={[pictures[0].src]} alt="" />
-            </span>
-          </ViewTransition>
-        )}
-        <AlbumPhotos pictures={pictures} title={a.title || 'Album'} />
+      <section className={album.page} aria-labelledby="album-cim">
+        <AlbumSign title={a.title || 'Album'} plaque={meta(a)} />
+        <p className={album.info}>
+          <Link href={withBase(`${base}/galeria`)}>← {content.albums.title}</Link>
+          <span>{[gameLabel(a.game), `${pictures.length} kép`].filter(Boolean).join(' · ')}</span>
+        </p>
+        {/* a Galéria albumkártyájának borítója az első kép helyére nő át (ViewTransition, ugyanaz a név) */}
+        <AlbumTable pictures={pictures} title={a.title || 'Album'} morph={`album-${a.id}`} />
       </section>
     </SubPage>
   );

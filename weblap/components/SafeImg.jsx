@@ -7,12 +7,13 @@ import s from '@/weblap/fooldal.module.css';
 // (csak amikor már a képernyőn van, hogy a lusta betöltésű képek ne számítsanak lassúnak), sorban a többi változatot kéri
 // (alts: pl. a bélyegkép helyett a teljes méret), végül ugyanazt még egyszer, gyorsítótár nélkül. Ha egyik sem jön meg,
 // csendes helyőrző látszik, és 10 mp múlva magától újra próbálja. A React betöltése előtt elhasalt képet is észreveszi.
-// src: a kép; alts: tartalék címek; a többi tulajdonság az <img>-é
+// src: a kép; alts: tartalék címek; full: { srcSet, sizes } a nagyobb változattal, csak az első próbánál (hiba után a sima
+// címek jönnek sorban); a többi tulajdonság az <img>-é
 const SLOW_MS = 8000;
 const RETRY_MS = 10000;
 const bust = (u, n) => `${u}${u.includes('?') ? '&' : '?'}r=${n}`;
 
-export default function SafeImg({ src, alts = [], alt = '', className, style, ...rest }) {
+export default function SafeImg({ src, alts = [], alt = '', className, style, full, ...rest }) {
   const [round, setRound] = useState(0); // hányadik teljes kör (a helyőrzőből újrapróbálva nő)
   const altsKey = alts.filter(Boolean).join('|');
   // a próbák sorrendje: a kép, a tartalékok, végül a kép gyorsítótár nélkül; egy újabb körben mind gyorsítótár nélkül
@@ -51,6 +52,6 @@ export default function SafeImg({ src, alts = [], alt = '', className, style, ..
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img ref={img} key={list[i]} src={list[i]} alt={alt} className={className} style={style} referrerPolicy="no-referrer" decoding="async"
-      onLoad={() => setLoaded(true)} onError={next} data-kep-proba={i || undefined} {...rest} />
+      onLoad={() => setLoaded(true)} onError={next} data-kep-proba={i || undefined} {...(i === 0 && round === 0 ? full : null)} {...rest} />
   );
 }
