@@ -3,7 +3,7 @@
 A projektjegyzet (CLAUDE.md) része: a döntések és a működés részletei ehhez a területhez. A kódot a jelzett fájlokban ellenőrizd.
 
 ## Élesítések és állapot (napló)
-- **Élesben (2026-12-04, a felhasználó szavára, külön a várakozó újdonságoktól):** a galéria albumoldala (`2237c84`) és a levélmellékletek (`01546be`). A tesztágon marad: prerelease, alkalmazás (PWA), látogatói értesítések, előrendelők ablaka, admin gyorsgombok.
+- **Élesben (2026-12-04, a felhasználó szavára, külön a várakozó újdonságoktól):** a galéria albumoldala (`2237c84`) a levélmellékletek (`01546be`), a várólista helye és az admin gyorsgombjai telefonon (`f0716cd`). A tesztágon marad: prerelease, alkalmazás (PWA), látogatói értesítések, előrendelés-lemondás, előrendelők ablaka.
 - **Élesben (2026-11-29 este):** a jogi oldalak, az ÁSZF-pipa, a képek a Blobon (albumonként 10), az FB-képek továbbítója, a postafiók-takarítás, az 1 éves megőrzés és a mentések a zárt Vercel-tárhelyen; a régi `GOOGLE_DRIVE_*`, az `IMGBB_API_KEY` és a Preview `TEST_USERS` / `TEST_SETUP_SECRET` env 2026-12-01-én törölve a Vercelről. Holnapi teendő (a felhasználó kérése): a Macen is mind a 4 tesztkörnyezeti indító (Indítás, Admin, Weboldal, iPhone-os nézetek), mint a Windowson.
 
 ## Élesítések és állapot (napló)
