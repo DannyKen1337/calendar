@@ -81,6 +81,6 @@ export async function POST(request) {
 
 const publicMail = (m, full) => ({
   id: m._id, from: m.from || {}, to: m.to || [], subject: m.subject || '', date: m.date,
-  attachments: m.attachments || [], tooBig: !!m.tooBig, reply: !!m.threadId, ...(!full && { answered: (m.replies || 0) > 0 }),
+  attachments: (m.attachments || []).map(({ filename, size }) => ({ filename, size })), tooBig: !!m.tooBig, reply: !!m.threadId, ...(!full && { answered: (m.replies || 0) > 0 }),
   ...(full ? { text: m.text || '' } : { snippet: String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 140) }),
 });
