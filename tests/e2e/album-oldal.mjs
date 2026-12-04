@@ -87,6 +87,21 @@ try {
   f = await signFits(p);
   ok(fits(f) && f.font >= 34, `a hosszú név két sorban elfér (${JSON.stringify(f)})`);
   await p.screenshot({ path: `${SHOTS}album-hosszu.jpg`, quality: 75 });
+  // sokféle hosszú név, gépen és telefonon: mindig a táblán belül marad
+  const ph = await open(402, 874);
+  const NAMES = ['Riftbound Nexus Night', 'Alolan Gym Trials – Pokémon TCG bajnokság és közösségi nap', 'Magic: The Gathering Commander est a Tavernben', 'One Piece Card Game regionális selejtező és díjátadó 2026 ősz', 'Megszentségteleníthetetlen'];
+  for (const [i, name] of NAMES.entries()) {
+    await db.collection('website_content').updateOne({ _id: 'site' }, { $set: { 'albums.albums.1.title': name } });
+    const sizes = [];
+    for (const [x, kind] of [[p, 'gep'], [ph, 'telefon']]) {
+      await go(x, '/galeria/b'); await wait(2700);
+      const q = await signFits(x);
+      sizes.push(q.font); ok(fits(q) && q.font >= (kind === 'gep' ? 34 : 15), `${kind}: „${name}” elfér (${q.font} px, ${[q.l, q.r, q.t, q.b].map(v => v.toFixed(2)).join(' ')})`);
+      await x.screenshot({ path: `${SHOTS}album-nev-${kind}-${i}.jpg`, quality: 75, clip: { x: 0, y: 0, width: kind === 'gep' ? 1440 : 402, height: kind === 'gep' ? 560 : 400 } });
+    }
+  }
+  await ph.close();
+  await db.collection('website_content').updateOne({ _id: 'site' }, { $set: { 'albums.albums.1.title': 'Alolan Gym Trials Pokémon liga döntő' } });
   for (const [slug, want] of [['egy-kep', 'lead1'], ['negy-kep', 'lead3 close1'], ['het-kep', 'lead3 fan4'], ['kilenc-kep', 'lead3 fan4 close2']]) {
     await go(p, `/galeria/${slug}`); await scrollAll(p);
     const got = await p.$$eval('[data-sav]', els => els.map(e => `${e.dataset.sav}${e.children.length}`).join(' '));

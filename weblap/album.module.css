@@ -11,8 +11,8 @@
 .chain { position: absolute; left: 14.6%; top: -120px; bottom: 82%; width: 14px; margin-left: -7px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='34'%3E%3Cg fill='none' stroke='%23c8923b' stroke-width='2.6'%3E%3Crect x='2.5' y='1' width='9' height='19' rx='4.5'/%3E%3Cpath d='M7 16v19M7 0v5' stroke='%238a5f1f' stroke-width='3.4' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 50% 100% / 14px 34px repeat-y; }
 .chain + .chain { left: 85.4%; }
 
-.name { position: absolute; left: 16.5%; right: 16.5%; top: 17%; bottom: 37%; display: grid; place-items: center; text-align: center; margin: 0; font-family: var(--display); font-weight: 700; text-transform: uppercase; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
-  font-size: min(calc(11.4cqw / var(--wide-lines)), calc(82cqw / var(--wide-chars))); }
+.name { position: absolute; left: 16.5%; right: 16.5%; top: 17%; bottom: 37%; display: grid; place-items: center; text-align: center; margin: 0; font-family: var(--display); font-weight: 700; text-transform: uppercase; line-height: 1.12; letter-spacing: 0.01em; white-space: nowrap;
+  font-size: min(calc(11.4cqw / (1 + (var(--wide-lines) - 1) * 1.12)), calc(85cqw / var(--wide-chars))); }
 /* faragott arany, mint a TAVERN betűi; a fénycsík egyszer végigfut rajta */
 .name span span { background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat, linear-gradient(180deg, #ffe98a 12%, #f8cf45 38%, #eda72b 62%, #d98e1d 88%); -webkit-background-clip: text; background-clip: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; color: transparent; filter: drop-shadow(0 0.028em 0 #7a4d12) drop-shadow(0 0.05em 0.02em #000); animation: shine 1100ms var(--ease-in-out) 1500ms both; padding: 0.04em 0.06em; }
 .name > span { display: block; }
@@ -102,7 +102,7 @@
   /* a tábla két oldaldísze kifut a képernyőről, így a név nagyobb lehet */
   .sign { width: 118vw; margin-left: -9vw; transform-origin: 50% -50px; }
   .chain { width: 10px; margin-left: -5px; bottom: 89%; background-size: 10px 24px; }
-  .name { top: 13.5%; bottom: 24%; font-size: min(calc(24cqw / var(--tall-lines)), calc(80cqw / var(--tall-chars))); }
+  .name { top: 13.5%; bottom: 24%; font-size: min(calc(24cqw / (1 + (var(--tall-lines) - 1) * 1.12)), calc(85cqw / var(--tall-chars))); }
   .wideBreak { display: none; }
   .tallBreak { display: inline; }
   .plaque { top: 87.3%; height: 9%; font-size: clamp(0.875rem, 3.4cqw, 1.25rem); }
