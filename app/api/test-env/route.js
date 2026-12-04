@@ -13,7 +13,7 @@ export const maxDuration = 300;
 // (Rendszer oldal) vagy az első beállításkor a TEST_SETUP_SECRET kulccsal (Authorization: Bearer …) indíthatja.
 // Az éles adatbázist csak olvassa; a teszt adatbázis gyűjteményeit lecseréli. Ami kimarad: a belépési próbák és
 // korlátok (rate_limits), a telefonos feliratkozások (push_subscriptions: valódi eszközök), a rendszernapló hibái.
-const SKIP = new Set(['rate_limits', 'push_subscriptions', 'system_errors', 'system_runs']);
+const SKIP = new Set(['rate_limits', 'push_subscriptions', 'public_push', 'system_errors', 'system_runs']);
 const BATCH = 500;
 
 export async function GET() {

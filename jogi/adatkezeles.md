@@ -160,14 +160,20 @@ Cél: a szervezői felület működtetése, a módosítások utólagos ellenőri
 Jogalap: GDPR 6. cikk (1) bekezdés b) és f) pont.
 Időtartam: a fiók megszüntetéséig; a napló bejegyzései 12 hónap után automatikusan törlődnek.
 
-### 4.13. Biztonság és a visszaélések megelőzése
+### 4.13. Értesítések a látogatóknak
+Aki az „Értesítések” gombbal bekapcsolja, telefonos vagy böngészős értesítést kap a Tavern versenyeiről és híreiről.
+Kezelt adatok: az eszköz értesítési címe és titkosító kulcsa, a választott boltok és játékok, a be- és kikapcsolás ideje. Nevet, e-mail címet nem kérünk, és az adatot nem kapcsoljuk más személyes adathoz.
+Jogalap: GDPR 6. cikk (1) bekezdés a) pont, az Ön hozzájárulása, amelyet bármikor visszavonhat ugyanott vagy az eszköz beállításaiban.
+Időtartam: a kikapcsolásig, vagy amíg az eszköz címe megszűnik. Az értesítést az eszköz gyártójának szolgáltatása kézbesíti (Apple, Google, Mozilla vagy Microsoft).
+
+### 4.14. Biztonság és a visszaélések megelőzése
 
 A weboldal a visszaélések (például tömeges jelentkezés vagy jelszópróbálgatás) megelőzésére rövid ideig nyilvántartja, hány kérés érkezik egy IP-címről. Hibás belépési kísérletnél a beírt felhasználónév és az IP-cím is mentődik.
 A megadott e-mail címnél a rendszer DNS-lekérdezéssel ellenőrzi, hogy a domain fogad-e levelet; ehhez levelet nem küld, és adatot nem ad át.
 Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő és a felhasználók jogos érdeke a weboldal biztonságához.
 Időtartam: 15 perc és 24 óra között, utána automatikusan törlődik.
 
-### 4.14. Biztonsági mentések
+### 4.15. Biztonsági mentések
 
 A weboldal adatbázisáról naponta teljes mentés készül (jelszavak nélkül) a Vercel frankfurti, nem nyilvános tárhelyére, amelyhez csak az Adatkezelő fér hozzá. A heti takarítás előtt a törlendő adatok külön mentésbe kerülnek, hogy egy téves törlés visszaállítható legyen.
 Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az adatvesztés elleni védelem.
@@ -180,7 +186,7 @@ A weboldal nem használ analitikai, hirdetési vagy követő sütit. Csak a műk
 - Belépési süti (csak a szervezőknél): a bejelentkezés fenntartása, 14 napig.
 - A szervezői felület „kapu” sütije (csak a szervezőknél): a felület elérése, 400 napig.
 - „Friss adat” süti: jelentkezés vagy foglalás után 1 percig, hogy a naptár a friss adatot mutassa.
-- A böngészőben tárolt beállítások (localStorage, sessionStorage): a választott naptárnézet és bolt, a betöltőképernyő megjelenése, a telepítési ajánlat bezárása (30 napig). Ezek az Ön gépén maradnak, a weboldal nem küldi el őket.
+- A böngészőben tárolt beállítások (localStorage, sessionStorage): a választott naptárnézet és bolt, a betöltőképernyő megjelenése, a telepítési és az értesítési ajánlat bezárása (30, illetve 60 napig). Ezek az Ön gépén maradnak, a weboldal nem küldi el őket.
 - A már megnyitott nyilvános oldalak, képek és a naptár adatainak másolata, hogy az oldal gyorsabban és internet nélkül is megnyíljon. Ez is az Ön gépén marad, legfeljebb 1 évig, és a böngésző beállításaiban bármikor törölhető.
 
 Mivel csak a működéshez feltétlenül szükséges sütik vannak, ezekhez nem kérünk külön hozzájárulást.
@@ -189,7 +195,7 @@ Mivel csak a működéshez feltétlenül szükséges sütik vannak, ezekhez nem 
 
 A weboldal működéséhez az alábbi szolgáltatókat vesszük igénybe. Ők az adatokat csak a mi megbízásunkból, a szolgáltatás nyújtásához kezelik.
 
-- Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása, a feltöltött képek (események, Galéria, hírek) és a biztonsági mentések (4.14. pont) tárolása; a szerver és a tárhelyek Frankfurtban vannak. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.
+- Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása, a feltöltött képek (események, Galéria, hírek) és a biztonsági mentések (4.15. pont) tárolása; a szerver és a tárhelyek Frankfurtban vannak. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.
 - MongoDB Inc. (MongoDB Atlas), a Microsoft Azure hollandiai adatközpontjában: az adatbázis, amely a 4. pontban felsorolt adatokat tárolja.
 - Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).
 - Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak lekérése (4.11. pont); a látogatókról nem kap adatot.

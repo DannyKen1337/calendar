@@ -338,7 +338,7 @@ function PublicCalendarView({ app, embed, fixedStore }) {
           </section>
         )}
 
-        {!embed && <InstallApp />}
+        {!embed && <InstallApp name="Tavern Naptár" />}
       </div>
     </main>
     </ConfigProvider>

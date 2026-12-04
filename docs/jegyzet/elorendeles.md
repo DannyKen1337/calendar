@@ -2,6 +2,10 @@
 
 A projektjegyzet (CLAUDE.md) része: a döntések és a működés részletei ehhez a területhez. A kódot a jelzett fájlokban ellenőrizd.
 
+## Az előrendelők ablaka az adminban (2026-12-04, a felhasználó kérése: a lista túl zsúfolt volt; UI UX Pro Max + taste skill)
+- A „Jelentkezők” gomb (vagy a termék, illetve a játék neve) ablakot nyit (`components/PreorderOrders.jsx`, telefonon teljes képernyő) a korábbi széles táblázat helyett. Fent szűrők darabszámmal: Mindenki, Fizetésre vár, Átvételre vár, Átadva (`lib/preorderSteps.js`).
+- Soronként egy gomb, a következő teendő (Fizetve, majd Átadás); az elérhetőség, üzenet, időpontok, visszavonás, törlés és az „Átadás fizetés nélkül” lenyitva. Keresés (név, termék, telefon, e-mail) és boltszűrő 5 előrendelő fölött. Teszt: `elorendelok`.
+
 ## Előrendelés, űrlapok, kérdések
 - Űrlapok (2026-11-11): a jelentkezési és az előrendelő oldal közös elemei a `components/FormKit.jsx`-ben (úszó címke, ellenőrzés a mező elhagyásakor, pipa, hibaösszesítő, töltésjelzős gomb, animált siker konfettivel). A jelentkezésnél nincs haladásjelző (a felhasználó kérése), az előrendelésnél van. Előrendelési linkek: `/elorendeles` (összesítő, minden játék), `?jatek=<játék>` (egy játék, `preorderGameLink`), `?termek=<id>` (egy termék); a szűrt oldalakon „Összes előrendelés” link. A weboldal ablaka (`weblap/components/Overlays.jsx`) az előrendelést `embed=1`-gyel nyitja: kompakt, nagy fejléc nélkül, az adatkezelési szöveg lenyitható; telefonon egy termékkel egy képernyőn elfér.
 

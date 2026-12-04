@@ -32,6 +32,20 @@ async function icon(file, size, shieldHeight) {
 await icon('tavern-icon-180.png', 180, 420);
 await icon('tavern-icon-192.png', 192, 440);
 await icon('tavern-icon-512.png', 512, 440);
+// Tavern Naptár: a pajzs egy arany naptárlapon (kis méretben is megkülönböztethető a másik két alkalmazástól)
+async function calendarIcon(file, size, scale) {
+  const page = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><g transform="translate(256 256) scale(${scale}) translate(-256 -256)">
+    <rect x="66" y="84" width="380" height="364" rx="48" fill="#120c0d" stroke="#e5b15d" stroke-width="16"/>
+    <path d="M66 176V132a48 48 0 0 1 48-48h284a48 48 0 0 1 48 48v44Z" fill="#e5b15d"/>
+    <g stroke="#120c0d" stroke-width="44" stroke-linecap="round"><path d="M164 62v58M348 62v58"/></g><g stroke="#e5b15d" stroke-width="22" stroke-linecap="round"><path d="M164 62v58M348 62v58"/></g></g></svg>`);
+  const logo = await sharp(shield).resize({ height: Math.round(236 * scale) }).toBuffer({ resolveWithObject: true });
+  const full = await sharp(background).composite([{ input: page }, { input: logo.data, left: Math.round(256 - logo.info.width / 2), top: Math.round(256 + (312 - 256) * scale - logo.info.height / 2) }]).png().toBuffer();
+  await sharp(full).resize(size, size).removeAlpha().png({ compressionLevel: 9 }).toFile(`${root}public/${file}`);
+}
+await calendarIcon('naptar-icon-180.png', 180, 0.94);
+await calendarIcon('naptar-icon-192.png', 192, 0.94);
+await calendarIcon('naptar-icon-512.png', 512, 0.94);
+await calendarIcon('naptar-icon-maskable-512.png', 512, 0.72);
 // a Tavern Admin ikonja kicsinyítve, hogy az Android kör alakúra vágva se csonkítsa a keretét
 await sharp(background).composite([{ input: await sharp(`${root}public/admin-icon-512.png`).extract({ left: 36, top: 36, width: 440, height: 440 }).composite([{ input: Buffer.from('<svg width="330" height="330"><rect width="330" height="330" rx="69"/></svg>'), blend: 'dest-in' }]).resize(330).png().toBuffer() }]).png({ compressionLevel: 9 }).toFile(`${root}public/admin-icon-maskable-512.png`);
 // maskable: a pajzs a középső 80%-os körön belül marad

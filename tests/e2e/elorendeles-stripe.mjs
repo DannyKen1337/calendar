@@ -110,6 +110,7 @@ try {
   await ad.evaluate((name) => [...document.querySelectorAll('button')].find(x => x.textContent.trim() === name)?.click(), base.name);
   await wait(500);
   ok(!!(await ad.$('[data-stripe-kattintott]')), 'admin: a jelentkezőnél „Stripe-ra ment” címke');
+  await ad.keyboard.press('Escape'); await wait(500);
   await ad.evaluate(() => [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Szerkesztés')?.click());
   await wait(600);
   ok(await ad.evaluate((l) => [...document.querySelectorAll('input')].some(i => i.value === l), LINK), 'admin: a szerkesztőben átírható a link');

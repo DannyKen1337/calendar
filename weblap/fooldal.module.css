@@ -516,7 +516,7 @@ a.socialGo span { display: inline-block; transition: transform 220ms var(--ease-
 .footLinks { grid-column: 1 / 9; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem var(--gutter); align-content: start; }
 .footAddr { grid-column: 9 / 13; display: flex; flex-direction: column; gap: 0.6rem; }
 .footApp { grid-column: 1 / -1; }
-.footApp > button { margin-top: 2rem; }
+.footApp > div { justify-content: flex-start; margin-top: 2rem; }
 .footLast { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 3rem; }
 
 /* --- Naptárablak: a kattintás helyéről kinyíló aranykör, belőle felúszik az élő naptár --- */

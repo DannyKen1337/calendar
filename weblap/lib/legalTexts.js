@@ -891,7 +891,15 @@ export const LEGAL = {
    },
    {
     "t": "h3",
-    "text": "4.13. Biztonság és a visszaélések megelőzése"
+    "text": "4.13. Értesítések a látogatóknak"
+   },
+   {
+    "t": "p",
+    "text": "Aki az „Értesítések” gombbal bekapcsolja, telefonos vagy böngészős értesítést kap a Tavern versenyeiről és híreiről.\nKezelt adatok: az eszköz értesítési címe és titkosító kulcsa, a választott boltok és játékok, a be- és kikapcsolás ideje. Nevet, e-mail címet nem kérünk, és az adatot nem kapcsoljuk más személyes adathoz.\nJogalap: GDPR 6. cikk (1) bekezdés a) pont, az Ön hozzájárulása, amelyet bármikor visszavonhat ugyanott vagy az eszköz beállításaiban.\nIdőtartam: a kikapcsolásig, vagy amíg az eszköz címe megszűnik. Az értesítést az eszköz gyártójának szolgáltatása kézbesíti (Apple, Google, Mozilla vagy Microsoft)."
+   },
+   {
+    "t": "h3",
+    "text": "4.14. Biztonság és a visszaélések megelőzése"
    },
    {
     "t": "p",
@@ -899,7 +907,7 @@ export const LEGAL = {
    },
    {
     "t": "h3",
-    "text": "4.14. Biztonsági mentések"
+    "text": "4.15. Biztonsági mentések"
    },
    {
     "t": "p",
@@ -919,7 +927,7 @@ export const LEGAL = {
      "Belépési süti (csak a szervezőknél): a bejelentkezés fenntartása, 14 napig.",
      "A szervezői felület „kapu” sütije (csak a szervezőknél): a felület elérése, 400 napig.",
      "„Friss adat” süti: jelentkezés vagy foglalás után 1 percig, hogy a naptár a friss adatot mutassa.",
-     "A böngészőben tárolt beállítások (localStorage, sessionStorage): a választott naptárnézet és bolt, a betöltőképernyő megjelenése, a telepítési ajánlat bezárása (30 napig). Ezek az Ön gépén maradnak, a weboldal nem küldi el őket.",
+     "A böngészőben tárolt beállítások (localStorage, sessionStorage): a választott naptárnézet és bolt, a betöltőképernyő megjelenése, a telepítési és az értesítési ajánlat bezárása (30, illetve 60 napig). Ezek az Ön gépén maradnak, a weboldal nem küldi el őket.",
      "A már megnyitott nyilvános oldalak, képek és a naptár adatainak másolata, hogy az oldal gyorsabban és internet nélkül is megnyíljon. Ez is az Ön gépén marad, legfeljebb 1 évig, és a böngésző beállításaiban bármikor törölhető."
     ]
    },
@@ -938,7 +946,7 @@ export const LEGAL = {
    {
     "t": "ul",
     "items": [
-     "Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása, a feltöltött képek (események, Galéria, hírek) és a biztonsági mentések (4.14. pont) tárolása; a szerver és a tárhelyek Frankfurtban vannak. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.",
+     "Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása, a feltöltött képek (események, Galéria, hírek) és a biztonsági mentések (4.15. pont) tárolása; a szerver és a tárhelyek Frankfurtban vannak. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.",
      "MongoDB Inc. (MongoDB Atlas), a Microsoft Azure hollandiai adatközpontjában: az adatbázis, amely a 4. pontban felsorolt adatokat tárolja.",
      "Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).",
      "Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak lekérése (4.11. pont); a látogatókról nem kap adatot.",

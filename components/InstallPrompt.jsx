@@ -31,14 +31,15 @@ export default function InstallPrompt({ pathname }) {
   const state = useSyncExternalStore(subscribeInstall, bannerState, () => '');
   const ready = useReady(pathname);
   if (!state || !ready || !isBannerPage(pathname)) return null;
+  const calendar = pathname === '/naptar'; // a naptár külön alkalmazás (naptar/page.jsx)
   const install = async () => { if ((await askInstall()) !== 'accepted') dismissBanner(); };
   return (
     <div className={s.space}>
       <aside className={s.banner} aria-label="Tavern alkalmazás telepítése" data-telepito-banner={state}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.icon} src="/tavern-icon-192.png" alt="" width="48" height="48" />
+        <img className={s.icon} src={calendar ? '/naptar-icon-192.png' : '/tavern-icon-192.png'} alt="" width="48" height="48" />
         <div className={s.text}>
-          <b>Tavern a telefonodon</b>
+          <b>{calendar ? 'Tavern Naptár' : 'Tavern'} a telefonodon</b>
           {state === 'ios'
             ? <span>Nyomd meg a <ShareIcon /> <strong>Megosztás</strong> ikont, majd a <AddIcon /> <strong>Főképernyőhöz adás</strong> gombot.</span>
             : <button type="button" className={s.install} onClick={install}>Telepítés appként</button>}

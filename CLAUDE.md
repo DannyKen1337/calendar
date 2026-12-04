@@ -11,7 +11,7 @@ Rövid összefoglaló a munkához. **A részletek témánként a `docs/jegyzet/`
 | `jogi.md` | ÁSZF, adatkezelési tájékoztató, impresszum, a tulajdonosok válaszai, megőrzési idők |
 | `nyilvanos-naptar.md` | Nyilvános naptár (havi / heti / lista), betöltő (booster, kocka), eseményoldal, Google-eseményadatok, várólista-levél |
 | `admin.md` | Admin felület (`AdminApp`), telefonos nézet, check-in, személyes adatok szintjei, betöltő / üdvözlés, teljes név, fiók szerkesztése, felhívás az új teendőkre |
-| `levelezes-ertesitesek.md` | Levélküldés (SMTP / Resend), Üzenetek, postafiók és Beérkezett levelek, válasz, körlevél, telefonos értesítés és riasztás |
+| `levelezes-ertesitesek.md` | Értesítés a látogatóknak; levélküldés (SMTP / Resend), Üzenetek, postafiók és Beérkezett levelek, válasz, körlevél, telefonos értesítés és riasztás |
 | `elorendeles.md` | Előrendelés: boltonként, Stripe „Megveszem most”, kérdés, „Megérkezett” értesítő, űrlapok |
 | `asztalfoglalas-telitettseg.md` | Asztalfoglalás (kérés, döntés, szerkeszthető levél) és a napi telítettség modul |
 | `liga-jatekosok.md` | Ligák (TDF, One Piece CSV, Riftbound pontok, több liga) és a játékos bázis |

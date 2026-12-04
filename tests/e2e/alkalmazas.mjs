@@ -33,7 +33,10 @@ try {
   await wait(800);
   await p.screenshot({ path: `${SHOTS}alkalmazas-fooldal.jpg`, quality: 70 });
   await naptar(p);
-  ok(/^\/tavern\.webmanifest/.test(await p.$eval('link[rel=manifest]', e => e.getAttribute('href'))), 'a naptár ugyanazt az alkalmazást adja');
+  const cal = await (await fetch(`${BASE}/naptar.webmanifest`)).json();
+  const calHead = await p.evaluate(() => ({ m: document.querySelector('link[rel=manifest]').getAttribute('href'), i: document.querySelector('link[rel=apple-touch-icon]').getAttribute('href'), t: document.querySelector('meta[name=apple-mobile-web-app-title]').content }));
+  const calIcons = await Promise.all(cal.icons.map(async i => (await fetch(`${BASE}${i.src}`)).status));
+  ok(cal.id === '/naptar' && cal.start_url === '/naptar' && cal.name === 'Tavern Naptár' && calIcons.every(x => x === 200) && calHead.m === '/naptar.webmanifest' && calHead.i === '/naptar-icon-180.png' && calHead.t === 'Tavern Naptár', `a naptár külön alkalmazás, saját névvel és ikonnal (${JSON.stringify(calHead)})`);
   await p.waitForSelector('[data-telepites]', { timeout: 20000 }).catch(() => {});
   await p.$eval('[data-telepites]', e => e.scrollIntoView({ block: 'center' }));
   await wait(500);

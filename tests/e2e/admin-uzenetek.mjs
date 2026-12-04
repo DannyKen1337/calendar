@@ -101,13 +101,15 @@ try {
   ok((await db.collection('message_threads').findOne({ _id: th._id })).unread === false, 'megnyitva olvasottnak jelölve');
   await p.screenshot({ path: `${SHOTS}uzenetek-gep.jpg`, quality: 60 });
 
-  // előrendelés: 1. szinten nincs e-mail / telefon oszlop, van Üzenet
+  // előrendelés: 1. szinten nincs e-mail és telefon, van Üzenet (az előrendelők ablakában, lenyitva)
   await p.goto(`${BASE}/admin/elorendeles`, { waitUntil: 'networkidle2' });
   await p.waitForFunction(() => document.body.innerText.includes('Mega Evolution ETB'), { timeout: 20000 });
-  await p.evaluate(() => [...document.querySelectorAll('button')].find(x => /Jelentkezők|jelentkező/.test(x.textContent))?.click());
+  await p.evaluate(() => document.querySelector('[data-jelentkezok]').click());
+  await p.waitForSelector('[data-elorendelo]', { timeout: 10000 });
+  await p.evaluate(() => document.querySelector('[data-elorendelo] [aria-label$="részletek"]').click());
   await wait(600);
-  const pre = await p.evaluate(() => ({ heads: [...document.querySelectorAll('th')].map(t => t.textContent), text: document.body.innerText, msg: document.querySelectorAll('[data-uzenet]').length }));
-  ok(!pre.heads.includes('E-mail') && !pre.heads.includes('Telefon') && !/csilla\.titkos|555 1234/.test(pre.text), '1. szint: az előrendeléseknél nincs e-mail és telefon');
+  const pre = await p.evaluate(() => ({ links: document.querySelectorAll('[data-elorendelok-ablak] a[href^="mailto:"], [data-elorendelok-ablak] a[href^="tel:"]').length, text: document.body.innerText, msg: document.querySelectorAll('[data-elorendelok-ablak] [data-uzenet]').length }));
+  ok(!pre.links && !/csilla\.titkos|555 1234/.test(pre.text), '1. szint: az előrendeléseknél nincs e-mail és telefon');
   ok(pre.msg >= 1, 'az előrendelőnek is írható üzenet');
   await p.screenshot({ path: `${SHOTS}uzenet-elorendeles.jpg`, quality: 60 });
 

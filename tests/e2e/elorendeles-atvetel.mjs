@@ -109,14 +109,15 @@ try {
   const ad = await page(b, tok, 1280, 900);
   await ad.goto(`${BASE}/admin/elorendeles`, { waitUntil: 'networkidle2', timeout: 240000 });
   await ad.waitForSelector(`[data-termek-kartya="${A}"]`, { timeout: 30000 }).catch(() => {});
-  await ad.evaluate((id) => document.querySelector(`[data-termek-kartya="${id}"] button`)?.click(), A);
-  await wait(600);
-  const tags = await ad.$$eval(`[data-termek-kartya="${A}"] [data-atvetel-sor]`, els => els.map(e => e.textContent).sort());
+  await ad.evaluate((id) => document.querySelector(`[data-jelentkezok="${id}"]`)?.click(), A);
+  await ad.waitForSelector('[data-elorendelo]', { timeout: 10000 }).catch(() => {});
+  const tags = await ad.$$eval('[data-elorendelok-ablak] [data-atvetel-sor]', els => els.map(e => e.textContent).sort());
   ok(tags.join(',') === 'Tavern Debrecen,Tavern Debrecen,Tavern Miskolc,Tavern Miskolc', `a listában az átvétel helye (${tags.join(', ')})`);
   ok(/Átvétel szerint: Tavern Debrecen: 2 db · Tavern Miskolc: 2 db · nincs megadva: 1 db/.test(await ad.$eval(`[data-termek-kartya="${A}"] [data-atvetel-osszesito]`, e => e.textContent).catch(() => '')), 'a kártyán boltonkénti összesítő (a régi sor „nincs megadva”)');
   const xl = await fetch(`${BASE}/api/admin-preorders/export?productId=${A}`, { headers: { Cookie: `tavern_session=${tok}` } });
   ok(xl.status === 200 && (await xl.arrayBuffer()).byteLength > 1000, 'az Excel letölthető (benne az „Átvétel helye” oszlop)');
   await ad.screenshot({ path: `${SHOTS}elorendeles-atvetel-admin.jpg`, quality: 60 });
+  await ad.keyboard.press('Escape'); await wait(500);
 
   // „Megérkezett”: a levélben mindenkinek a saját boltja
   await ad.click(`[data-termek-kartya="${A}"] [data-megerkezett]`);

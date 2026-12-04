@@ -49,6 +49,24 @@ async function savePage(event) {
   if (await cache.match(url.href, { ignoreVary: true })) return;
   await pages.handle({ event, request: new Request(url.href) }).catch(() => {});
 }
+// Értesítés a látogatóknak (lib/broadcast.js); koppintásra a már nyitott alkalmazás odanavigál, különben új ablak nyílik
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data?.json() || {}; } catch { /* üres értesítés */ }
+  event.waitUntil(self.registration.showNotification(data.title || 'Tavern', { body: data.body || '', icon: '/tavern-icon-192.png', badge: '/tavern-icon-192.png', tag: data.tag, data: { url: data.url || '/' } }));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || '/', self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  event.waitUntil((async () => {
+    const open = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find(w => !new URL(w.url).pathname.startsWith('/admin'));
+    if (!open) return self.clients.openWindow(url.href);
+    await open.focus();
+    return open.navigate(url.href).catch(() => self.clients.openWindow(url.href));
+  })());
+});
+
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SAVE_PAGE') event.waitUntil(savePage(event));
 });
