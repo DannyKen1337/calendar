@@ -3,7 +3,7 @@
 // Egy fájl: npm run test:e2e -- naptar-havi
 // Előfeltétel: Google Chrome (CHROME_PATH-szal felülírható); a 3179-es port szabad; ne fusson közben másik `next dev` ebben a mappában.
 import { spawn } from 'node:child_process';
-import { existsSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -74,12 +74,18 @@ async function gone() {
 // A futás jegyzőkönyve a képes beszámolóhoz (gallery.mjs): tesztenként a kezdete, a vége, az eredménye és a kiírt sorai.
 // A képernyőképeket az időpontjuk alapján rendeli a tesztekhez.
 mkdirSync(`${HERE}shots`, { recursive: true });
-const LOG = { startedAt: Date.now(), endedAt: null, tests: [] };
+// plan, pid: a haladás kijelzőjéhez (folyamat.mjs)
+const testsOf = (round) => round.tests.filter(t => existsSync(`${HERE}${t}.mjs`) && (!only.length || only.includes(t)));
+const LOG = { startedAt: Date.now(), endedAt: null, pid: process.pid, plan: ROUNDS.flatMap(testsOf), tests: [] };
 const saveLog = () => { try { writeFileSync(`${HERE}shots/_futas.json`, JSON.stringify(LOG)); } catch { /* a beszámoló nem fontosabb a tesztnél */ } };
+
+// melyik teszt meddig tartott legutóbb: ebből becsüli a hátralévő időt a kijelző
+const saveTime = (name, ms) => { const f = `${HERE}shots/_idok.json`; let t = {}; try { t = JSON.parse(readFileSync(f, 'utf8')); } catch { /* első futás */ } try { writeFileSync(f, JSON.stringify({ ...t, [name]: ms })); } catch { /* nem fontos */ } };
 
 const run = (file, round) => new Promise(resolve => {
   const entry = { name: file, fake: !!round?.fake, start: Date.now(), end: null, ok: null, lines: [] };
   LOG.tests.push(entry);
+  saveLog();
   const child = spawn(process.execPath, [`${HERE}${file}.mjs`], { stdio: ['ignore', 'pipe', 'pipe'], env: process.env });
   let buf = '';
   const take = (d, out) => {
@@ -96,6 +102,7 @@ const run = (file, round) => new Promise(resolve => {
     clearTimeout(timer);
     if (buf.trim()) entry.lines.push(buf.slice(0, 500));
     Object.assign(entry, { end: Date.now(), ok: code === 0 });
+    if (entry.ok) saveTime(file, entry.end - entry.start);
     saveLog();
     resolve(code === 0);
   });
@@ -106,9 +113,10 @@ if (await listening()) {
   process.exit(1);
 }
 
+saveLog();
 const failed = [];
 for (const round of ROUNDS) {
-  const tests = round.tests.filter(t => existsSync(`${HERE}${t}.mjs`) && (!only.length || only.includes(t)));
+  const tests = testsOf(round);
   if (!tests.length) continue;
   const server = startServer(round.fake, round.env);
   try {

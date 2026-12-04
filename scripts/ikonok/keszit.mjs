@@ -29,6 +29,8 @@ const ICONS = {
   weboldal: icon('#2f6fd6', (fg) => globe(fg)),
   'admin-iphone': icon('#e5b15d', (fg) => phone(fg, gear(fg, 128, 140, 0.62)), '#1d1517'),
   'weboldal-iphone': icon('#2f6fd6', (fg) => phone(fg, globe(fg, 128, 140, 0.62))),
+  // haladási sáv, kétharmadnál
+  tesztek: icon('#2a211b', () => '<rect x="44" y="104" width="168" height="48" rx="24" fill="#4a3a30"/><rect x="44" y="104" width="112" height="48" rx="24" fill="#e5b15d"/>'),
   mappa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect x="8" y="8" width="240" height="240" rx="52" fill="#1d1517" stroke="#e5b15d" stroke-width="10"/>
     <path d="M58 62 H198 V98 H174 V88 H144 V196 H162 V214 H94 V196 H112 V88 H82 V98 H58 Z" fill="#e5b15d"/></svg>`,
 };
