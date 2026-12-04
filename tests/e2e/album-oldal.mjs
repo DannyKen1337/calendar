@@ -11,7 +11,7 @@ const made = new Map();
 const img = async (i, kind) => {
   const key = `${i}-${kind}`;
   if (dir && existsSync(`${dir}/${key}.jpg`)) return readFileSync(`${dir}/${key}.jpg`);
-  if (!made.has(key)) { const w = kind === 'src' ? 2560 : 900; made.set(key, await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w * 0.75}"><rect width="100%" height="100%" fill="hsl(${i * 36} 45% 45%)"/><text x="50%" y="58%" font-size="${w / 4}" fill="#fff" text-anchor="middle">${i + 1}</text></svg>`)).jpeg().toBuffer()); }
+  if (!made.has(key)) { const tallPic = i === 14; const w = (kind === 'src' ? 2560 : 900) * (tallPic ? 0.75 : 1); made.set(key, await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${tallPic ? w / 0.75 : w * 0.75}"><rect width="100%" height="100%" fill="hsl(${i * 36} 45% 45%)"/><text x="50%" y="58%" font-size="${w / 4}" fill="#fff" text-anchor="middle">${i + 1}</text></svg>`)).jpeg().toBuffer()); }
   return made.get(key);
 };
 const server = http.createServer(async (req, res) => { const m = req.url.match(/(\d+)-(src|thumb)\.jpg/); if (!m) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=60' }); res.end(await img(+m[1], m[2])); });
@@ -58,7 +58,9 @@ try {
   await p.evaluate(() => scrollTo(0, 0)); await wait(300);
   await p.screenshot({ path: `${SHOTS}album-teljes.jpg`, quality: 75, fullPage: true });
   const table = await p.$eval('[data-sav="fan"]', e => e.getBoundingClientRect().bottom - Math.max(...[...e.querySelectorAll('[data-kep]')].map(x => x.getBoundingClientRect().bottom)));
-  ok(table >= 16, `a legyező lapjai az asztalon belül maradnak (${Math.round(table)} px)`);
+  ok(table >= 16, `a lapok az asztalon belül maradnak (${Math.round(table)} px)`);
+  const cutOff = await p.$$eval('[data-sav="fan"] img, [data-sav="close"] img, [data-album-hero] img', els => els.map(i => Math.abs(i.offsetWidth / i.offsetHeight / (i.naturalWidth / i.naturalHeight) - 1)));
+  ok(cutOff.length === 8 && Math.max(...cutOff) < 0.03, `a lapok a képek alakját követik, nincs vágás (legfeljebb ${(Math.max(...cutOff) * 100).toFixed(1)}%)`);
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   ok(overflow <= 0, 'nincs vízszintes görgetés');
   // nagyító: a legyező középső lapja, lapozás, bezáráskor a fókusz az utoljára nézett képen
@@ -70,6 +72,15 @@ try {
   await p.keyboard.press('Escape'); await wait(200);
   ok(bar === '7 / 10' && !(await p.$('[data-nagyito]')) && (await p.evaluate(() => [...document.querySelectorAll('[data-kep]')].indexOf(document.activeElement))) === 6, `nagyító: lapozás és bezárás (${bar})`);
   errors.push(...p.errs);
+
+  // álló kép a kiterített lapok között: álló lap
+  await db.collection('website_content').updateOne({ _id: 'site' }, { $set: { 'albums.albums.0.pictures.4.picture.src': 'https://kepek.teszt/14-src.jpg', 'albums.albums.0.pictures.4.picture.thumb': 'https://kepek.teszt/14-thumb.jpg' } });
+  await go(p, '/galeria/pokeween'); await scrollAll(p);
+  const tallCard = await p.$$eval('[data-sav="fan"] [data-kep]', els => els.map(e => e.offsetWidth / e.offsetHeight));
+  ok(tallCard[1] < 0.8 && tallCard[0] > 1.25, `az álló képnek álló lapja van (${tallCard.map(x => x.toFixed(2)).join(', ')})`);
+  await p.$eval('[data-sav="fan"]', e => e.scrollIntoView({ block: 'center' })); await wait(300);
+  await p.screenshot({ path: `${SHOTS}album-allo.jpg`, quality: 70 });
+  await db.collection('website_content').updateOne({ _id: 'site' }, { $set: { 'albums.albums.0.pictures.4.picture.src': 'https://kepek.teszt/4-src.jpg', 'albums.albums.0.pictures.4.picture.thumb': 'https://kepek.teszt/4-thumb.jpg' } });
 
   // --- hosszú név, kevesebb és több kép ---
   await go(p, '/galeria/alolan-gym-trials-pokemon-liga-donto'); await wait(2700);
@@ -103,7 +114,7 @@ try {
     ok(/thumb/.test(mlead), `${w} px: telefonon a kisebb változat töltődik (${mlead})`);
     await scrollAll(m);
     const tap = await m.evaluate(() => { const c = [...document.querySelectorAll('[data-sav="fan"] [data-kep]')].map(e => e.getBoundingClientRect()); return { sw: document.documentElement.scrollWidth, out: c.filter(r => r.left < -2 || r.right > innerWidth + 2).length, strip: Math.round(Math.min(...c.slice(1).map((r, i) => (r.top > c[i].top + 120 ? 999 : r.left - c[i].left)))) }; });
-    ok(tap.sw <= w && !tap.out && tap.strip >= 44 && !(await hidden(m)), `${w} px: a legyező elfér, a lapok egyenként is megfoghatók (${JSON.stringify(tap)})`);
+    ok(tap.sw <= w && !tap.out && tap.strip >= 44 && !(await hidden(m)), `${w} px: a kiterített lapok elférnek, és egyenként is megfoghatók (${JSON.stringify(tap)})`);
     await m.evaluate(() => scrollTo(0, 0)); await wait(200);
     await m.screenshot({ path: `${SHOTS}album-telefon-${w}.jpg`, quality: 75, fullPage: true });
     if (w === 402) { await go(m, '/galeria/alolan-gym-trials-pokemon-liga-donto'); await wait(2700); f = await signFits(m); ok(fits(f) && f.font >= 24, `telefonon a hosszú név három sorban (${JSON.stringify(f)})`); await m.screenshot({ path: `${SHOTS}album-telefon-hosszu.jpg`, quality: 75 }); }
