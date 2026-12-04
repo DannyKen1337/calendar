@@ -1,0 +1,114 @@
+<!doctype html><html lang="hu"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=block">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#333;font-family:Manrope,sans-serif;color:#f3ece3}
+section{position:relative;width:1080px;height:1350px;overflow:hidden;background:#0f0b0c;margin-bottom:40px}
+h1{font:700 84px/1.08 Cinzel,serif;letter-spacing:-.01em}
+.lead{font-size:35px;line-height:1.4;color:#d8cbc0;font-weight:500}
+.gold{background:#e5b15d;color:#1a1113}
+.phone{position:absolute;width:500px;border-radius:64px;padding:14px;background:#2b2325;box-shadow:0 0 0 3px #5a4a3a,0 40px 90px #000c}
+.phone img{display:block;width:100%;border-radius:50px}
+.addr{font-size:34px;font-weight:700;color:#e5b15d}
+/* 1 */
+#k1{background:radial-gradient(900px 700px at 75% 60%,#3a2415,#0f0b0c 70%)}
+#k1 .t{position:absolute;left:72px;top:80px;width:900px}
+#k1 .lead{margin-top:26px;width:860px}
+#k1 .phone{right:64px;top:480px;width:540px}
+#k1 .ikon{position:absolute;left:72px;top:640px;width:300px;border-radius:68px;box-shadow:0 24px 60px #000a}
+#k1 .cimke{position:absolute;left:72px;top:965px;width:300px;text-align:center;font-size:32px;font-weight:600}
+#k1 .addr{position:absolute;left:72px;bottom:72px}
+/* 2 */
+#k2 .t{padding:72px 72px 0}
+#k2 ul{list-style:none;padding:0;margin-top:34px;display:grid;gap:17px}
+#k2 li{display:grid;grid-template-columns:46px 1fr;gap:18px;font-size:32px;line-height:1.35;color:#e9ded4}
+#k2 li svg{margin-top:1px}
+#k2 b{color:#fff}
+#k2 .phone{width:366px;border-radius:48px;padding:10px}#k2 .phone img{border-radius:39px}
+/* 3 */
+#k3{background:linear-gradient(#4a2c17,#1b1112 62%,#0f0b0c)}
+#k3 .ora{text-align:center;padding-top:64px;font-size:34px;font-weight:600;color:#f1dfc6}
+#k3 .ora b{display:block;font-size:150px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.ert{display:grid;grid-template-columns:88px 1fr auto;gap:22px;align-items:center;margin:0 64px 18px;padding:24px 26px;border-radius:38px;background:#f4ece4;color:#1c1416}
+.ert img{width:88px;border-radius:20px}.ert b{display:block;font-size:31px}.ert span{font-size:29px;line-height:1.3;color:#43383a}.ert i{align-self:start;font-style:normal;font-size:25px;color:#75686a}
+#k3 .t{position:absolute;left:72px;right:72px;bottom:70px}
+#k3 h1{font-size:76px}#k3 .lead{margin-top:22px}
+/* 4, 5 */
+.lep h1{padding:62px 72px 0;font-size:72px;white-space:nowrap}
+.lep .al{padding:14px 72px 0;font-size:32px;color:#d8cbc0;font-weight:500}
+.lep ol{list-style:none;padding:0;margin:38px 72px 0;display:grid;gap:24px}
+.lep li{display:grid;grid-template-columns:370px 1fr;height:310px;border-radius:36px;overflow:hidden;background:#1f1719}
+.lep .sz{padding:30px 22px 26px 32px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.lep .sz em{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;font:800 34px Manrope}
+.lep .sz p{font-size:32px;line-height:1.28;font-weight:600}
+.kep{position:relative;background:#d9d4cf;color:#1c1c1e;overflow:hidden}
+.kep.sot{background:linear-gradient(135deg,#6a3f20,#26181a)}
+.jel{box-shadow:0 0 0 7px #d88a16}
+.also{position:absolute;left:0;right:0;bottom:0;height:176px;background:#f5f4f2;border-top:1px solid #c4c0bb;padding:18px 30px}
+.cim{height:54px;border-radius:16px;background:#e4e2df;display:grid;place-items:center;font-size:27px;font-weight:600}
+.gombok{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#0a6cdc}.gombok>span{display:grid;place-items:center;width:66px;height:66px;border-radius:18px}
+.lap{position:absolute;inset:26px 26px -20px;border-radius:30px 30px 0 0;background:#f5f4f2;padding:20px 22px}
+.sor{display:flex;justify-content:space-between;align-items:center;height:76px;padding:0 24px;background:#fff;font-size:29px;font-weight:600;border-radius:16px;margin-bottom:8px}
+.abl{position:absolute;inset:30px 26px auto;border-radius:30px;background:#f5f4f2;padding:24px 28px}
+.fej{display:flex;justify-content:space-between;align-items:center;font-size:28px;font-weight:700}
+.fej span:first-child{color:#0a6cdc;font-weight:500}.fej span:last-child{padding:10px 18px;border-radius:14px;color:#0a6cdc}
+.app{display:flex;align-items:center;gap:22px;margin-top:24px;padding:18px;border-radius:20px;background:#fff;font-size:30px;font-weight:700}
+.app img{width:96px;border-radius:22px}.app small{display:block;font-size:24px;font-weight:500;color:#6b6566}
+.racs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,104px);justify-content:center;align-content:center;gap:26px 24px}
+.racs i{height:104px;border-radius:25px;background:#ffffff2b}.racs img{width:104px;border-radius:25px}
+.tipp{margin:26px 72px 0;font-size:28px;line-height:1.4;color:#d8cbc0}.tipp b{color:#fff}
+.ban{position:absolute;left:24px;right:24px;bottom:26px;display:flex;gap:22px;align-items:center;padding:24px;border-radius:28px;background:#221819;color:#f3ece3;font-size:29px;font-weight:700;box-shadow:0 10px 30px #0006}
+.ban img{width:104px;border-radius:24px}.ban u{display:inline-block;margin-top:12px;padding:13px 24px;border-radius:14px;text-decoration:none;font-size:27px}
+.chrome{display:flex;align-items:center;gap:16px;height:82px;padding:0 22px;background:#fff;font-size:27px}.chrome span{flex:1;padding:11px 24px;border-radius:30px;background:#eceaf0;font-weight:600}.chrome b{font-size:36px}
+.gsor{display:flex;justify-content:flex-end;gap:14px;margin-top:20px;font-size:28px;font-weight:700;color:#3454a8}.gsor span{padding:12px 24px;border-radius:30px}.gsor .t2{background:#3454a8;color:#fff}
+
+.lep h1{padding-top:54px}
+.lep .elso{display:block;height:auto;padding:26px 28px 28px}
+.lep .elso .sz{flex-direction:row;align-items:center;justify-content:flex-start;padding:0 0 22px 4px;gap:20px}
+.boks{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.boks.ket{grid-template-columns:1fr 1fr}
+.bok b.nev{display:block;text-align:center;font-size:30px;margin-top:14px}.bok small{display:block;text-align:center;font-size:24px;color:#cdbfb6;font-weight:500;line-height:1.3;margin-top:2px}
+.bok .kep{height:210px;border-radius:22px;background:#0f0b0c}.boks.ket .kep{height:270px}
+.bok .kep>img.hatter{width:100%;position:absolute;left:0;top:-30px}
+.sav{position:absolute;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px;background:#f5f4f2;color:#0a6cdc}
+.sav .cim{flex:1;height:52px;font-size:22px;color:#1c1c1e}.sav .gk{display:grid;place-items:center;width:58px;height:58px;border-radius:15px;flex:none}
+.sav.lent{bottom:0;justify-content:space-between;padding:14px 18px}.sav.fent{top:0}
+.lep li.kis{height:236px}.kis .app{margin-top:14px;padding:12px 16px}.kis .abl{top:22px}.kis .lap{top:-34px}
+.menu{position:absolute;right:14px;left:34px;top:74px;background:#fff;border-radius:18px;padding:10px;font-size:25px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px #0008}.menu div{padding:13px 16px;color:#8b8586}.menu .jel{color:#1c1c1e;border-radius:12px;margin:6px 0}
+#k5 .chrome{height:66px;font-size:23px;padding:0 14px}#k5 .chrome span{padding:8px 18px}#k5 .chrome b{display:grid;place-items:center;width:46px;height:50px;border-radius:12px;font-size:32px}
+#k5 .ban{left:14px;right:14px;bottom:16px;padding:18px;gap:16px;font-size:25px}#k5 .ban img{width:80px;border-radius:19px}#k5 .ban u{font-size:23px;padding:11px 16px;margin-top:10px}
+.kis .sz{gap:10px;padding-block:14px}.kis .sz em{width:52px;height:52px;font-size:29px}.kis .sz p{font-size:29px}
+#k5 .boks.ket .kep{height:250px}#k5 .elso{padding-bottom:22px}#k5 li.kis{height:222px}#k5 ol{margin-top:30px;gap:20px}#k5 .tipp{margin-top:22px;font-size:27px}
+.ugy{position:absolute;inset:24px 22px;border-radius:26px;background:#f5f4f2;display:grid;grid-template-columns:88px 1fr;column-gap:18px;align-content:center;padding:0 22px;font-size:27px;font-weight:700}.ugy img{width:88px;border-radius:20px}.ugy small{display:block;font-size:22px;font-weight:500;color:#6b6566}.ugy .gsor{grid-column:1/3;margin-top:14px;font-size:25px}.ugy .gsor span{padding:8px 20px}
+</style>
+<section id="k1"><div class="t"><h1>A Tavern<br>a zsebedben</h1><p class="lead">Események, jelentkezés, előrendelés és értesítések, egyetlen koppintásra a telefonodon.</p></div>
+<img class="ikon" src="ikon.png"><div class="cimke">Tavern Klub</div>
+<div class="phone"><img src="elo-fooldal.png"></div><div class="addr">www.tavern.hu</div></section>
+
+<section id="k2"><div class="t"><h1>Mindent egy helyen</h1><ul>
+<li><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#e5b15d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg><span><b>Eseménynaptár</b> mindhárom bolthoz, és egyből jelentkezhetsz is</span></li>
+<li><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#e5b15d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 8 4.2v8.6l-8 4.2-8-4.2V7.7L12 3.5ZM4.3 7.9 12 12l7.7-4.1M12 12v8.3"/></svg><span><b>Előrendelés</b> az új megjelenésekre</span></li>
+<li><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#e5b15d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 5.5H4.5c0 3 1.2 4.7 3.7 5M16 5.5h3.5c0 3-1.2 4.7-3.7 5M12 13v4M8.5 20h7M9.5 20c0-2 1-3 2.5-3s2.5 1 2.5 3"/></svg><span><b>Ligaállások</b>, hírek és képek a versenyekről</span></li>
+<li><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#e5b15d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M8.5 15.5a5 5 0 0 1 7 0M5 12a10 10 0 0 1 4-2.4M19 12a10 10 0 0 0-5-2.7M12 19h.01"/></svg><span>Amit már megnéztél, <b>internet nélkül is</b> megnyílik</span></li></ul></div>
+<div class="phone" style="left:-28px;top:700px"><img src="elo-elorendeles.png"></div><div class="phone" style="right:-28px;top:700px"><img src="elo-lista.png"></div><div class="phone" style="left:337px;top:630px;width:406px"><img src="elo-naptar.png"></div></section>
+
+<section id="k3"><div class="ora">péntek, december 4.<b>15:04</b></div><div style="height:52px"></div>
+<div class="ert"><img src="ikon.png"><div><b>Ma 17:00: Nexus Night BO3</b><span>Tavern Debrecen. Van még hely, jelentkezz!</span></div><i>most</i></div>
+<div class="ert"><img src="ikon.png"><div><b>Nyílt az előrendelés</b><span>Gift of the Rift (Riftbound), 52 000 Ft</span></div><i>10:20</i></div>
+<div class="ert"><img src="ikon.png"><div><b>Szombaton Pauper a JátékCéhben</b><span>11:00-kor kezdünk, nézd meg a részleteket</span></div><i>tegnap</i></div>
+<div class="t"><h1>Nem maradsz le semmiről</h1><p class="lead">Kapcsold be az értesítéseket, és szólunk, ha új esemény vagy előrendelés van. Te választod ki, melyik bolt és melyik játék érdekel. Regisztráció nem kell, és bármikor kikapcsolhatod.</p></div></section>
+
+<section class="lep" id="k4"><h1>Telepítés iPhone&#8209;ra</h1><p class="al">Nyisd meg a böngésződben: <b class="addr">www.tavern.hu</b></p><ol>
+<li class="elso"><div class="sz"><em class="gold">1</em><p>Koppints a Megosztás gombra</p></div><div class="boks">
+<div class="bok"><div class="kep"><img class="hatter" src="elo-fooldal.png"><div class="sav lent"><span class="gk"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></span><span class="gk jel"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V3m-4 4 4-4 4 4M8 10H5.5v11h13V10H16"/></svg></span><span class="gk"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V4h12v12h-4"/></svg></span></div></div><b class="nev">Safari</b><small>alul</small></div>
+<div class="bok"><div class="kep"><img class="hatter" src="elo-fooldal.png" style="top:24px"><div class="sav fent"><div class="cim">tavern.hu</div><span class="gk jel"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V3m-4 4 4-4 4 4M8 10H5.5v11h13V10H16"/></svg></span></div></div><b class="nev">Chrome</b><small>a címsor jobb szélén</small></div>
+<div class="bok"><div class="kep"><img class="hatter" src="elo-fooldal.png"><div class="sav lent" style="padding:12px"><div class="cim">tavern.hu</div><span class="gk jel"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V3m-4 4 4-4 4 4M8 10H5.5v11h13V10H16"/></svg></span></div></div><b class="nev">Firefox</b><small>a címsorban vagy a menüben</small></div></div></li>
+<li class="kis"><div class="sz"><em class="gold">2</em><p>Görgess lejjebb: Főképernyőhöz adás</p></div><div class="kep"><div class="lap"><div class="sor" style="color:#8b8586">Könyvjelző hozzáadása</div><div class="sor jel" style="margin:16px 0">Főképernyőhöz adás<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg></div><div class="sor" style="color:#8b8586">Keresés az oldalon</div></div></div></li>
+<li class="kis"><div class="sz"><em class="gold">3</em><p>Koppints a Hozzáadás gombra, és kész is</p></div><div class="kep"><div class="abl"><div class="fej"><span>Mégsem</span><span class="jel">Hozzáadás</span></div><div class="app"><img src="ikon.png"><div>Tavern Klub<small>www.tavern.hu</small></div></div></div></div></li></ol>
+<p class="tipp">Nem látod a Megosztás gombot? A böngésző menüjében (<b>⋯</b> vagy <b>☰</b>) találod. Az értesítéseket az új ikonról megnyitva kapcsolhatod be.</p></section>
+
+<section class="lep" id="k5"><h1>Telepítés Androidra</h1><p class="al">Nyisd meg a böngésződben: <b class="addr">www.tavern.hu</b></p><ol>
+<li class="elso"><div class="sz"><em class="gold">1</em><p>Keresd meg a telepítést a böngésződben</p></div><div class="boks ket">
+<div class="bok"><div class="kep"><img class="hatter" src="elo-fooldal.png" style="top:10px"><div class="chrome" style="position:relative"><span>tavern.hu</span><b>⋮</b></div><div class="ban"><img src="ikon.png"><div>Tavern a telefonodon<br><u class="gold jel">Telepítés appként</u></div></div></div><b class="nev">Chrome</b><small>koppints az alul megjelenő gombra</small></div>
+<div class="bok"><div class="kep"><img class="hatter" src="elo-fooldal.png" style="top:10px"><div class="chrome" style="position:relative"><span>tavern.hu</span><b class="jel">⋮</b></div><div class="menu"><div class="jel">Alkalmazás hozzáadása a kezdőképernyőhöz</div><div>Megosztás</div></div></div><b class="nev">Firefox</b><small>koppints a ⋮ menüre, majd erre a sorra</small></div></div></li>
+<li class="kis"><div class="sz"><em class="gold">2</em><p>Koppints a Telepítés vagy a Hozzáadás gombra</p></div><div class="kep"><div class="ugy"><img src="ikon.png"><div>Tavern<small>www.tavern.hu</small></div><div class="gsor"><span>Mégse</span><span class="t2 jel">Telepítés</span></div></div></div></li>
+<li class="kis"><div class="sz"><em class="gold">3</em><p>Kész, ott az ikon a többi alkalmazásod között</p></div><div class="kep sot"><div class="racs"><i></i><img class="jel" src="ikon.png"><i></i><i></i></div></div></li></ol>
+<p class="tipp">A Chrome-ban nem jelenik meg a sáv? Koppints a <b>⋮</b> menüre, és válaszd a telepítést vagy a kezdőképernyőhöz adást.</p></section></html>

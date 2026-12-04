@@ -9,9 +9,9 @@ Rövid összefoglaló a munkához. **A részletek témánként a `docs/jegyzet/`
 |---|---|
 | `weboldal.md` | A tavern.hu weboldal (`weblap/`): főoldal, fejléc, mozgások, betűk, Galéria, képek a Blobon, Hírek / Facebook-posztok, „Írj nekünk”, szerkesztő, előnézet és kirakás |
 | `jogi.md` | ÁSZF, adatkezelési tájékoztató, impresszum, a tulajdonosok válaszai, megőrzési idők |
-| `nyilvanos-naptar.md` | Nyilvános naptár (havi / heti / lista), betöltő (booster, kocka), eseményoldal, Google-eseményadatok, várólista-levél |
+| `nyilvanos-naptar.md` | Telefonos alkalmazás (PWA: telepítés, service worker, alsó menü) és a bemutató posztja; Pokémon prerelease; nyilvános naptár (havi / heti / lista), betöltő (booster, kocka), eseményoldal, Google-eseményadatok, várólista-levél |
 | `admin.md` | Admin felület (`AdminApp`), telefonos nézet, check-in, személyes adatok szintjei, betöltő / üdvözlés, teljes név, fiók szerkesztése, felhívás az új teendőkre |
-| `levelezes-ertesitesek.md` | Értesítés a látogatóknak; levélküldés (SMTP / Resend), Üzenetek, postafiók és Beérkezett levelek, válasz, körlevél, telefonos értesítés és riasztás |
+| `levelezes-ertesitesek.md` | Értesítés a látogatóknak; levélküldés (SMTP / Resend), Üzenetek, postafiók és Beérkezett levelek, mellékletek, válasz, körlevél, telefonos értesítés és riasztás |
 | `elorendeles.md` | Előrendelés: boltonként, Stripe „Megveszem most”, kérdés, „Megérkezett” értesítő, űrlapok |
 | `asztalfoglalas-telitettseg.md` | Asztalfoglalás (kérés, döntés, szerkeszthető levél) és a napi telítettség modul |
 | `liga-jatekosok.md` | Ligák (TDF, One Piece CSV, Riftbound pontok, több liga) és a játékos bázis |
@@ -44,8 +44,12 @@ Rövid összefoglaló a munkához. **A részletek témánként a `docs/jegyzet/`
 - Képes tesztbeszámolót (`tests/e2e/gallery.mjs`) csak kérésre készíts (sok tokenbe kerül).
 
 ## Nyitott teendők
+- **Csak a tesztágon vár, a felhasználó szavára mehet élesbe (2026-12-04):** Pokémon prerelease, alkalmazás (PWA), látogatói értesítések, előrendelés-lemondás és előrendelők ablaka, várólista-hely, admin gyorsgombok. Előtte a teljes `npm test`, és a felhasználó nézze át az adatkezelési tájékoztatót (4.13., 5. pont). Egyetlen funkció külön élesítése: ideiglenes munkamappa (`git worktree`) az `origin/master`-ről, cherry-pick, ott tesztelni, push a `master`-re, majd `git merge -s ours origin/master` a tesztágba (így ment ki a galéria és a levélmelléklet; `allapot.md`).
+- Az alkalmazás Facebook-posztja kész; csak az élesítése után mehet ki, előtte friss adatokkal újra: `node scripts/app-poszt/keszit.mjs` (`nyilvanos-naptar.md`). A QR-kód nem kell rá (a felhasználó döntése).
+- Levélmellékletek élesben (2026-12-04): a felhasználó visszajelzésére vár, hogy a valódi Gmaillel is megnyílnak-e.
+- Esemény oldal telefonon: a leírásba írt hosszú link (pl. Facebook-csoport) kilóg a keretből (az élő oldalon látszott, 2026-12-04), javítandó.
 - A régi pokemon-debrecen.vercel.app prerelease oldal átirányítása a www.tavern.hu/pokemon/prerelease-debrecen címre, élesítés után (a felhasználó teszi; `nyilvanos-naptar.md` › „Pokémon prerelease oldalak”).
-- Levelezés saját domainre (a felhasználó szerdára tervezi, DTank vagy más): SPF / DKIM / DMARC a tavern.hu-hoz, `SMTP_*` / IMAP átállítás, utána mindent kipróbálni (`levelezes-ertesitesek.md`).
+- Levelezés saját domainre (a felhasználó szerdára tervezi, DTank vagy más): SPF / DKIM / DMARC a tavern.hu-hoz, `SMTP_*` / `IMAP_*` átállítás, utána mindent kipróbálni. Mit kell kérdezni a DTanktól: `levelezes-ertesitesek.md` › „Levélmellékletek”. Ettől várható az is, hogy kevesebb levél megy spambe.
 - A `taverncalendar.vercel.app` domain törlése (a felhasználó szavára).
 - Search Console: az oldaltérkép beküldése (a felhasználó teszi), később a keresési adatok átnézése.
 - Ajánlott, még nem kérte: nevezési díj mező az eseményekhez (a Google `offers.price`-hoz), emlékeztető a jelentkezőknek a verseny előtti napon (a levelezésváltás után), a napi telítettség modul bekapcsolása (előtte kipróbálni), a JátékCéh Facebook-oldalához jogosultság.
