@@ -1,5 +1,5 @@
 /*
- * Tavern Calendar beágyazó szkript.
+ * Tavern beágyazó szkript.
  * Használat (bárhová, ahová HTML kód illeszthető):
  *   <script src="https://<naptar-domain>/embed.js" data-store="debrecen"></script>
  * data-store: debrecen | miskolc | jatekceh (elhagyható – ekkor a látogató választ helyszínt)

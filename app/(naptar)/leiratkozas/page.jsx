@@ -2,7 +2,7 @@ import { getTavernDb } from '@/lib/mongodb';
 import { publicName, queuePosition } from '@/lib/attendance';
 import UnsubscribeConfirm from '@/components/UnsubscribeConfirm';
 
-export const metadata = { title: 'Leiratkozás – Tavern Calendar', robots: { index: false } };
+export const metadata = { title: 'Leiratkozás – Tavern', robots: { index: false } };
 
 // Az e-mailben kapott leiratkozó link oldala. A leiratkozás csak a gombra kattintva történik meg (POST),
 // mert a levelezők linkellenőrzői előre megnyithatják a linket – egy sima megnyitás nem iratkoztathat le senkit.

@@ -9,7 +9,7 @@ const STORE_NAMES = { debrecen: 'Tavern Debrecen', miskolc: 'Tavern Miskolc', ja
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const event = await getPublicEvent(id).catch(() => null);
-  if (!event) return { title: 'Esemény nem található – Tavern Calendar' };
+  if (!event) return { title: 'Esemény nem található – Tavern' };
 
   const store = STORE_NAMES[event.store || 'debrecen'] || 'Tavern';
   const when = formatEventDateHu(event.date);
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }) {
   return {
     title: `${event.name} – ${store}`,
     description,
-    openGraph: { title: event.name, description, type: 'website', locale: 'hu_HU', siteName: 'Tavern Calendar' },
+    openGraph: { title: event.name, description, type: 'website', locale: 'hu_HU', siteName: 'Tavern' },
     twitter: { card: 'summary_large_image', title: event.name, description },
   };
 }

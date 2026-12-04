@@ -23,7 +23,7 @@ export default async function Image({ params }) {
   const { id } = await params;
   const event = await getPublicEvent(id).catch(() => null);
 
-  const name = event?.name || 'Tavern Calendar';
+  const name = event?.name || 'Tavern';
   const color = event ? getGameColor(event) : '#E5B15D';
   const special = event && isSpecialEvent(event) ? getEventTypeConfig(event) : null;
   const store = event ? (STORE_NAMES[event.store || 'debrecen'] || 'Tavern') : 'Eseménynaptár';

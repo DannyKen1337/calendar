@@ -26,7 +26,7 @@ const siteUrl = process.env.APP_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Tavern Calendar",
+  title: "Tavern",
   description: "A Tavern Debrecen, a Tavern Miskolc és a JátékCéh kártyajáték-eseményei egy helyen: Pokémon, Magic, Lorcana, One Piece és más versenyek. Nézd meg a naptárat és jelentkezz online!",
   manifest: "/tavern.webmanifest",
   appleWebApp: { capable: true, title: "Tavern Klub", statusBarStyle: "black" },
