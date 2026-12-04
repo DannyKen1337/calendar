@@ -122,10 +122,10 @@ Időtartam: a foglalás napja után 2 hónapig, utána automatikusan törlődik.
 ### 4.7. Kapcsolatfelvétel és levelezés
 
 A weboldal „Írj nekünk” és „Kérdésed van?” űrlapján küldött üzenet e-mailben a boltok postafiókjába (tavern.naptar@gmail.com) érkezik; az e-mailben küldött levelek ugyanígy.
-Kezelt adatok: név, e-mail cím, az üzenet tartalma, a levelezés adatai (feladó, címzett, időpont, tárgy).
+Kezelt adatok: név, e-mail cím, az üzenet tartalma és mellékletei (például kép, PDF), a levelezés adatai (feladó, címzett, időpont, tárgy).
 Cél: a megkeresés megválaszolása.
 Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a megkeresések megválaszolásához; ha a megkeresés szerződéshez kapcsolódik, b) pont.
-Időtartam: a leveleket a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek. A postafiókból a 12 hónapnál régebbi levelek (a beérkezettek és az elküldöttek is) hetente automatikusan a Kukába kerülnek, ahonnan a Gmail 30 nap múlva véglegesen törli őket.
+Időtartam: a leveleket a mellékletekkel együtt a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek. A postafiókból a 12 hónapnál régebbi levelek (a beérkezettek és az elküldöttek is) hetente automatikusan a Kukába kerülnek, ahonnan a Gmail 30 nap múlva véglegesen törli őket.
 
 ### 4.8. Üzenetek a szervezőktől
 

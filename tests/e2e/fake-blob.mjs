@@ -47,7 +47,7 @@ export async function startBlob(port, { host = 'https://teszt.public.blob.vercel
       }
       if (req.method === 'POST' && u.pathname === '/delete') {
         const { urls = [] } = JSON.parse(Buffer.concat(chunks).toString() || '{}');
-        for (const url of urls) state.blobs.delete(url);
+        for (const u of urls) for (const key of [u, host + u]) state.blobs.delete(key); // cím vagy útvonal szerint
         return send(200, {});
       }
       send(404, { error: { code: 'not_found', message: 'ismeretlen' } });

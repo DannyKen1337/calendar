@@ -7,7 +7,7 @@ import { consumeRateLimit } from '@/lib/rateLimit';
 import { cleanMessageText } from '@/lib/messageUtils';
 import { canMessage } from '@/lib/permissions';
 import { THREADS, messagingStatus, findRecipient, canSeeThread, publicThread, sendNewMessage, appendOutgoing } from '@/lib/messages';
-import { syncMailbox } from '@/lib/mailboxSync';
+import { INBOX, syncMailbox } from '@/lib/mailboxSync';
 import { appUrl } from '@/lib/mailer';
 
 export const dynamic = 'force-dynamic';
@@ -30,8 +30,10 @@ export async function GET(request) {
     after(() => syncMailbox(db, appUrl(request)).catch(() => {}));
     const query = session.role === 'owner' ? {} : { createdById: String(session.id) };
     const threads = await db.collection(THREADS).find(query).sort({ lastAt: -1 }).limit(300).toArray();
+    const mailIds = threads.flatMap(t => (t.messages || []).map(m => m.emailId).filter(Boolean));
+    const withFiles = new Set(mailIds.length ? (await db.collection(INBOX).find({ _id: { $in: mailIds }, $or: [{ 'attachments.0': { $exists: true } }, { tooBig: true }] }, { projection: { _id: 1 } }).toArray()).map(m => m._id) : []);
     return NextResponse.json({
-      threads: threads.map(t => publicThread(t, session)),
+      threads: threads.map(t => publicThread(t, session, withFiles)),
       unread: threads.filter(t => t.unread && String(t.createdById) === String(session.id)).length,
       status: messagingStatus(),
     });

@@ -5,6 +5,7 @@ import { Button, Input, Tag, Alert, Empty } from 'antd';
 import { LeftOutlined, PaperClipOutlined, SendOutlined, CheckCircleOutlined, SearchOutlined } from '@ant-design/icons';
 import { signatureFor, REPLY_MAX } from '@/lib/inboxReply';
 import useLiveRefresh from '@/lib/useLiveRefresh';
+import MailAttachments from '@/components/MailAttachments';
 
 // Beérkezett levelek: a rendszer postafiókjába érkezett összes levél (app/api/inbox, lib/mailboxSync.js). A levél alatt
 // válaszolni is lehet: a rendszer postafiókjából megy, a belépett felhasználó aláírásával (lib/inboxReply.js).
@@ -12,7 +13,6 @@ import useLiveRefresh from '@/lib/useLiveRefresh';
 const panel = 'bg-[#191314] rounded-xl border border-[#2a2022]';
 const when = (d) => new Date(d).toLocaleString('hu-HU', { timeZone: 'Europe/Budapest', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const who = (a) => a?.name || a?.address || 'ismeretlen feladó';
-const kb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 export default function InboxAdmin() {
   const params = useSearchParams();
@@ -119,12 +119,10 @@ export default function InboxAdmin() {
       <div className="p-4" style={{ color: '#E0D6C8', whiteSpace: 'pre-line', overflowWrap: 'anywhere', maxHeight: '65vh', overflowY: 'auto' }} data-levelszoveg>
         {!mail ? <span style={{ color: '#9a8a8c' }}>Betöltés...</span>
           : mail.error ? <span style={{ color: '#ff7875' }}>{mail.error}</span>
-            : (mail.text || (mail.tooBig ? 'A levél túl nagy (nagy melléklet), ezért csak a fejadatai látszanak. A postafiókban megnyitható.' : '(üres levél)'))}
+            : (mail.text || (mail.tooBig && !mail.checked ? 'Nagy levél, a szövege most töltődik be…' : mail.attachments?.length ? '(szöveg nélkül, csak melléklettel)' : '(üres levél)'))}
       </div>
-      {mail?.attachments?.length > 0 && (
-        <div className="px-4 pb-4 flex flex-wrap gap-2" style={{ color: '#9a8a8c', fontSize: 13 }}>
-          <PaperClipOutlined aria-hidden="true" /> {mail.attachments.map(a => `${a.filename} (${kb(a.size)})`).join(', ')} – a mellékletek a postafiókban nyithatók meg.
-        </div>
+      {mail && !mail.error && (mail.attachments?.length > 0 || mail.tooBig) && (
+        <div className="px-4 pb-4"><MailAttachments key={mail.id} query={`id=${encodeURIComponent(mail.id)}`} names={mail.attachments.map(a => a.filename)} onText={mail.text ? undefined : (text) => setMail(m => (m?.id === mail.id ? { ...m, text, checked: true } : m))} /></div>
       )}
       {mail && !mail.error && (
         <div className="px-4 pb-4 flex flex-col gap-3 border-t border-[#2a2022] pt-4" data-valasz>

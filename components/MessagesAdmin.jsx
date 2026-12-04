@@ -4,6 +4,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { Button, Input, Tag, Alert, Empty, message } from 'antd';
 import { LeftOutlined, SendOutlined } from '@ant-design/icons';
 import useLiveRefresh from '@/lib/useLiveRefresh';
+import MailAttachments from '@/components/MailAttachments';
 
 // Üzenetek: a szervező beszélgetései a jelentkezőkkel / előrendelőkkel (lib/messages.js). Mindenki a sajátjait látja,
 // a tulajdonos mindet. A címzett e-mail címe itt sem látszik. Gépen bal oldalt a lista, jobbra a beszélgetés;
@@ -107,6 +108,7 @@ export default function MessagesAdmin({ onUnreadChange }) {
             <div style={{ background: m.dir === 'out' ? '#3a2c1a' : '#2a2022', border: `1px solid ${m.dir === 'out' ? '#5c4520' : '#3a2e30'}`, borderRadius: 12, padding: '10px 12px', color: '#E0D6C8', whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
               {m.subject && <div style={{ color: '#E5B15D', fontSize: 13, marginBottom: 4 }}>{m.subject}</div>}
               {m.text}
+              {m.files && <div style={{ marginTop: 10, minWidth: 'min(60vw, 260px)' }}><MailAttachments query={`szal=${thread.id}&uzenet=${encodeURIComponent(m.id)}`} /></div>}
             </div>
             <div className="flex items-center gap-2 mt-1" style={{ justifyContent: m.dir === 'out' ? 'flex-end' : 'flex-start', color: '#7d6e70', fontSize: 12 }}>
               <span>{m.dir === 'out' ? (m.by || 'Te') : thread.toName} · {when(m.at)}</span>
