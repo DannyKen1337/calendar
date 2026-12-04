@@ -82,7 +82,8 @@ export const OtherStoreTag = ({ evt }) => { const s = otherStore(evt); return s 
 export const specialVars = (evt) => (isSpecialEvent(evt) ? { '--special-color': getEventTypeConfig(evt).color } : {});
 
 // Jelentkezők rövidített nevei (Vezetéknév + kezdőbetű); `max` felett "+N" jelzéssel
-export const AttendeeNames = ({ attendees, max = Infinity, size = 'default' }) => {
+// numbered: a várólistán sorszámmal (1. = ő lép elő legközelebb; a lista jelentkezési sorrendben jön)
+export const AttendeeNames = ({ attendees, max = Infinity, size = 'default', numbered = false }) => {
   const list = attendees || [];
   if (list.length === 0) return null;
   const shown = list.slice(0, max);
@@ -91,7 +92,7 @@ export const AttendeeNames = ({ attendees, max = Infinity, size = 'default' }) =
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
       {shown.map((a, i) => (
-        <Tag key={i} style={{ margin: 0, fontSize, background: a.queue ? 'transparent' : '#3a2a14', color: a.queue ? '#baaaac' : '#E5B15D', borderColor: a.queue ? '#4A2E33' : '#6b4f22', borderStyle: a.queue ? 'dashed' : 'solid' }} title={a.queue ? 'Várólistán' : undefined}>{a.name}</Tag>
+        <Tag key={i} style={{ margin: 0, fontSize, background: a.queue ? 'transparent' : '#3a2a14', color: a.queue ? '#baaaac' : '#E5B15D', borderColor: a.queue ? '#4A2E33' : '#6b4f22', borderStyle: a.queue ? 'dashed' : 'solid' }} title={a.queue ? (numbered ? `${i + 1}. a várólistán` : 'Várólistán') : undefined} {...(numbered && { 'data-varolista-sorszam': i + 1 })}>{numbered ? `${i + 1}. ` : ''}{a.name}</Tag>
       ))}
       {rest > 0 && <Tag style={{ margin: 0, fontSize, background: 'transparent', color: '#baaaac', borderColor: '#4A2E33' }}>+{rest}</Tag>}
     </div>

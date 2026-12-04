@@ -10,7 +10,7 @@ const WEBSITE_ADMIN = `${process.env.NEXT_PUBLIC_WEBSITE_URL || '/weblapteszt'}/
 
 // Az admin gyors gombjai a bejelentkezett felhasználó rangja és jogai szerint:
 // mindenkinek Generátor, Check-in, Statisztika, Naptár; a Játékosok annak, aki legalább egy játékot kezel; az Előrendelés, a Ligák, a Weboldal és a Felhasználók csak annak,
-// akinek a csoportja megadja; a Rendszer csak a tulajdonosnak. Telefonon görgethető sor, gépen egy sorban.
+// akinek a csoportja megadja; a Rendszer csak a tulajdonosnak. Telefonon keretes gombok, mind egyszerre látszik (a felhasználó kérése), gépen egy sorban.
 export function quickActionsFor(app) {
   const owner = app.userRole === 'owner';
   const has = (f) => owner || app.hasFeature(f);
@@ -29,13 +29,23 @@ export function quickActionsFor(app) {
   ].filter(Boolean);
 }
 
+// Telefonon soronként legfeljebb négy gomb, egyenletesen elosztva (5: 3 + 2, 7: 4 + 3, 13: 4 + 3 + 3 + 3). Visszaadja, hogy az
+// i-edik gomb hány tizenketted széles.
+export function phoneSpan(i, n) {
+  const rows = Math.ceil(n / 4), base = Math.floor(n / rows), longer = n % rows;
+  return 12 / (i < longer * (base + 1) ? base + 1 : base);
+}
+// a keskeny telefonos helyre rövidebb felirat
+const SHORT = { 'Felhasználók': 'Fiókok' };
+
 export default function QuickActions({ app }) {
   const items = quickActionsFor(app);
+  const label = (text) => (SHORT[text] ? <><span className={s.long}>{text}</span><span className={s.short} aria-hidden="true">{SHORT[text]}</span></> : <span>{text}</span>);
   return (
     <nav className={`${s.quick} ${s.bar}`} style={{ '--n': items.length }} aria-label="Gyors gombok">
-      {items.map(([label, href, Icon, external]) => (external
-        ? <a key={href} href={href} className={s.btn}><Icon aria-hidden="true" /><span>{label}</span></a>
-        : <Link key={href} href={href} className={s.btn}><Icon aria-hidden="true" /><span>{label}</span></Link>))}
+      {items.map(([text, href, Icon, external], i) => (external
+        ? <a key={href} href={href} className={s.btn} style={{ '--span': phoneSpan(i, items.length) }} aria-label={text}><Icon aria-hidden="true" />{label(text)}</a>
+        : <Link key={href} href={href} className={s.btn} style={{ '--span': phoneSpan(i, items.length) }} aria-label={text}><Icon aria-hidden="true" />{label(text)}</Link>))}
     </nav>
   );
 }

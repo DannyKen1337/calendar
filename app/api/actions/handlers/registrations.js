@@ -6,7 +6,7 @@ import { logSystemError } from '@/lib/systemLog';
 import { consumeRateLimit, isValidEmail } from '@/lib/rateLimit';
 import { canManageEvent } from '@/lib/permissions';
 import { isMailConfigured } from '@/lib/mailer';
-import { normalizeUsername } from '@/lib/attendance';
+import { normalizeUsername, queuePosition } from '@/lib/attendance';
 import { syncRgnEvent } from '@/lib/rgnSync';
 import { rgnEventId } from '@/lib/rgn';
 import { addLog, removeRegistration, newCancelToken, sendJoinMail, sendUnsubscribeMail } from '../common';
@@ -86,8 +86,9 @@ export async function handle({ request, actionType, payload, session, db, getQue
 
     const counterField = isQueue ? 'queue_count' : 'current_players';
     const cancelToken = newCancelToken();
+    let insertedId = null;
     try {
-      await db.collection('registrations').insertOne({
+      insertedId = (await db.collection('registrations').insertOne({
         tournamentId: String(tournamentId),
         tournamentName: tournament.name,
         username,
@@ -96,7 +97,7 @@ export async function handle({ request, actionType, payload, session, db, getQue
         status: isQueue ? 'Várólista' : 'Aktív',
         date: new Date(),
         cancelToken,
-      });
+      })).insertedId;
     } catch (insertErr) {
       await db.collection('tournaments').updateOne(tQuery, { $inc: { [counterField]: -1 } });
       if (insertErr?.code === 11000) {
@@ -105,11 +106,13 @@ export async function handle({ request, actionType, payload, session, db, getQue
       throw insertErr;
     }
 
+    // várólistán: hányadik a sorban (a sikeroldalon és a levélben)
+    const queuePos = isQueue ? await queuePosition(db, await db.collection('registrations').findOne({ _id: insertedId })) : null;
     // A visszaigazoló levél hibája ne rontsa el a már sikeres jelentkezést
     let mailSent = false;
     if (isMailConfigured()) {
       try {
-        await sendJoinMail(request, { email: normalizedEmail, name: displayName, tournament, isQueue, token: cancelToken });
+        await sendJoinMail(request, { email: normalizedEmail, name: displayName, tournament, isQueue, token: cancelToken, queuePos });
         mailSent = true;
       } catch (mailErr) {
         console.error('join mail error:', mailErr);
@@ -117,7 +120,7 @@ export async function handle({ request, actionType, payload, session, db, getQue
       }
     }
 
-    return NextResponse.json({ success: true, isQueue, mailSent, username });
+    return NextResponse.json({ success: true, isQueue, ...(queuePos ? { queuePosition: queuePos } : {}), mailSent, username });
   }
   if (actionType === 'UNSUBSCRIBE_BY_EMAIL') {
     const { tournamentId, email } = payload;

@@ -1,4 +1,4 @@
-/* Gyors gombok (components/QuickActions.jsx): ikonos csempék, telefonon három oszlopban. */
+/* Gyors gombok (components/QuickActions.jsx): ikon és felirat. */
 .quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-family: var(--font-manrope), system-ui, sans-serif; }
 .btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 68px; padding: 8px 4px; border-radius: 10px; background: #191314; color: #f3ece3 !important; font-size: 12px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .btn > :first-child { font-size: 20px; color: #e5b15d; }
@@ -6,12 +6,17 @@
 .btn:active { filter: brightness(1.15); }
 .btn:focus-visible { outline: 2px solid #e5b15d; outline-offset: 2px; }
 
-/* Telefonon egy görgethető sor, hogy az események minél feljebb legyenek */
+.short { display: none; }
+
+/* Telefonon minden gomb egyszerre látszik, keretben; a sorok mindig teli szélességűek (phoneSpan) */
 @media (max-width: 959px) {
-  .bar { display: flex; gap: 8px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; scroll-padding: 0 16px; scroll-snap-type: x proximity; }
-  .bar::-webkit-scrollbar { display: none; }
-  .bar .btn { flex: none; width: 84px; min-height: 62px; scroll-snap-align: start; }
+  .bar { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+  .bar .btn { grid-column: span var(--span); box-sizing: border-box; min-width: 0; min-height: 60px; padding: 6px 2px; gap: 5px; border: 1px solid rgba(229, 177, 93, 0.45); border-radius: 12px; font-weight: 600; white-space: nowrap; }
+  .bar .btn:active { border-color: #e5b15d; background: #2a2022; filter: none; }
+  .long { display: none; }
+  .short { display: inline; }
 }
+@media (max-width: 345px) { .bar .btn { font-size: 11px; } }
 
 @media (min-width: 960px) {
   .bar { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }

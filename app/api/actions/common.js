@@ -199,12 +199,12 @@ export function formatHuDate(dateStr) {
 }
 
 // Visszaigazolás jelentkezéskor: ha valaki más e-mail címével jelentkezett, a tulajdonos egy kattintással törölheti
-export async function sendJoinMail(request, { email, name, tournament, isQueue, token }) {
+export async function sendJoinMail(request, { email, name, tournament, isQueue, token, queuePos = null }) {
   const html = mailLayout('Jelentkezés visszaigazolása', `
     <p>Kedves ${escapeHtml(name)}!</p>
     <p>${isQueue ? '<b>Várólistára</b> kerültél' : 'Sikeresen <b>jelentkeztél</b>'} erre az eseményre:</p>
     <p style="font-size:18px;color:#E5B15D"><b>${escapeHtml(tournament.name)}</b><br><span style="color:#baaaac">${escapeHtml(formatHuDate(tournament.date))}</span></p>
-    ${isQueue ? '<p>Ha felszabadul egy hely, automatikusan előlépsz – ezt a naptárban látod.</p>' : ''}
+    ${isQueue ? `${queuePos ? `<p style="font-size:17px">Jelenleg <b>${queuePos}.</b> vagy a várólistán.</p>` : ''}<p>Ha felszabadul egy hely, automatikusan előlépsz, és erről e-mailt kapsz.</p>` : ''}
     <p>Ha mégsem tudsz jönni, vagy nem te jelentkeztél, itt leiratkozhatsz:</p>
     ${mailButton(cancelLink(request, token), 'Leiratkozás')}
   `);

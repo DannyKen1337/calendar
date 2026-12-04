@@ -105,7 +105,7 @@ export default function RegistrationPage({ event, embed = false, maintenance = f
         else setFormError(msg);
         return;
       }
-      setResult({ isQueue: data.isQueue, username: data.username, mailSent: data.mailSent });
+      setResult({ isQueue: data.isQueue, queuePosition: data.queuePosition || null, username: data.username, mailSent: data.mailSent });
     } catch {
       setFormError('Hálózati hiba történt. Ellenőrizd az internetkapcsolatot, és próbáld újra.');
     } finally {
@@ -138,7 +138,8 @@ export default function RegistrationPage({ event, embed = false, maintenance = f
         <div className={s.panel}>
           <Success title={result.isQueue ? 'Várólistára kerültél!' : 'Hely biztosítva!'} waiting={result.isQueue}>
             <p className={s.p}>A jelentkezők között így látszol: <b>{result.username}</b></p>
-            {result.isQueue && <p className={s.muted}>Ha felszabadul egy hely, automatikusan előlépsz.</p>}
+            {result.isQueue && result.queuePosition && <p className={s.p} data-varolista-hely>Jelenleg <b>{result.queuePosition}.</b> vagy a várólistán.</p>}
+            {result.isQueue && <p className={s.muted}>Ha felszabadul egy hely, automatikusan előlépsz, és erről e-mailt kapsz.</p>}
             {result.mailSent && <p className={s.muted}>A visszaigazolást elküldtük e-mailben.</p>}
             <a className={s.cta} href={`/api/export?event=${encodeURIComponent(eventId)}`}>Mentés a naptárba</a>
           </Success>

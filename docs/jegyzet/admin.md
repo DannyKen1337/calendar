@@ -28,6 +28,7 @@ A projektjegyzet (CLAUDE.md) része: a döntések és a működés részletei eh
 ## Admin linkek (2026-11-17, a felhasználó kérése)
 - Ami másik oldalra visz, az valódi link (`<a>` / `Link` / antd `Button href`), nem `window.open` vagy `router.push`: új lapon is megnyitható. A fülek is linkek saját címmel (`/admin?lap=foglalasok|telitettseg|tovabbiak`, váltáskor `history.replaceState`).
 - Gépen a bal oldali sávban a fülek alatt „Gyors elérés”: a gyorsgombok (`quickActionsFor`) és az Üzenetek (olvasatlan számmal), jog szerint.
+- **Gyors gombok telefonon (2026-12-04, a felhasználó kérése):** keretes gombok, oldalra görgetés nélkül mind egyszerre látszik, soronként legfeljebb négy, teli sorokban (`components/QuickActions.jsx`, `phoneSpan`). Rövidebb felirat itt: „Fiókok”. Teszt: `admin-gyorsgombok`.
 
 ## Telefonos app nézet (admin, 960 px alatt)
 - Felső sáv és alsó fülsáv: `components/AdminApp.jsx`; lebegő „+” gomb és lehúzásos frissítés: `components/PhoneApp.jsx`; viselkedés és teljes képernyős ablakok: `app/(naptar)/admin/app.css` (csak az /admin oldalakon töltődik be).
