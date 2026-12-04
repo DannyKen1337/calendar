@@ -338,7 +338,7 @@ function PublicCalendarView({ app, embed, fixedStore }) {
           </section>
         )}
 
-        {!embed && <InstallApp links />}
+        {!embed && <InstallApp />}
       </div>
     </main>
     </ConfigProvider>

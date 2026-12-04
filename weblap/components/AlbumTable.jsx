@@ -36,7 +36,7 @@ export default function AlbumTable({ pictures, title, morph }) {
   const card = (p, i, size) => (
     <button type="button" className={s.card} data-kep onClick={() => setOpen(i)} aria-label={`${alt(p, i)} – nagyítás`}>
       <span className={s.face} style={under(p, size)}>
-        <SafeImg src={p.thumb || p.src} alts={[p.src]} alt="" loading={i < 3 ? 'eager' : 'lazy'} style={{ objectPosition: p.position || '50% 40%' }}
+        <SafeImg src={p.thumb || p.src} alts={[p.src]} alt="" loading={i < 3 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : undefined} style={{ objectPosition: p.position || '50% 40%' }}
           onRatio={fit} full={p.thumb ? { srcSet: `${p.thumb} 900w, ${p.src} 2560w`, sizes: SIZES[size] } : undefined} />
         {p.caption && <span className={s.caption}>{p.caption}</span>}
       </span>

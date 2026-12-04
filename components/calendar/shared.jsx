@@ -14,7 +14,8 @@ export const tavernTheme = {
     colorBorder: '#4A2E33',        
     colorBorderSecondary: '#4A2E33',
     colorText: '#E0D6C8',          
-    colorTextHeading: '#E5B15D',   
+    colorTextHeading: '#E5B15D',
+    colorTextPlaceholder: '#a8999b',
   },
   components: {
     Modal: { contentBg: '#1a1012', headerBg: '#1a1012', paddingMD: 24 },

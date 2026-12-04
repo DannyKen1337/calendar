@@ -116,7 +116,7 @@ export default function TdfImportModal({ league, players, sessions, busy, post, 
             </label>
           ))}
         </div>
-        <Text style={{ color: '#7d6e70', fontSize: 12 }}>A bye és a top cut meccsein szerzett győzelem is győzelemnek számít, a vereség nem ad pontot.</Text>
+        <Text style={{ color: '#a8999b', fontSize: 12 }}>A bye és a top cut meccsein szerzett győzelem is győzelemnek számít, a vereség nem ad pontot.</Text>
 
         <Text style={{ color: '#baaaac', fontWeight: 700, marginTop: 4 }}>2. A TOM fájl</Text>
         <div className="flex flex-wrap items-center gap-3">
@@ -139,7 +139,7 @@ export default function TdfImportModal({ league, players, sessions, busy, post, 
             {!validRules && <Alert type="warning" showIcon title="A pontok kiszámításához add meg mindhárom értéket (0 is lehet)." />}
 
             <Text style={{ color: '#baaaac', fontWeight: 700, marginTop: 4 }}>3. Eredmény és játékosok</Text>
-            <Text style={{ color: '#7d6e70', fontSize: 12 }}>A helyezés a TOM végeredménye. A ranglistán csak a rövidített név (becenév) látszik; a teljes nevet, a POP-azonosítót és a születési dátumot csak a szervezők látják. Ellenőrizd a párosítást: ha valaki már szerepel a ligában, válaszd ki, különben új játékosként kerül be. A pontot bárkinél átírhatod, ha a számolttól eltérő jár neki.</Text>
+            <Text style={{ color: '#a8999b', fontSize: 12 }}>A helyezés a TOM végeredménye. A ranglistán csak a rövidített név (becenév) látszik; a teljes nevet, a POP-azonosítót és a születési dátumot csak a szervezők látják. Ellenőrizd a párosítást: ha valaki már szerepel a ligában, válaszd ki, különben új játékosként kerül be. A pontot bárkinél átírhatod, ha a számolttól eltérő jár neki.</Text>
             <div className={m.list}>
               {parsed.players.map(p => {
                 const choice = choices[p.popId] || {};

@@ -1,5 +1,4 @@
 "use client";
-import Link from 'next/link';
 import { useRef, useSyncExternalStore } from 'react';
 import { askInstall, installState, subscribeInstall } from '@/lib/installApp';
 import { ShareIcon } from './InstallIcons';
@@ -22,16 +21,9 @@ const STEPS = {
   ],
 };
 
-export default function InstallApp({ links = false }) {
+export default function InstallApp() {
   const state = useSyncExternalStore(subscribeInstall, installState, () => '');
   const dialog = useRef(null);
-  if (state === 'app') {
-    return links ? (
-      <nav className="tavern-app-links" aria-label="A Tavern oldalai" data-app-linkek>
-        <Link href="/">Főoldal</Link><Link href="/hirek">Hírek</Link><Link href="/elorendeles">Előrendelés</Link><Link href="/liga">Ligák</Link>
-      </nav>
-    ) : null;
-  }
   const steps = STEPS[state];
   if (!steps) return null;
   const open = async () => { if (state !== 'android' || !(await askInstall())) dialog.current?.showModal(); };

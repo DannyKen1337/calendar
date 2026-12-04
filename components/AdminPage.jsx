@@ -24,6 +24,7 @@ export const adminTheme = {
     colorText: '#f3ece3',
     colorTextSecondary: '#b8aca7',
     colorTextTertiary: '#9a8d89',
+    colorTextPlaceholder: '#a8999b',
     colorTextHeading: '#f3ece3',
     colorLink: '#e5b15d',
     colorError: '#ef7b74',

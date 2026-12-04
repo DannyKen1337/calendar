@@ -48,10 +48,10 @@ export default function Leaderboard({ league, rows, publishedAt, compact = false
         </div>
       </div>
       {rows.length === 0 ? (
-        <p className="text-center text-[#6b7280] italic m-0 p-6">Hamarosan indul: az első alkalom után itt lesz a ranglista.</p>
+        <p className="text-center text-[#a3a3ab] italic m-0 p-6">Hamarosan indul: az első alkalom után itt lesz a ranglista.</p>
       ) : (
         <ol className="list-none m-0 p-2 md:p-3 flex flex-col gap-1">
-          <li className="flex items-center gap-3 px-3 pb-1 text-xs uppercase tracking-wider text-[#7d6e70]" aria-hidden="true">
+          <li className="flex items-center gap-3 px-3 pb-1 text-xs uppercase tracking-wider text-[#a8999b]" aria-hidden="true">
             <span className="w-9 text-center">#</span>
             <span className="flex-1">Játékos</span>
             <span className="w-14 text-right">Pont</span>

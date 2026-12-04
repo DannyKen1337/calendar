@@ -163,7 +163,7 @@ export default function PreorderAdmin() {
           </Popconfirm>
         </span>
         <span style={{ color: '#9a8a8c', fontSize: 12, whiteSpace: 'nowrap' }}>{formatHu(o.paidAt)}</span>
-        {o.paidBy && <span style={{ color: '#7d6e70', fontSize: 12 }}>{o.paidBy}</span>}
+        {o.paidBy && <span style={{ color: '#a8999b', fontSize: 12 }}>{o.paidBy}</span>}
       </div>
     ) : (
       <div className="flex flex-col items-start gap-1">
@@ -299,7 +299,7 @@ export default function PreorderAdmin() {
         </div>
         {isExpanded && (
           <div className="mt-3">
-            <Table size="small" dataSource={orders} rowKey="id" columns={p.pickupChoice ? orderColumns : orderColumns.filter(c => c.dataIndex !== 'pickupStore')} onRow={fadeHanded} pagination={orders.length > 20 ? { pageSize: 20 } : false} scroll={{ x: 890 }} locale={{ emptyText: <span style={{ color: '#6b7280' }}>Még nincs jelentkező.</span> }} />
+            <Table size="small" dataSource={orders} rowKey="id" columns={p.pickupChoice ? orderColumns : orderColumns.filter(c => c.dataIndex !== 'pickupStore')} onRow={fadeHanded} pagination={orders.length > 20 ? { pageSize: 20 } : false} scroll={{ x: 890 }} locale={{ emptyText: <span style={{ color: '#a3a3ab' }}>Még nincs jelentkező.</span> }} />
           </div>
         )}
       </div>
@@ -329,7 +329,7 @@ export default function PreorderAdmin() {
           </Text>
           <div className="flex flex-wrap items-center gap-3">
             <Segmented options={STATUS_OPTIONS} value={status} onChange={setStatus} />
-            <Select mode="multiple" allowClear value={gameFilter} onChange={setGameFilter} options={data.games.map(g => ({ value: g, label: g }))} placeholder="Minden játék" maxTagCount="responsive" style={{ minWidth: 220, flex: 1 }} />
+            <Select aria-label="Szűrés játék szerint" mode="multiple" allowClear value={gameFilter} onChange={setGameFilter} options={data.games.map(g => ({ value: g, label: g }))} placeholder="Minden játék" maxTagCount="responsive" style={{ minWidth: 220, flex: 1 }} />
           </div>
         </div>
 
@@ -385,12 +385,12 @@ export default function PreorderAdmin() {
                     <Text style={{ color: '#E0D6C8', fontWeight: 'bold' }}>{game}: összes jelentkezés ({gameOrders.length})</Text>
                     <Input size="small" allowClear prefix={<SearchOutlined style={{ color: '#E5B15D' }} />} placeholder="Keresés: termék, név, e-mail, telefon..." value={gameQuery[game] || ''} onChange={(e) => setGameQuery(q => ({ ...q, [game]: e.target.value }))} style={{ maxWidth: 320 }} />
                   </div>
-                  <Table size="small" dataSource={gameRows} rowKey="id" columns={gameColumns} onRow={fadeHanded} pagination={gameRows.length > 25 ? { pageSize: 25 } : false} scroll={{ x: 1030 }} locale={{ emptyText: <span style={{ color: '#6b7280' }}>{gameOrders.length ? 'Nincs találat.' : 'Még nincs jelentkező.'}</span> }} />
+                  <Table size="small" dataSource={gameRows} rowKey="id" columns={gameColumns} onRow={fadeHanded} pagination={gameRows.length > 25 ? { pageSize: 25 } : false} scroll={{ x: 1030 }} locale={{ emptyText: <span style={{ color: '#a3a3ab' }}>{gameOrders.length ? 'Nincs találat.' : 'Még nincs jelentkező.'}</span> }} />
                 </div>
               )}
               {collapsed ? null : items.length > 0
                 ? <div className="flex flex-col gap-3">{items.map(renderProduct)}</div>
-                : all.length > 0 && <Text style={{ color: '#6b7280', fontStyle: 'italic', fontSize: 13 }}>Nincs a szűrésnek megfelelő termék.</Text>}
+                : all.length > 0 && <Text style={{ color: '#a3a3ab', fontStyle: 'italic', fontSize: 13 }}>Nincs a szűrésnek megfelelő termék.</Text>}
             </section>
           );
         })}

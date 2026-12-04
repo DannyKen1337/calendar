@@ -16,19 +16,16 @@ try {
   // --- manifest és ikonok ---
   const m = await (await fetch(`${BASE}/tavern.webmanifest`)).json();
   const icons = await Promise.all(m.icons.map(async i => (await fetch(`${BASE}${i.src}`)).headers.get('content-type')));
-  ok(m.name === 'Tavern' && m.short_name === 'Tavern Klub' && m.start_url === '/naptar' && m.scope === '/' && m.display === 'standalone' && icons.every(t => t === 'image/png') && m.icons.some(i => i.purpose === 'maskable'), 'a manifest és az ikonok elérhetők');
+  ok(m.name === 'Tavern' && m.short_name === 'Tavern Klub' && m.start_url === '/' && m.id === '/' && m.scope === '/' && m.display === 'standalone' && icons.every(t => t === 'image/png') && m.icons.some(i => i.purpose === 'maskable'), 'a manifest és az ikonok elérhetők');
   const links = await Promise.all(m.shortcuts.map(async x => (await fetch(`${BASE}${x.url}`)).status));
   ok(links.every(x => x === 200), `a gyorslinkek élnek (${links.join(', ')})`);
-
-  const home = await (await fetch(`${BASE}/tavern-fooldal.webmanifest`)).json();
-  ok(home.start_url === '/' && home.id === '/' && m.id === '/naptar' && home.name === m.name && home.short_name === m.short_name && home.display === 'standalone', 'a főoldalról telepítve a főoldal, a naptárból telepítve a naptár nyílik');
 
   // --- iPhone ---
   const p = await page(b, null, 402, 874);
   await p.setUserAgent(IPHONE);
   await go(p, '/');
   const head = await p.evaluate(() => ({ manifest: document.querySelector('link[rel=manifest]')?.getAttribute('href'), apple: document.querySelector('link[rel=apple-touch-icon]')?.getAttribute('href'), color: document.querySelector('meta[name=theme-color]')?.content, fav: !!document.querySelector('link[rel=icon]'), vp: document.querySelector('meta[name=viewport]')?.content, capable: document.querySelector('meta[name=apple-mobile-web-app-capable]')?.content, bar: document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')?.content, name: document.querySelector('meta[name=apple-mobile-web-app-title]')?.content }));
-  ok(/^\/tavern-fooldal\.webmanifest/.test(head.manifest) && /tavern-icon-180/.test(head.apple) && /^#0f0/.test(head.color) && head.fav && head.capable === 'yes' && head.bar === 'black' && head.name === 'Tavern Klub' && /width=device-width/.test(head.vp), `a főoldal telepíthető (${JSON.stringify(head)})`);
+  ok(/^\/tavern\.webmanifest/.test(head.manifest) && /tavern-icon-180/.test(head.apple) && /^#0f0/.test(head.color) && head.fav && head.capable === 'yes' && head.bar === 'black' && head.name === 'Tavern Klub' && /width=device-width/.test(head.vp), `a főoldal telepíthető (${JSON.stringify(head)})`);
   await p.waitForSelector('footer [data-telepites]', { timeout: 20000 }).catch(() => {});
   ok(!!(await p.$('footer [data-telepites]')), 'a főoldal láblécében ott a „Tavern a telefonodra” gomb');
   ok(await p.$eval('footer [data-telepites]', e => e.getBoundingClientRect().height >= 44 && getComputedStyle(e).borderTopWidth === '1px'), 'a weboldalon is gombnak látszik');
@@ -36,7 +33,7 @@ try {
   await wait(800);
   await p.screenshot({ path: `${SHOTS}alkalmazas-fooldal.jpg`, quality: 70 });
   await naptar(p);
-  ok(/^\/tavern\.webmanifest/.test(await p.$eval('link[rel=manifest]', e => e.getAttribute('href'))), 'a naptár a saját manifestjét adja');
+  ok(/^\/tavern\.webmanifest/.test(await p.$eval('link[rel=manifest]', e => e.getAttribute('href'))), 'a naptár ugyanazt az alkalmazást adja');
   await p.waitForSelector('[data-telepites]', { timeout: 20000 }).catch(() => {});
   await p.$eval('[data-telepites]', e => e.scrollIntoView({ block: 'center' }));
   await wait(500);
@@ -99,11 +96,38 @@ try {
   await t.setUserAgent(IPHONE);
   await t.evaluateOnNewDocument(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true }));
   await naptar(t);
-  await t.waitForSelector('[data-app-linkek]', { timeout: 20000 }).catch(() => {});
-  const appLinks = await t.$$eval('[data-app-linkek] a', as => as.map(x => x.getAttribute('href')).join(',')).catch(() => '');
-  ok(appLinks === '/,/hirek,/elorendeles,/liga' && !(await t.$('[data-telepites]')), 'az alkalmazásban a naptár alján a többi oldal linkjei vannak');
-  await t.$eval('[data-app-linkek]', e => e.scrollIntoView({ block: 'center' }));
-  await t.screenshot({ path: `${SHOTS}alkalmazas-linkek.jpg`, quality: 70 });
+  await t.waitForSelector('[data-app-sav]', { timeout: 20000 });
+  const tabs = await t.$$eval('[data-app-sav] a', as => as.map(x => ({ href: x.getAttribute('href'), on: x.hasAttribute('aria-current'), h: x.offsetHeight, w: x.offsetWidth, cut: x.querySelector('span').scrollWidth > x.offsetWidth })));
+  ok(tabs.map(x => x.href).join(',') === '/,/naptar,/elorendeles,/liga,/galeria' && tabs.filter(x => x.on).map(x => x.href).join() === '/naptar' && tabs.every(x => x.h >= 44 && x.w >= 44 && !x.cut) && !(await t.$('[data-telepites]')), `az alkalmazásban alsó menüsáv, a naptár kiemelve (${JSON.stringify(tabs[2])})`);
+  await wait(1500);
+  await t.screenshot({ path: `${SHOTS}alkalmazas-sav-naptar.jpg`, quality: 70 });
+  // minden fül a saját oldalát nyitja, ott is ott a sáv, és az oldal alja a sáv fölé görgethető
+  for (const [href, name] of [['/', 'fooldal'], ['/elorendeles', 'elorendeles'], ['/liga', 'liga'], ['/galeria', 'galeria'], ['/naptar', 'naptar']]) {
+    await t.evaluate((x) => document.querySelector(`[data-app-sav] a[href="${x}"]`).click(), href);
+    await t.waitForFunction((x) => location.pathname === x && document.querySelector(`[data-app-sav] a[href="${x}"][aria-current]`), { timeout: 60000 }, href);
+    await wait(700);
+    await t.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await wait(500);
+    const gap = await t.evaluate(() => { const bar = document.querySelector('[data-app-sav]').getBoundingClientRect(); const last = [...document.querySelectorAll('main, footer, section, [data-app-utolso]')].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect().bottom); return { bar: Math.round(bar.top), bottom: Math.round(Math.max(...last)), atEnd: Math.abs(bar.bottom - innerHeight) < 1, sw: document.documentElement.scrollWidth }; });
+    ok(gap.atEnd && gap.bottom <= gap.bar + 1 && gap.sw === 402, `${name}: a sáv alul van, és nem takar ki semmit (${JSON.stringify(gap)})`);
+  }
+  // az esemény ragadós Csatlakozom gombja a sáv fölött van
+  await go(t, `/esemeny/${evId}`); await t.waitForSelector('[data-app-sav]'); await wait(500);
+  const cta = await t.evaluate(() => { const bar = document.querySelector('[data-app-sav]').getBoundingClientRect().top; const btn = [...document.querySelectorAll('main button, main a')].find(x => /Csatlakozom|Jelentkez/.test(x.textContent))?.getBoundingClientRect(); return { bar, bottom: btn?.bottom }; });
+  const stick = await t.evaluate(() => { const btn = [...document.querySelectorAll('main button, main a')].find(q => /Jelentkez/.test(q.textContent)); const row = btn.parentElement.getBoundingClientRect(), bar = document.querySelector('[data-app-sav]').getBoundingClientRect().top; const prev = btn.parentElement.previousElementSibling.getBoundingClientRect(); return { row: Math.round(row.bottom), bar: Math.round(bar), over: Math.round(prev.bottom - row.top), page: Math.round(document.documentElement.scrollHeight - innerHeight) }; });
+  ok(stick.page > 4 || stick.over <= 0, `a gombsor nem csúszik az adatokra (${JSON.stringify(stick)})`);
+  ok(cta.bottom > 0 && cta.bottom <= cta.bar, `az esemény jelentkezés gombját nem takarja (${JSON.stringify(cta)})`);
+  await t.screenshot({ path: `${SHOTS}alkalmazas-sav-esemeny.jpg`, quality: 70 });
+  // a főoldalon nyíló naptárablak a sávot is eltakarja, és abban nincs második sáv
+  await go(t, '/'); await t.waitForSelector('[data-app-sav]'); await wait(500);
+  await t.evaluate(() => [...document.querySelectorAll('header [data-cal]')].find(e => e.getClientRects().length).click()); await wait(3000);
+  const inner = await Promise.all(t.frames().filter(x => x !== t.mainFrame()).map(x => x.$('[data-app-sav]').then(Boolean, () => false)));
+  const top = await t.evaluate(() => document.elementFromPoint(201, innerHeight - 30)?.closest('[data-app-sav]') === null);
+  ok(inner.length > 0 && !inner.some(Boolean) && top, 'a naptárablak a sáv fölött nyílik, benne nincs második sáv');
+  // sokáig a háttérben volt: visszatéréskor friss oldal
+  await go(t, '/liga'); await t.waitForSelector('[data-app-sav]'); await wait(300);
+  await t.evaluate(() => { window.__regi = true; let st = 'hidden'; Object.defineProperty(document, 'visibilityState', { get: () => st, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); const n = Date.now; Date.now = () => n() + 31 * 60 * 1000; st = 'visible'; setTimeout(() => document.dispatchEvent(new Event('visibilitychange')), 50); });
+  await wait(2500);
+  ok(!(await t.evaluate(() => window.__regi)), '30 percnél hosszabb szünet után magától frissül');
   await t.close();
 
   // --- telepítő banner ---

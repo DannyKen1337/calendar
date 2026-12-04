@@ -9,11 +9,13 @@ import AppSetup from "@/components/AppSetup";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 // A Tavern arculat betűi (a weboldallal közösen): Cinzel a címekhez, Manrope a szövegekhez – a nyilvános naptár és az admin használja

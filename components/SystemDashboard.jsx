@@ -19,10 +19,10 @@ const STATUS = {
   ok: { color: '#3fb27f', icon: <CheckCircleFilled />, label: 'Működik' },
   late: { color: '#e0a030', icon: <WarningFilled />, label: 'Késik' },
   warn: { color: '#e0a030', icon: <WarningFilled />, label: 'Figyelmeztetés' },
-  error: { color: '#e5534b', icon: <CloseCircleFilled />, label: 'Hiba' },
-  unknown: { color: '#8a7f80', icon: <QuestionCircleFilled />, label: 'Még nem futott' },
+  error: { color: '#ef7b74', icon: <CloseCircleFilled />, label: 'Hiba' },
+  unknown: { color: '#a8999b', icon: <QuestionCircleFilled />, label: 'Még nem futott' },
   info: { color: '#8a9bd6', icon: <InfoCircleFilled />, label: 'Infó' },
-  off: { color: '#8a7f80', icon: <InfoCircleFilled />, label: 'Nincs beállítva' },
+  off: { color: '#a8999b', icon: <InfoCircleFilled />, label: 'Nincs beállítva' },
 };
 const BAR_COLOR = '#B8822F';
 
@@ -51,7 +51,7 @@ function StatusTile({ title, status, label, detail }) {
     <div className="bg-[#2a2022] rounded-lg border px-4 py-3" style={{ borderColor: status === 'error' ? '#7a2d2d' : status === 'late' || status === 'warn' ? '#6b5020' : '#2a2022' }}>
       <div style={{ color: '#baaaac', fontSize: 13 }}>{title}</div>
       <div style={{ color: s.color, fontSize: 18, fontWeight: 700 }} className="flex items-center gap-2 mt-0.5">{s.icon}{label || s.label}</div>
-      {detail && <div style={{ color: '#8a7f80', fontSize: 12, marginTop: 2 }}>{detail}</div>}
+      {detail && <div style={{ color: '#a8999b', fontSize: 12, marginTop: 2 }}>{detail}</div>}
     </div>
   );
 }
@@ -60,7 +60,7 @@ const NumberTile = ({ label, value, hint }) => (
   <div className="bg-[#2a2022] rounded-lg border border-[#2a2022] px-3 py-2">
     <div style={{ color: '#E0D6C8', fontSize: 22, fontWeight: 'bold', lineHeight: 1.2 }}>{value}</div>
     <div style={{ color: '#baaaac', fontSize: 12 }}>{label}</div>
-    {hint && <div style={{ color: '#7d6e70', fontSize: 11 }}>{hint}</div>}
+    {hint && <div style={{ color: '#a8999b', fontSize: 11 }}>{hint}</div>}
   </div>
 );
 
@@ -81,7 +81,7 @@ function ActivityChart({ days }) {
           </Tooltip>
         ))}
       </div>
-      <div className="flex justify-between mt-1" style={{ color: '#7d6e70', fontSize: 11 }}>
+      <div className="flex justify-between mt-1" style={{ color: '#a8999b', fontSize: 11 }}>
         <span>{dayLabel(days[0].day)}</span><span>{dayLabel(days[days.length - 1].day)}</span>
       </div>
     </div>
@@ -136,7 +136,7 @@ function DriveBackupPanel({ drive, onDone }) {
           {drive.last.bytes ? ` · ${drive.last.bytes >= 1048576 ? `${(drive.last.bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(drive.last.bytes / 1024))} KB`}` : ''}
         </div>
       )}
-      {drive.error && <div style={{ color: '#e5534b', fontSize: 13, marginTop: 6 }}>Hiba ({fmt(drive.error.at)}): {drive.error.message}</div>}
+      {drive.error && <div style={{ color: '#ef7b74', fontSize: 13, marginTop: 6 }}>Hiba ({fmt(drive.error.at)}): {drive.error.message}</div>}
       {drive.configured && (
         <Button icon={<DownloadOutlined />} loading={busy} onClick={run} style={{ marginTop: 10 }} data-drive-most>Mentés most (teljes adatbázis)</Button>
       )}
@@ -187,7 +187,7 @@ function Overview({ data, onRefresh, refreshing }) {
                   Utolsó futás: {j.lastRun ? <>{fmt(j.lastRun.at)} ({ago(j.lastRun.at, now)}){j.lastRun.durationMs != null && `, ${duration(j.lastRun.durationMs)}`}</> : 'még nem rögzítettünk futást'}
                 </div>
                 {j.lastRun?.ok && runDetails(j.lastRun.details) && <div style={muted}>{runDetails(j.lastRun.details)}</div>}
-                {j.lastRun && !j.lastRun.ok && <div style={{ color: '#e5534b', fontSize: 13 }}>Hiba: {j.lastRun.error}{j.lastSuccessAt && ` · utolsó sikeres: ${fmt(j.lastSuccessAt)}`}</div>}
+                {j.lastRun && !j.lastRun.ok && <div style={{ color: '#ef7b74', fontSize: 13 }}>Hiba: {j.lastRun.error}{j.lastSuccessAt && ` · utolsó sikeres: ${fmt(j.lastSuccessAt)}`}</div>}
                 {j.status === 'late' && <div style={{ color: '#e0a030', fontSize: 13 }}>A tervezett időpontban nem futott le. Ellenőrizd a CRON_SECRET beállítást és a Vercel Cron Jobs oldalát.</div>}
                 {j.history.length > 1 && (
                   <div className="flex flex-wrap gap-1 mt-2" aria-label="Korábbi futások">
@@ -428,11 +428,11 @@ export default function SystemDashboard() {
         {
           key: 'overview', label: 'Áttekintés',
           children: data ? <><TestCopyCard /><Overview data={data} onRefresh={manualRefresh} refreshing={refreshing} /></>
-            : <div className={panel} style={{ color: error ? '#e5534b' : '#E5B15D' }}>{error || 'Betöltés...'}</div>,
+            : <div className={panel} style={{ color: error ? '#ef7b74' : '#E5B15D' }}>{error || 'Betöltés...'}</div>,
         },
         { key: 'logs', label: 'Napló', children: <LogView /> },
       ]} />
-      {data && error && <div style={{ color: '#e5534b', fontSize: 13 }}>Az utolsó frissítés nem sikerült: {error}</div>}
+      {data && error && <div style={{ color: '#ef7b74', fontSize: 13 }}>Az utolsó frissítés nem sikerült: {error}</div>}
     </ConfigProvider>
   );
 }

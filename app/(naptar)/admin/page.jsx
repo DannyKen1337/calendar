@@ -16,6 +16,7 @@ const tavernTheme = {
     colorBgBase: '#121212',
     colorBorder: '#4A2E33',
     colorText: '#E0D6C8',
+    colorTextPlaceholder: '#a8999b',
   },
   components: {
     Input: {
@@ -144,7 +145,7 @@ export default function AdminPage() {
                 >
                   <Input.Password prefix={<LockOutlined className="text-gray-500 mr-2" />} placeholder="Új jelszó megerősítése" size="large" />
                 </Form.Item>
-                <Button type="primary" htmlType="submit" className="w-full h-12 text-black font-bold text-lg rounded-xl mt-2" style={{ background: '#E5B15D', borderColor: '#E5B15D' }}>
+                <Button type="primary" htmlType="submit" className="w-full h-12 text-black font-bold text-lg rounded-xl mt-2" style={{ background: '#E5B15D', borderColor: '#E5B15D', color: '#120d0e' }}>
                   Jelszó mentése és belépés
                 </Button>
               </Form>
@@ -192,7 +193,7 @@ export default function AdminPage() {
                 </>
               )}
               
-              <Button type="primary" htmlType="submit" className="w-full h-12 text-black font-bold text-lg rounded-xl mt-2" style={{ background: '#E5B15D', borderColor: '#E5B15D' }}>
+              <Button type="primary" htmlType="submit" className="w-full h-12 text-black font-bold text-lg rounded-xl mt-2" style={{ background: '#E5B15D', borderColor: '#E5B15D', color: '#120d0e' }}>
                 {isRegistering ? 'Regisztráció' : 'Bejelentkezés'}
               </Button>
             </Form>

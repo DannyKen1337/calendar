@@ -37,7 +37,7 @@ export default function RgnAttendeesModal({ event, data, open, onClose, onSync, 
     { title: 'Jelentkezett', dataIndex: 'registeredAt', render: (d, r) => <span style={{ color: '#baaaac', whiteSpace: 'nowrap' }}>{fmt(d || r.firstSeenAt)}</span> },
     { title: 'Lejelentkezett', dataIndex: 'droppedAt', render: (d) => <span style={{ color: '#ff9b9b', whiteSpace: 'nowrap' }}>{fmt(d)}</span> },
   ];
-  const empty = (text) => ({ emptyText: <span style={{ color: '#6b7280' }}>{text}</span> });
+  const empty = (text) => ({ emptyText: <span style={{ color: '#a3a3ab' }}>{text}</span> });
 
   return (
     <Modal
@@ -60,7 +60,7 @@ export default function RgnAttendeesModal({ event, data, open, onClose, onSync, 
             <Button size="small" icon={<LinkOutlined />} href={event.external_url} target="_blank" rel="noopener">Riftbound oldal</Button>
           </span>
         </div>
-        <Text style={{ color: rgn.ok === false ? '#ff9b9b' : '#7d6e70', fontSize: 12 }}>
+        <Text style={{ color: rgn.ok === false ? '#ff9b9b' : '#a8999b', fontSize: 12 }}>
           {rgn.syncedAt
             ? `Utolsó lekérdezés: ${fmt(rgn.syncedAt)}${rgn.ok === false ? ` – sikertelen: ${rgn.error || 'ismeretlen hiba'}` : ''}. A lista magától frissül (legfeljebb 5 percenként), a jelentkezés és a lejelentkezés a Riftbound oldalon történik.`
             : 'Még nem volt lekérdezés. A „Frissítés most” gombbal azonnal betöltheted.'}
@@ -73,7 +73,7 @@ export default function RgnAttendeesModal({ event, data, open, onClose, onSync, 
             { key: 'dropped', label: `Lejelentkezettek (${dropped.length})`, children: <Table size="small" rowKey="id" dataSource={dropped} columns={droppedColumns} pagination={false} scroll={{ x: 520 }} locale={empty('Senki nem jelentkezett le.')} /> },
             {
               key: 'history', label: 'Előzmények', children: history.length === 0
-                ? <Empty description={<span style={{ color: '#6b7280' }}>Még nincs rögzített változás.</span>} />
+                ? <Empty description={<span style={{ color: '#a3a3ab' }}>Még nincs rögzített változás.</span>} />
                 : (
                   <ul className="list-none m-0 p-0 flex flex-col gap-1" style={{ maxHeight: 360, overflowY: 'auto' }}>
                     {history.map(h => {

@@ -35,7 +35,7 @@ function EventPicker({ app }) {
   return (
     <div className="flex flex-col gap-3">
       <Text style={{ color: '#baaaac' }}>Válaszd ki az eseményt, amelyiknél a megjelenést rögzíted:</Text>
-      {events.length === 0 && <div className="bg-[#191314] rounded-xl border border-[#2a2022] p-6 text-center"><Text style={{ color: '#6b7280', fontStyle: 'italic' }}>Nincs közelgő esemény jelentkezéssel.</Text></div>}
+      {events.length === 0 && <div className="bg-[#191314] rounded-xl border border-[#2a2022] p-6 text-center"><Text style={{ color: '#a3a3ab', fontStyle: 'italic' }}>Nincs közelgő esemény jelentkezéssel.</Text></div>}
       {events.map(evt => {
         const label = dayLabel(evt);
         const regs = (app.registrations || []).filter(r => String(r.tournamentId) === eventKey(evt));
@@ -138,7 +138,7 @@ export default function CheckinView({ app, eventId }) {
 
         {visible.length === 0 && (
           <div className="bg-[#191314] rounded-xl border border-[#2a2022] p-6 text-center">
-            <Text style={{ color: '#6b7280', fontStyle: 'italic' }}>{regs.length === 0 ? 'Még nincs jelentkező.' : 'Nincs a keresésnek megfelelő jelentkező.'}</Text>
+            <Text style={{ color: '#a3a3ab', fontStyle: 'italic' }}>{regs.length === 0 ? 'Még nincs jelentkező.' : 'Nincs a keresésnek megfelelő jelentkező.'}</Text>
           </div>
         )}
 
@@ -195,7 +195,7 @@ export default function CheckinView({ app, eventId }) {
             ? <AddParticipantForm key={eventKey(event)} event={event} app={app} />
             : <Button block size="large" icon={<UserAddOutlined />} onClick={() => setShowAdd(true)} style={{ background: '#2a2022', borderColor: '#2a2022', color: '#E5B15D' }}>Helyszíni jelentkező felvétele</Button>}
         </div>
-        <Text style={{ color: '#7d6e70', fontSize: 12 }}>Újrakoppintással a jelölés visszavonható. Ha mások is pipálnak egyszerre, a frissítés gombbal töltheted be a változásokat.</Text>
+        <Text style={{ color: '#a8999b', fontSize: 12 }}>Újrakoppintással a jelölés visszavonható. Ha mások is pipálnak egyszerre, a frissítés gombbal töltheted be a változásokat.</Text>
       </div>
     </ConfigProvider>
   );

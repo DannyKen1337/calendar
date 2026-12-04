@@ -11,7 +11,7 @@ export const metadata = {
   description: 'Tavern Debrecen, JátékCéh és Tavern Miskolc: versenyek minden héten, ligák, előrendelés és hírek a boltokból.',
   // Élesben a tavern.hu főoldala (a szerkesztő és az előnézet nem kerül a keresőkbe: proxy.js, X-Robots-Tag)
   robots: { index: true, follow: true },
-  manifest: '/tavern-fooldal.webmanifest',
+  manifest: '/tavern.webmanifest',
   appleWebApp: { capable: true, title: 'Tavern Klub', statusBarStyle: 'black' },
   other: { 'apple-mobile-web-app-capable': 'yes' },
   icons: { apple: '/tavern-icon-180.png' },

@@ -115,10 +115,10 @@
   .lead[data-db="2"] > li { grid-column: 1; }
   /* kettő, középen egy nagyobb, megint kettő */
   .fan { row-gap: 5cqw; }
-  .fan > li, .fan[data-db="4"] > li { --w: 52cqw; --step: 46cqw; }
+  .fan > li, .fan[data-db="4"] > li { --w: 46cqw; --step: 49.5cqw; }
   .fan > li:nth-child(-n + 2) { --k: calc(var(--i) - 0.5); --deck: 44cqw; }
   .fan:not([data-db="4"]) > li:nth-child(3) { grid-row: 2; --k: 0; --r: 1.6deg; --w: 70cqw; --deck: 0cqw; }
-  .fan:not([data-db="4"]) > li:nth-child(n + 4) { grid-row: 3; --k: calc(var(--i) - 3.5); --w: 52cqw; --step: 46cqw; --deck: -44cqw; }
+  .fan:not([data-db="4"]) > li:nth-child(n + 4) { grid-row: 3; --k: calc(var(--i) - 3.5); --w: 46cqw; --step: 49.5cqw; --deck: -44cqw; }
   .close { grid-template-columns: 1fr; }
   .close > li, .close[data-db="1"] > li { aspect-ratio: 4 / 3; }
 }

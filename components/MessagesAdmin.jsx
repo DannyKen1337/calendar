@@ -108,7 +108,7 @@ export default function MessagesAdmin({ onUnreadChange }) {
               {m.subject && <div style={{ color: '#E5B15D', fontSize: 13, marginBottom: 4 }}>{m.subject}</div>}
               {m.text}
             </div>
-            <div className="flex items-center gap-2 mt-1" style={{ justifyContent: m.dir === 'out' ? 'flex-end' : 'flex-start', color: '#7d6e70', fontSize: 12 }}>
+            <div className="flex items-center gap-2 mt-1" style={{ justifyContent: m.dir === 'out' ? 'flex-end' : 'flex-start', color: '#a8999b', fontSize: 12 }}>
               <span>{m.dir === 'out' ? (m.by || 'Te') : thread.toName} · {when(m.at)}</span>
               {m.dir === 'out' && STATUS[m.status] && <Tag color={STATUS[m.status][0]} style={{ margin: 0, fontSize: 11 }}>{STATUS[m.status][1]}</Tag>}
               {m.test && <Tag style={{ margin: 0, fontSize: 11 }}>teszt</Tag>}

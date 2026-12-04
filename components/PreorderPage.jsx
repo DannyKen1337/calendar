@@ -225,7 +225,7 @@ export default function PreorderPage({ products = [], focusId = null, game = nul
               <section key={game} aria-label={game}>
                 <div className={`${s.game} ${embed && focused ? s.srOnly : ''}`}>
                   <img src={getGameConfig(game).logo || DEFAULT_LOGO} alt="" onError={(e) => { e.currentTarget.src = DEFAULT_LOGO; }} />
-                  <h3 style={{ color: getGameColor({ category: game }) === '#6b7280' ? '#E0D6C8' : getGameColor({ category: game }) }}>{game}</h3>
+                  <h3 style={{ color: getGameColor({ category: game }) === '#a3a3ab' ? '#E0D6C8' : getGameColor({ category: game }) }}>{game}</h3>
                 </div>
                 <div className={s.items}>
                   {items.map(p => {

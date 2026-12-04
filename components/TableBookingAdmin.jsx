@@ -100,7 +100,7 @@ export default function TableBookingAdmin({ app, todayKey }) {
   return (
     <div className={s.wrap}>
       <div className={s.linkRow}>
-        <span className={s.quiet}>Nyilvános oldal: <a href="/asztalfoglalas" target="_blank" rel="noopener noreferrer">/asztalfoglalas</a></span>
+        <span className={s.quiet}>Nyilvános oldal: <a href="/asztalfoglalas" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>/asztalfoglalas</a></span>
         <button type="button" className={s.copy} onClick={copyLink}>Link másolása</button>
       </div>
       <h2 className={s.group}>Elfogadásra vár ({pending.length})</h2>

@@ -356,8 +356,8 @@ export default function LeagueAdmin() {
               <div key={p.id} className="flex items-center gap-3 py-2 border-b border-[#2a2022]" style={{ minHeight: 56 }} data-rb-sor={p.riotId || p.nickname}>
                 <span className="flex-1 min-w-0">
                   <b style={{ color: v >= 1 ? '#E5B15D' : '#9a8a8c', overflowWrap: 'anywhere' }}>{p.riotId || p.nickname}</b>
-                  {p.riotId && p.nickname && p.nickname !== p.riotId && <span style={{ color: '#7d6e70', fontSize: 12, marginLeft: 8 }}>{p.nickname}</span>}
-                  <span className="block" style={{ fontSize: 12, color: '#7d6e70' }}>
+                  {p.riotId && p.nickname && p.nickname !== p.riotId && <span style={{ color: '#a8999b', fontSize: 12, marginLeft: 8 }}>{p.nickname}</span>}
+                  <span className="block" style={{ fontSize: 12, color: '#a8999b' }}>
                     {v >= 1 ? (diff !== 0 ? <span style={{ color: diff > 0 ? '#8fd18f' : '#ff9b9b', fontWeight: 700 }}>{diff > 0 ? `+${diff}` : diff} pont a publikálás óta</span> : 'nincs változás a publikálás óta') : 'nincs a ranglistán (0 pont)'}
                   </span>
                 </span>
@@ -376,7 +376,7 @@ export default function LeagueAdmin() {
   // --- Táblázatok ---
   const playerColumns = [
     { title: 'Becenév', dataIndex: 'nickname', render: (t) => <span style={{ color: '#E5B15D', fontWeight: 'bold' }}>{t}</span>, sorter: (a, b) => a.nickname.localeCompare(b.nickname, 'hu') },
-    { title: 'Teljes név', dataIndex: 'fullName', render: (t) => (t ? <span style={{ color: '#E0D6C8' }}>{t}</span> : <span style={{ color: '#6b7280' }}>—</span>) },
+    { title: 'Teljes név', dataIndex: 'fullName', render: (t) => (t ? <span style={{ color: '#E0D6C8' }}>{t}</span> : <span style={{ color: '#a3a3ab' }}>—</span>) },
     { title: 'E-mail / azonosító', key: 'contact', render: (_, p) => (
       <span className="flex flex-col">
         {p.email && <a href={`mailto:${p.email}`} style={{ color: '#baaaac' }}>{p.email}</a>}
@@ -384,7 +384,7 @@ export default function LeagueAdmin() {
         {p.popId && <span style={{ color: '#E0D6C8', whiteSpace: 'nowrap' }}>POP: {p.popId}</span>}
         {p.bandaiId && <span style={{ color: '#E0D6C8', whiteSpace: 'nowrap' }}>Bandai: {p.bandaiId}</span>}
         {p.birthDate && <span style={{ color: '#9a8a8c', whiteSpace: 'nowrap' }}>Született: {p.birthDate}</span>}
-        {!p.email && !p.riotId && !p.popId && !p.bandaiId && <span style={{ color: '#6b7280' }}>—</span>}
+        {!p.email && !p.riotId && !p.popId && !p.bandaiId && <span style={{ color: '#a3a3ab' }}>—</span>}
       </span>
     ) },
     { title: 'Honnan', dataIndex: 'source', render: (src) => sourceTag(src), filters: [{ text: 'Eseményről', value: 'event' }, { text: 'Riftbound oldal', value: 'rgn' }, { text: 'TDF fájlból', value: 'tdf' }, { text: 'CSV fájlból', value: 'csv' }, { text: 'Kézzel', value: 'manual' }], onFilter: (v, p) => p.source === v },
@@ -589,7 +589,7 @@ export default function LeagueAdmin() {
                       </div>
                     </div>
                     {players.length === 0 && <Text style={{ color: '#faad14' }}>Még nincs játékos. Az eseményekre jelentkezők maguktól bekerülnek, vagy a „Játékosok” fülön kézzel is felvehetsz valakit.</Text>}
-                    {phone ? sessionCards() : <Table size="small" dataSource={sessions} rowKey="id" columns={sessionColumns} pagination={sessions.length > 15 ? { pageSize: 15 } : false} scroll={{ x: 600 }} locale={{ emptyText: <span style={{ color: '#6b7280' }}>Még nincs rögzített alkalom.</span> }} />}
+                    {phone ? sessionCards() : <Table size="small" dataSource={sessions} rowKey="id" columns={sessionColumns} pagination={sessions.length > 15 ? { pageSize: 15 } : false} scroll={{ x: 600 }} locale={{ emptyText: <span style={{ color: '#a3a3ab' }}>Még nincs rögzített alkalom.</span> }} />}
                   </div>
                 ),
               }]),
@@ -603,7 +603,7 @@ export default function LeagueAdmin() {
                       <Button type="primary" block={phone} size={phone ? 'large' : 'middle'} icon={<UserAddOutlined />} style={{ color: '#000', fontWeight: 'bold' }} onClick={() => openPlayer({})}>Új játékos</Button>
                     </div>
                     <Input allowClear size={phone ? 'large' : 'middle'} prefix={<SearchOutlined style={{ color: '#9a8d89' }} />} placeholder="Játékos keresése (becenév, név, e-mail, Riot-azonosító)…" value={playerQuery} onChange={(e) => setPlayerQuery(e.target.value)} style={{ maxWidth: phone ? undefined : 420 }} />
-                    {phone ? playerCards() : <Table size="small" dataSource={shownPlayers} rowKey="id" columns={playerColumns} pagination={shownPlayers.length > 25 ? { pageSize: 25 } : false} scroll={{ x: 820 }} locale={{ emptyText: <span style={{ color: '#6b7280' }}>{pq ? 'Nincs találat.' : 'Még nincs játékos.'}</span> }} />}
+                    {phone ? playerCards() : <Table size="small" dataSource={shownPlayers} rowKey="id" columns={playerColumns} pagination={shownPlayers.length > 25 ? { pageSize: 25 } : false} scroll={{ x: 820 }} locale={{ emptyText: <span style={{ color: '#a3a3ab' }}>{pq ? 'Nincs találat.' : 'Még nincs játékos.'}</span> }} />}
                   </div>
                 ),
               },
@@ -613,7 +613,7 @@ export default function LeagueAdmin() {
                 children: (
                   <div className="flex flex-col gap-3">
                     <Text style={{ color: '#9a8a8c', fontSize: 13 }}>Ez a jelenlegi, még nem feltétlenül publikált állás. A „Publikálás óta” oszlop mutatja, ki hány pontot kap a következő publikáláskor.</Text>
-                    {phone ? standingRows() : <Table size="small" dataSource={snapshot} rowKey="playerId" columns={standingColumns} pagination={false} scroll={{ x: 480 }} locale={{ emptyText: <span style={{ color: '#6b7280' }}>Még senkinek nincs pontja.</span> }} />}
+                    {phone ? standingRows() : <Table size="small" dataSource={snapshot} rowKey="playerId" columns={standingColumns} pagination={false} scroll={{ x: 480 }} locale={{ emptyText: <span style={{ color: '#a3a3ab' }}>Még senkinek nincs pontja.</span> }} />}
                   </div>
                 ),
               },
@@ -623,7 +623,7 @@ export default function LeagueAdmin() {
                 children: (
                   <div className="flex flex-col gap-3">
                     <Text style={{ color: '#9a8a8c', fontSize: 13 }}>A lezárt szezonok végeredménye a nyilvános oldalon is visszanézhető. Csak becenevek szerepelnek benne.</Text>
-                    {phone ? seasonCards() : <Table size="small" dataSource={seasons} rowKey="id" pagination={false} scroll={{ x: 640 }} locale={{ emptyText: <span style={{ color: '#6b7280' }}>Még nincs lezárt szezon.</span> }} columns={[
+                    {phone ? seasonCards() : <Table size="small" dataSource={seasons} rowKey="id" pagination={false} scroll={{ x: 640 }} locale={{ emptyText: <span style={{ color: '#a3a3ab' }}>Még nincs lezárt szezon.</span> }} columns={[
                       { title: 'Szezon', dataIndex: 'name', render: (t) => <span style={{ color: '#E5B15D', fontWeight: 'bold' }}>{t}</span> },
                       { title: 'Lezárva', dataIndex: 'closedAt', render: (d, s) => <span style={{ color: '#baaaac', whiteSpace: 'nowrap' }}>{formatPublishedAt(d)}{s.closedBy ? ` (${s.closedBy})` : ''}</span> },
                       { title: 'Győztes', dataIndex: 'winners', render: (w) => <span style={{ color: '#E0D6C8' }}>{w.join(', ') || '—'}</span> },
@@ -650,7 +650,7 @@ export default function LeagueAdmin() {
                       <Text style={{ color: '#9a8a8c', fontSize: 13 }}>Ki, mikor és mit változtatott ebben a ligában, a legutóbbi 300 bejegyzés. A pontok minden változása itt látszik, játékosonként a régi és az új értékkel.</Text>
                       <Checkbox checked={onlyPointLogs} onChange={(e) => setOnlyPointLogs(e.target.checked)}>Csak a pontok változásai</Checkbox>
                     </div>
-                    {phone ? logCards() : <Table size="small" dataSource={logs} rowKey="id" pagination={logs.length > 25 ? { pageSize: 25, showSizeChanger: false } : false} scroll={{ x: 760 }} locale={{ emptyText: <span style={{ color: '#6b7280' }}>Nincs naplóbejegyzés.</span> }} columns={[
+                    {phone ? logCards() : <Table size="small" dataSource={logs} rowKey="id" pagination={logs.length > 25 ? { pageSize: 25, showSizeChanger: false } : false} scroll={{ x: 760 }} locale={{ emptyText: <span style={{ color: '#a3a3ab' }}>Nincs naplóbejegyzés.</span> }} columns={[
                       { title: 'Időpont', dataIndex: 'date', width: 190, render: (d) => <span style={{ color: '#baaaac', whiteSpace: 'nowrap' }}>{formatPublishedAt(d)}</span> },
                       { title: 'Ki', dataIndex: 'adminName', width: 120, render: (t) => <span style={{ color: '#E5B15D', fontWeight: 'bold' }}>{t}</span> },
                       { title: 'Művelet', dataIndex: 'action', width: 140, render: (t) => <Tag style={{ margin: 0 }}>{t}</Tag> },
@@ -664,7 +664,7 @@ export default function LeagueAdmin() {
         </div>
 
         <div className={`${panel} flex flex-wrap items-center justify-between gap-2`}>
-          <Text style={{ color: '#7d6e70', fontSize: 12 }}>A liga törlésekor a játékosai és az alkalmai is véglegesen törlődnek, a nyilvános ranglista eltűnik.</Text>
+          <Text style={{ color: '#a8999b', fontSize: 12 }}>A liga törlésekor a játékosai és az alkalmai is véglegesen törlődnek, a nyilvános ranglista eltűnik.</Text>
           <Popconfirm title="Biztosan törlöd a ligát?" description="A játékosok, az alkalmak és a ranglista is törlődik." onConfirm={deleteLeague} okText="Törlés" cancelText="Mégse" okButtonProps={{ danger: true }}>
             <Button danger size="small" icon={<DeleteOutlined />}>Liga törlése</Button>
           </Popconfirm>
@@ -838,7 +838,7 @@ export default function LeagueAdmin() {
                   ...(selectedEvent && !events.some(e => e.id === selectedEvent.id) ? [{ value: selectedEvent.id, label: selectedEvent.name }] : []),
                   ...events.map(e => ({ value: e.id, label: `${formatDay(String(e.date).slice(0, 10))} ${String(e.date).slice(11, 16)} – ${e.name} (${STORE_NAMES[e.store] || e.store}, ${players.filter(p => p.eventIds.includes(e.id)).length} jelentkező)` })),
                 ]}
-                notFoundContent={<span style={{ color: '#6b7280' }}>Nincs esemény a szezonban.</span>}
+                notFoundContent={<span style={{ color: '#a3a3ab' }}>Nincs esemény a szezonban.</span>}
               />
             </label>
             <div className="flex flex-wrap gap-3">
@@ -857,7 +857,7 @@ export default function LeagueAdmin() {
               <Button icon={<UserAddOutlined />} style={sideBtn} onClick={() => openPlayer({})}>Új játékos</Button>
             </div>
             {(sessionEdit.tdf || sessionEdit.opCsv) && <Alert type="info" showIcon title={`Ezeket a pontokat a ${sessionEdit.tdf ? 'TDF' : 'CSV'} fájl alapján számolta a rendszer (${fileRulesText(sessionEdit)}). Itt kézzel átírhatod őket, a változás naplózódik.`} />}
-            <Text style={{ color: '#7d6e70', fontSize: 12 }}>Írd be a pontot (0 is lehet, levonásnál negatív). Akinél üresen marad, az nem vett részt ezen az alkalmon. A pontok minden változása naplózódik.</Text>
+            <Text style={{ color: '#a8999b', fontSize: 12 }}>Írd be a pontot (0 is lehet, levonásnál negatív). Akinél üresen marad, az nem vett részt ezen az alkalmon. A pontok minden változása naplózódik.</Text>
             {phone ? (
               editorRows.length === 0 ? <p className={m.empty}>{selectedEvent && onlyEventPlayers && !q ? 'Erre az eseményre még nincs beemelt jelentkező.' : 'Nincs találat.'}</p> : (
                 <div className={m.editorList}>
@@ -878,7 +878,7 @@ export default function LeagueAdmin() {
                 </div>
               )
             ) : (
-              <Table size="small" dataSource={editorRows} rowKey="id" columns={editorColumns} pagination={false} scroll={{ y: 420 }} locale={{ emptyText: <span style={{ color: '#6b7280' }}>{selectedEvent && onlyEventPlayers && !q ? 'Erre az eseményre még nincs beemelt jelentkező.' : 'Nincs találat.'}</span> }} />
+              <Table size="small" dataSource={editorRows} rowKey="id" columns={editorColumns} pagination={false} scroll={{ y: 420 }} locale={{ emptyText: <span style={{ color: '#a3a3ab' }}>{selectedEvent && onlyEventPlayers && !q ? 'Erre az eseményre még nincs beemelt jelentkező.' : 'Nincs találat.'}</span> }} />
             )}
           </div>
         )}

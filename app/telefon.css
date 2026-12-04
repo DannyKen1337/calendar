@@ -5,6 +5,14 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* A telepített alkalmazás alsó menüsávja (components/AppBar.jsx) */
+html[data-app] { --app-bar: calc(60px + env(safe-area-inset-bottom)); }
+html[data-app] body { padding-bottom: var(--app-bar); }
+@media (display-mode: standalone) and (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+}
+
 button, a, label, summary, select, [role="button"], [role="tab"], .ant-card { touch-action: manipulation; }
 
 /* A folyó szöveg és a benne lévő linkek kijelölhetők maradnak; a gyerekelemes link kártya vagy gomb */
@@ -31,7 +39,3 @@ button, a, label, summary, select, [role="button"], [role="tab"], .ant-card { to
 .tavern-app-body li > span { padding-top: 4px; }
 .tavern-app-body svg { display: inline-block; vertical-align: -4px; color: #e5b15d; }
 .tavern-app-close.tavern-app-close.tavern-app-close { width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: #e5b15d; color: #0f0b0c; font: inherit; font-weight: 700; cursor: pointer; }
-
-.tavern-app-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
-.tavern-app-links a { display: inline-flex; align-items: center; min-height: 44px; color: #cbbdb8; font-weight: 600; text-decoration: none; }
-.tavern-app-links a:active { color: #e5b15d; }

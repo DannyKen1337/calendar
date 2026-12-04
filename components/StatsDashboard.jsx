@@ -31,7 +31,7 @@ const StatTile = ({ label, value, hint }) => (
   <div className="bg-[#2a2022] rounded-lg border border-[#2a2022] px-4 py-3">
     <div style={{ color: '#E0D6C8', fontSize: 26, fontWeight: 'bold', lineHeight: 1.2 }}>{value}</div>
     <div style={{ color: '#baaaac', fontSize: 13 }}>{label}</div>
-    {hint && <div style={{ color: '#7d6e70', fontSize: 12, marginTop: 2 }}>{hint}</div>}
+    {hint && <div style={{ color: '#a8999b', fontSize: 12, marginTop: 2 }}>{hint}</div>}
   </div>
 );
 
@@ -172,8 +172,8 @@ export default function StatsDashboard() {
         {/* Szűrők egy sorban a diagramok fölött */}
         <div className={`${panel} flex flex-wrap items-center gap-3`}>
           <Segmented options={PERIODS} value={period} onChange={setPeriod} />
-          <Select mode="multiple" allowClear value={games} onChange={setGames} options={gameOptions} placeholder="Minden játék" maxTagCount="responsive" style={{ minWidth: 220, flex: 1 }} />
-          <Text style={{ color: '#7d6e70', fontSize: 12 }}>A check-in adatokból (megjelent / nem jelent meg), legfeljebb 1 évre visszamenőleg.</Text>
+          <Select aria-label="Szűrés játék szerint" mode="multiple" allowClear value={games} onChange={setGames} options={gameOptions} placeholder="Minden játék" maxTagCount="responsive" style={{ minWidth: 220, flex: 1 }} />
+          <Text style={{ color: '#a8999b', fontSize: 12 }}>A check-in adatokból (megjelent / nem jelent meg), legfeljebb 1 évre visszamenőleg.</Text>
         </div>
 
         {stats.total === 0 ? (
@@ -222,7 +222,7 @@ export default function StatsDashboard() {
                   { title: 'Játékos', dataIndex: 'name', render: (n, p) => <div><div style={{ color: '#E0D6C8', fontWeight: 'bold' }}>{n}</div>{p.fullName && p.fullName !== n && <div style={{ color: '#9a8a8c', fontSize: 12 }}>{p.fullName}</div>}</div> },
                   { title: 'Játékok', dataIndex: 'games', render: gs => <span style={{ color: '#baaaac', fontSize: 12 }}>{gs.join(', ')}</span> },
                   { title: 'Megjelent', dataIndex: 'attended', align: 'right' },
-                  { title: 'Kihagyta', dataIndex: 'noShow', align: 'right', render: n => <span style={{ color: n > 0 ? '#E0D6C8' : '#7d6e70' }}>{n}</span> },
+                  { title: 'Kihagyta', dataIndex: 'noShow', align: 'right', render: n => <span style={{ color: n > 0 ? '#E0D6C8' : '#a8999b' }}>{n}</span> },
                 ]} />
               </div>
             </div>

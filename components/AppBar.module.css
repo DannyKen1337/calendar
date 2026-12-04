@@ -1,0 +1,7 @@
+/* A réteg (24) minden ablak és menü alatt, az oldal tartalma fölött van */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 24; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: var(--app-bar); box-sizing: border-box; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: #191314; font: 600 12px/1.2 var(--font-manrope, system-ui), sans-serif; }
+.bar a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; color: #cbbdb8; text-decoration: none; }
+.bar a[aria-current] { color: #e5b15d; }
+.bar a[aria-current]::before { content: ""; position: absolute; top: 0; left: 50%; width: 36px; height: 3px; margin-left: -18px; border-radius: 0 0 3px 3px; background: #e5b15d; }
+.bar a:active { background: #2a2022; }
+.bar a:focus-visible { outline: 2px solid #e5b15d; outline-offset: -4px; border-radius: 12px; }

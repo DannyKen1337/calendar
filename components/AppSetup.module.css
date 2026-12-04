@@ -1,5 +1,5 @@
-.offline { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 2000; width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 12px 20px; transform: translateX(-50%); border: 1px solid #e5b15d; border-radius: 20px; background: #191314; color: #f3ece3; font: 600 15px/1.4 var(--font-manrope, system-ui), sans-serif; text-align: center; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
-:global(body:has([data-tesztkornyezet])) .offline { bottom: 52px; }
+.offline { position: fixed; left: 50%; bottom: calc(16px + var(--app-bar, env(safe-area-inset-bottom))); z-index: 2000; width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 12px 20px; transform: translateX(-50%); border: 1px solid #e5b15d; border-radius: 20px; background: #191314; color: #f3ece3; font: 600 15px/1.4 var(--font-manrope, system-ui), sans-serif; text-align: center; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+:global(html:not([data-app]) body:has([data-tesztkornyezet])) .offline { bottom: 52px; }
 
 /* A helyfoglaló miatt az oldal alja a banner fölé görgethető; a réteg minden ablak és menü alatt van */
 .space { height: 132px; background: #0f0b0c; }

@@ -85,7 +85,7 @@ export const CalendarView = ({ app, compact = false, weekly = false }) => {
                        <Title level={4} style={{ color: isToday ? '#E5B15D' : '#d8b4e2', margin: 0, fontFamily: 'Georgia, serif' }}>{dayName} {isToday && <Tag color="gold" style={{marginLeft: 10}}>Ma</Tag>}</Title>
                        <Text style={{ color: '#baaaac', fontWeight: 'bold' }}>{`${String(currentDayDate.getMonth() + 1).padStart(2, '0')}. ${String(currentDayDate.getDate()).padStart(2, '0')}.`}</Text>
                     </div>
-                    {dayEvents.length > 0 ? ( <EventList tournamentsData={dayEvents} app={app} /> ) : ( <div style={{ textAlign: 'center', padding: '10px 0' }}><Text style={{ color: '#6b7280', fontStyle: 'italic' }}>Nincs kiírt esemény.</Text></div> )}
+                    {dayEvents.length > 0 ? ( <EventList tournamentsData={dayEvents} app={app} /> ) : ( <div style={{ textAlign: 'center', padding: '10px 0' }}><Text style={{ color: '#a3a3ab', fontStyle: 'italic' }}>Nincs kiírt esemény.</Text></div> )}
                   </div>
                 );
               })}
@@ -142,7 +142,7 @@ export const CalendarView = ({ app, compact = false, weekly = false }) => {
         >
           {selectedDay !== null && (() => {
             const dayEvents = getEventsForDay(selectedDay);
-            if (dayEvents.length === 0) return <div style={{ textAlign: 'center', padding: '30px 0' }}><Text style={{ color: '#6b7280', fontStyle: 'italic', fontSize: '1.1rem' }}>Nincs kiírt esemény ezen a napon.</Text></div>;
+            if (dayEvents.length === 0) return <div style={{ textAlign: 'center', padding: '30px 0' }}><Text style={{ color: '#a3a3ab', fontStyle: 'italic', fontSize: '1.1rem' }}>Nincs kiírt esemény ezen a napon.</Text></div>;
             return (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 10 }}>
                 {dayEvents.map(evt => {

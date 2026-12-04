@@ -27,7 +27,7 @@ export const SearchResults = ({ app, query }) => {
           <EventList tournamentsData={sorted} app={app} />
         ) : (
           <div style={{ textAlign: 'center', padding: '30px 0' }}>
-            <Text style={{ color: '#6b7280', fontStyle: 'italic' }}>Nincs találat a(z) „{query}” keresésre.</Text>
+            <Text style={{ color: '#a3a3ab', fontStyle: 'italic' }}>Nincs találat a(z) „{query}” keresésre.</Text>
           </div>
         )}
         <PublicModals app={app} />

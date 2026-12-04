@@ -113,7 +113,7 @@ export default function InboxAdmin() {
         <div className="min-w-0" style={{ overflowWrap: 'anywhere' }}>
           <div style={{ color: '#E5B15D', fontWeight: 'bold' }}>{(mail?.subject ?? head?.subject) || '(nincs tárgy)'}</div>
           <div style={{ color: '#baaaac', fontSize: 13 }}>{who(mail?.from || head?.from)}{(mail?.from || head?.from)?.address && (mail?.from || head?.from)?.name ? ` <${(mail?.from || head?.from).address}>` : ''}</div>
-          {(mail?.date || head?.date) && <div style={{ color: '#7d6e70', fontSize: 12 }}>{when(mail?.date || head?.date)}{mail?.to?.length ? ` · címzett: ${mail.to.map(a => a.address).join(', ')}` : ''}</div>}
+          {(mail?.date || head?.date) && <div style={{ color: '#a8999b', fontSize: 12 }}>{when(mail?.date || head?.date)}{mail?.to?.length ? ` · címzett: ${mail.to.map(a => a.address).join(', ')}` : ''}</div>}
         </div>
       </div>
       <div className="p-4" style={{ color: '#E0D6C8', whiteSpace: 'pre-line', overflowWrap: 'anywhere', maxHeight: '65vh', overflowY: 'auto' }} data-levelszoveg>

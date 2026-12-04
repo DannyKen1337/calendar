@@ -66,6 +66,6 @@ export const EventList = ({ tournamentsData, app }) => {
 
   const items = tournamentsData || [];
   return (
-    <List locale={{ emptyText: <Text style={{ color: '#6b7280', fontStyle: 'italic' }}>Nincs megjeleníthető esemény.</Text> }} dataSource={items} renderItem={(evt) => <List.Item style={S.eventItem}>{renderCard(evt)}</List.Item>} />
+    <List locale={{ emptyText: <Text style={{ color: '#a3a3ab', fontStyle: 'italic' }}>Nincs megjeleníthető esemény.</Text> }} dataSource={items} renderItem={(evt) => <List.Item style={S.eventItem}>{renderCard(evt)}</List.Item>} />
   );
 };

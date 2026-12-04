@@ -115,7 +115,7 @@ export default function OpCsvImportModal({ league, players, sessions, busy, post
     >
       <div className="flex flex-col gap-3 pt-2">
         <Text style={{ color: '#baaaac', fontWeight: 700 }}>1. A végeredmény fájl</Text>
-        <Text style={{ color: '#7d6e70', fontSize: 12 }}>A Bandai versenyoldaláról letöltött …_standing.csv fájl. Mindenki annyi pontot kap, amennyi Win Point a fájlban áll mellette.</Text>
+        <Text style={{ color: '#a8999b', fontSize: 12 }}>A Bandai versenyoldaláról letöltött …_standing.csv fájl. Mindenki annyi pontot kap, amennyi Win Point a fájlban áll mellette.</Text>
         <div className="flex flex-wrap items-center gap-3">
           <input ref={inputRef} type="file" accept=".csv,text/csv" onChange={pickFile} style={{ display: 'none' }} aria-label="CSV fájl" />
           <Button icon={<UploadOutlined />} size={phone ? 'large' : 'middle'} onClick={() => inputRef.current?.click()}>{upload ? 'Másik fájl' : 'Fájl kiválasztása'}</Button>
@@ -139,7 +139,7 @@ export default function OpCsvImportModal({ league, players, sessions, busy, post
             {beforeSeason && <Alert type="warning" showIcon title={`A dátum a szezon kezdete (${league.seasonStart}) előtti. Biztosan jó?`} />}
 
             <Text style={{ color: '#baaaac', fontWeight: 700, marginTop: 4 }}>2. Ki hány pontot kap?</Text>
-            <Text style={{ color: '#7d6e70', fontSize: 12 }}>Nézd át, és ha minden jó, hagyd jóvá. A pontot bárkinél átírhatod, ha nem a Win Points jár neki. Akinek a neve vagy tagsági száma már szerepel a ligában, annak a meglévő pontjaihoz adódik hozzá; ha rossz játékost választott ki a rendszer, itt átírhatod. Akit nem talál, új játékosként kerül be.</Text>
+            <Text style={{ color: '#a8999b', fontSize: 12 }}>Nézd át, és ha minden jó, hagyd jóvá. A pontot bárkinél átírhatod, ha nem a Win Points jár neki. Akinek a neve vagy tagsági száma már szerepel a ligában, annak a meglévő pontjaihoz adódik hozzá; ha rossz játékost választott ki a rendszer, itt átírhatod. Akit nem talál, új játékosként kerül be.</Text>
             <div className={m.list}>
               {parsed.players.map(p => {
                 const choice = choices[p.bandaiId] || {};

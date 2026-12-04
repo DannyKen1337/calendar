@@ -37,7 +37,7 @@ export default function AlbumList({ albums }) {
             <Link href={a.href} className={s.albumCard} data-album>
               <ViewTransition name={`album-${a.id}`} share="morph" default="none">
               <span className={s.albumCover}>
-                <SafeImg src={a.cover} alts={[a.coverFull]} alt="" loading="lazy" />
+                <SafeImg src={a.cover} alts={[a.coverFull]} alt="" loading={i < 3 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : undefined} />
                 <span className={s.albumCount}>{a.count} kép</span>
               </span>
               </ViewTransition>

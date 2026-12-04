@@ -45,7 +45,7 @@ function AccessTags({ access, only = null }) {
       {(!only || only === 'module') && <div>
         <div style={label}>Modulok</div>
         <div className="flex flex-wrap gap-1">
-          {access.features.length ? access.features.filter(f => FEATURES[f]).map(f => <Tag key={f} color="cyan" style={{ margin: 0 }}>{FEATURES[f]}</Tag>) : <Text style={{ color: '#6b7280', fontSize: 13 }}>Nincs külön modul</Text>}
+          {access.features.length ? access.features.filter(f => FEATURES[f]).map(f => <Tag key={f} color="cyan" style={{ margin: 0 }}>{FEATURES[f]}</Tag>) : <Text style={{ color: '#a3a3ab', fontSize: 13 }}>Nincs külön modul</Text>}
         </div>
       </div>}
     </div>
@@ -143,13 +143,13 @@ function GroupPicker({ value = [], onChange, groups, isOwner }) {
           <div key={kind} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span style={{ color: '#E5B15D', fontWeight: 'bold' }}>{KIND_LABELS[kind]}{count ? <span style={{ color: '#9a8a8c', fontWeight: 'normal' }}> · {count} kiválasztva</span> : null}</span>
-              <span style={{ color: '#7d6e70', fontSize: 12 }}>{KIND_HINTS[kind]}</span>
+              <span style={{ color: '#a8999b', fontSize: 12 }}>{KIND_HINTS[kind]}</span>
             </div>
             <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))' }}>{list.map(tile)}</div>
           </div>
         );
       })}
-      {groups.length === 0 && <Text style={{ color: '#6b7280' }}>Még nincs csoport. Előbb hozz létre egyet a Csoportok fülön.</Text>}
+      {groups.length === 0 && <Text style={{ color: '#a3a3ab' }}>Még nincs csoport. Előbb hozz létre egyet a Csoportok fülön.</Text>}
     </div>
   );
 }
@@ -285,7 +285,7 @@ export default function UserAdmin({ currentUserId }) {
     locked: data.users.filter(u => u.locked).length,
   };
 
-  const roleTag = (role) => (role === 'owner' ? <Tag color="purple" style={{ margin: 0 }}>Tulajdonos</Tag> : role === 'admin' ? <Tag color="orange" style={{ margin: 0 }}>Szervező</Tag> : <Tag color="green" style={{ margin: 0 }}>Játékos</Tag>);
+  const roleTag = (role) => (role === 'owner' ? <Tag color="purple" style={{ margin: 0, color: '#dcc4ff' }}>Tulajdonos</Tag> : role === 'admin' ? <Tag color="orange" style={{ margin: 0 }}>Szervező</Tag> : <Tag color="green" style={{ margin: 0 }}>Játékos</Tag>);
 
   const userCard = (u) => {
     const isOwner = u.role === 'owner';
@@ -301,7 +301,7 @@ export default function UserAdmin({ currentUserId }) {
             </div>
             {u.fullName && <div style={{ color: '#9a8a8c', fontSize: 12 }}>Felhasználónév: {u.username}</div>}
             <div style={{ color: '#baaaac', fontSize: 13, overflowWrap: 'anywhere' }}>{u.email}</div>
-            <div style={{ color: '#7d6e70', fontSize: 12, marginTop: 2 }}>
+            <div style={{ color: '#a8999b', fontSize: 12, marginTop: 2 }}>
               {u.lastLoginAt ? `Utolsó belépés: ${fmt(u.lastLoginAt)}` : 'Még nem lépett be'}
             </div>
           </div>
@@ -370,7 +370,7 @@ export default function UserAdmin({ currentUserId }) {
             </Popconfirm>
           </div>
         ) : (
-          <Text style={{ color: '#6b7280', fontSize: 12 }} className="pt-3 border-t border-[#2a2022]">{isSelf ? 'A saját fiókod' : isOwner ? 'Védett fiók' : 'Felhasználókezelő fiókot csak a tulajdonos módosíthat'}</Text>
+          <Text style={{ color: '#a3a3ab', fontSize: 12 }} className="pt-3 border-t border-[#2a2022]">{isSelf ? 'A saját fiókod' : isOwner ? 'Védett fiók' : 'Felhasználókezelő fiókot csak a tulajdonos módosíthat'}</Text>
         )}
       </div>
     );
@@ -387,13 +387,13 @@ export default function UserAdmin({ currentUserId }) {
           </div>
           <span className="flex flex-col items-end gap-1">
             <Tag style={{ margin: 0 }}>{g.members} tag</Tag>
-            {g.protected && <Tag color="purple" style={{ margin: 0 }}>Csak tulajdonos módosíthatja</Tag>}
+            {g.protected && <Tag color="purple" style={{ margin: 0, color: '#dcc4ff' }}>Csak tulajdonos módosíthatja</Tag>}
           </span>
         </div>
         <AccessTags access={{ allowedCategories: g.allowedCategories, allowedStores: g.allowedStores, features: g.features }} only={g.kind === 'custom' ? null : g.kind} />
         <div>
           <div style={label}>Tagok</div>
-          <Text style={{ color: memberNames.length ? '#E0D6C8' : '#6b7280', fontSize: 13 }}>{memberNames.join(', ') || 'Még nincs tagja'}</Text>
+          <Text style={{ color: memberNames.length ? '#E0D6C8' : '#a3a3ab', fontSize: 13 }}>{memberNames.join(', ') || 'Még nincs tagja'}</Text>
         </div>
         {(isOwner || !g.protected) && <div className="flex flex-wrap gap-2 pt-3 border-t border-[#2a2022]">
           <Button size="small" icon={<EditOutlined />} style={{ ...sideBtn, color: '#E5B15D' }} onClick={() => openGroup(g)}>Szerkesztés</Button>
@@ -409,12 +409,11 @@ export default function UserAdmin({ currentUserId }) {
     <ConfigProvider theme={adminTheme}>
       {contextHolder}
       <div className={panel}>
+        <div style={{ position: 'relative' }}>
         <Tabs
           activeKey={tab}
           onChange={setTab}
-          tabBarExtraContent={tab === 'users'
-            ? <Button type="primary" icon={<UserAddOutlined />} style={{ color: '#000', fontWeight: 'bold' }} onClick={() => { createForm.resetFields(); createForm.setFieldsValue({ role: 'admin', groupIds: [] }); setCreateOpen(true); }}>Új fiók</Button>
-            : <Button type="primary" icon={<PlusOutlined />} style={{ color: '#000', fontWeight: 'bold' }} onClick={() => openGroup({})}>Új csoport</Button>}
+          tabBarStyle={{ paddingRight: 142 }}
           items={[
             {
               key: 'users',
@@ -457,7 +456,7 @@ export default function UserAdmin({ currentUserId }) {
                       </div>
                     );
                   })()}
-                  {users.length === 0 ? <Empty description={<span style={{ color: '#6b7280' }}>Nincs találat.</span>} /> : <div className="grid gap-3 md:grid-cols-2">{users.map(userCard)}</div>}
+                  {users.length === 0 ? <Empty description={<span style={{ color: '#a3a3ab' }}>Nincs találat.</span>} /> : <div className="grid gap-3 md:grid-cols-2">{users.map(userCard)}</div>}
                 </div>
               ),
             },
@@ -467,14 +466,14 @@ export default function UserAdmin({ currentUserId }) {
               children: (
                 <div className="flex flex-col gap-3">
                   <Text style={{ color: '#9a8a8c', fontSize: 13 }}>A szervezők a csoportjaik alapján kapnak jogot, a csoportok jogai összeadódnak. Az eseménykezeléshez legalább egy játék- és egy boltcsoport kell (pl. „Pokémon TCG” + „Tavern Debrecen”), a modulok (előrendelés, liga, felhasználókezelés) külön adhatók. Egy csoport módosítása azonnal érvényes minden tagjára.</Text>
-                  {data.groups.length === 0 ? <Empty description={<span style={{ color: '#6b7280' }}>Még nincs csoport. Hozz létre egyet az „Új csoport” gombbal.</span>} /> : ['game', 'store', 'module', 'custom'].map(kind => {
+                  {data.groups.length === 0 ? <Empty description={<span style={{ color: '#a3a3ab' }}>Még nincs csoport. Hozz létre egyet az „Új csoport” gombbal.</span>} /> : ['game', 'store', 'module', 'custom'].map(kind => {
                     const list = data.groups.filter(g => g.kind === kind);
                     if (!list.length) return null;
                     return (
                       <section key={kind} className="flex flex-col gap-2 mt-2">
                         <div className="flex flex-wrap items-baseline gap-2">
                           <span style={{ color: '#f3ece3', fontWeight: 800, fontSize: 16 }}>{KIND_LABELS[kind]}</span>
-                          <span style={{ color: '#7d6e70', fontSize: 12 }}>{KIND_HINTS[kind]}</span>
+                          <span style={{ color: '#a8999b', fontSize: 12 }}>{KIND_HINTS[kind]}</span>
                         </div>
                         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{list.map(groupCard)}</div>
                       </section>
@@ -485,6 +484,10 @@ export default function UserAdmin({ currentUserId }) {
             },
           ]}
         />
+        <div style={{ position: 'absolute', top: 7, right: 0 }}>{tab === 'users'
+            ? <Button type="primary" icon={<UserAddOutlined />} style={{ color: '#000', fontWeight: 'bold' }} onClick={() => { createForm.resetFields(); createForm.setFieldsValue({ role: 'admin', groupIds: [] }); setCreateOpen(true); }}>Új fiók</Button>
+            : <Button type="primary" icon={<PlusOutlined />} style={{ color: '#000', fontWeight: 'bold' }} onClick={() => openGroup({})}>Új csoport</Button>}</div>
+        </div>
       </div>
 
       {/* Csoport létrehozása / szerkesztése */}
@@ -556,7 +559,7 @@ export default function UserAdmin({ currentUserId }) {
               <GroupPicker groups={data.groups} isOwner={isOwner} />
             </Form.Item>
           )}
-          <Text style={{ color: '#7d6e70', fontSize: 12 }}>A rendszer ideiglenes jelszót generál (7 napig érvényes). Első belépéskor saját jelszót kell beállítani.</Text>
+          <Text style={{ color: '#a8999b', fontSize: 12 }}>A rendszer ideiglenes jelszót generál (7 napig érvényes). Első belépéskor saját jelszót kell beállítani.</Text>
         </Form>
       </Modal>
 
@@ -591,7 +594,7 @@ export default function UserAdmin({ currentUserId }) {
             <div className="rounded-lg p-3 flex flex-col gap-1" style={{ background: '#2a2022', border: '1px solid #2a2022' }}>
               <span style={{ color: '#baaaac' }}>Felhasználónév: <b style={{ color: '#E0D6C8' }}>{credentials.username}</b></span>
               <span style={{ color: '#baaaac' }}>Ideiglenes jelszó: <b style={{ color: '#E5B15D', fontFamily: 'monospace', fontSize: 16 }}>{credentials.tempPassword}</b></span>
-              <span style={{ color: '#7d6e70', fontSize: 12 }}>Érvényes: {fmt(credentials.expiresAt)}-ig</span>
+              <span style={{ color: '#a8999b', fontSize: 12 }}>Érvényes: {fmt(credentials.expiresAt)}-ig</span>
             </div>
             <Button icon={<CopyOutlined />} onClick={() => copy(`Felhasználónév: ${credentials.username}\nIdeiglenes jelszó: ${credentials.tempPassword}\nBelépés: ${window.location.origin}/admin`)}>Adatok másolása</Button>
           </div>

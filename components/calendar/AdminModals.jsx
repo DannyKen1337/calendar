@@ -18,7 +18,7 @@ const { Text } = Typography;
 
 // Megbízhatóság a check-in előzmények alapján: zöld = mindig eljött, narancs = 1-2 kihagyás, piros = 3+ kihagyás
 const ReliabilityTag = ({ stats }) => {
-  if (!stats || stats.attended + stats.noShow === 0) return <span style={{ color: '#6b7280', fontSize: 12 }}>Még nincs check-in adat</span>;
+  if (!stats || stats.attended + stats.noShow === 0) return <span style={{ color: '#a3a3ab', fontSize: 12 }}>Még nincs check-in adat</span>;
   const total = stats.attended + stats.noShow;
   const color = stats.noShow >= 3 ? 'red' : stats.noShow > 0 ? 'orange' : 'green';
   return (
@@ -292,10 +292,10 @@ export const AdminModals = ({ app: v, prerelease = false }) => {
               <div key={regId(record)} className="rounded-xl border p-3 flex flex-col gap-3" style={{ background: '#211819', borderColor: record.attended === true ? '#2f5d1f' : '#2c2124' }} data-jelentkezo>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0" style={{ overflowWrap: 'anywhere' }}>
-                    <span style={{ color: '#7d6e70', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{i + 1}.</span>
+                    <span style={{ color: '#a8999b', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{i + 1}.</span>
                     {nameBlock(record)}
                     {fullData && record.email && <div style={{ color: '#9a8a8c', fontSize: 13 }}>{record.email}</div>}
-                    {record.addedBy && <div style={{ color: '#6b7280', fontSize: 12 }}>Felvette: {record.addedBy}</div>}
+                    {record.addedBy && <div style={{ color: '#a3a3ab', fontSize: 12 }}>Felvette: {record.addedBy}</div>}
                   </div>
                   <span className="flex flex-col items-end gap-1">{statusTag(record.status)}{pendingTag(record)}</span>
                 </div>
@@ -309,7 +309,7 @@ export const AdminModals = ({ app: v, prerelease = false }) => {
         <Table dataSource={currentAttendees} rowKey={regId} pagination={false} scroll={{ x: 880 }} columns={[
           { title: 'Felhasználónév / Teljes név', dataIndex: 'name', key: 'name', render: (_, record) => nameBlock(record) },
           // Az e-mail cím csak 2. szinten (személyes adatok joga); 1. szinten a szerver el sem küldi
-          ...(fullData ? [{ title: 'E-mail', dataIndex: 'email', key: 'email', render: (text, record) => <div><span style={{ color: '#baaaac' }}>{text || '—'}</span>{record.addedBy && <div style={{ color: '#6b7280', fontSize: 12 }}>Felvette: {record.addedBy}</div>}</div> }] : []),
+          ...(fullData ? [{ title: 'E-mail', dataIndex: 'email', key: 'email', render: (text, record) => <div><span style={{ color: '#baaaac' }}>{text || '—'}</span>{record.addedBy && <div style={{ color: '#a3a3ab', fontSize: 12 }}>Felvette: {record.addedBy}</div>}</div> }] : []),
           { title: 'Státusz', dataIndex: 'status', key: 'status', render: (st, record) => <span className="flex flex-col items-start gap-1">{statusTag(st)}{pendingTag(record)}</span> },
           { title: 'Megjelent?', key: 'attended', render: (_, record) => attendedToggle(record) },
           ...(showDecklist ? [{ title: 'Decklist?', key: 'decklist', render: (_, record) => decklistToggle(record) }] : []),

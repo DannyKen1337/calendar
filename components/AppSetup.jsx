@@ -2,6 +2,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { isPublicTop, savePage, setupApp, subscribeOnline } from '@/lib/installApp';
+import AppBar from './AppBar';
 import InstallPrompt from './InstallPrompt';
 import s from './AppSetup.module.css';
 
@@ -14,6 +15,7 @@ export default function AppSetup() {
     <>
       <div role="status">{offline && <p className={s.offline} data-nincs-kapcsolat>Nincs internet. A legutóbb mentett adatokat látod.</p>}</div>
       {!offline && <InstallPrompt pathname={pathname} />}
+      <AppBar pathname={pathname} />
     </>
   );
 }
