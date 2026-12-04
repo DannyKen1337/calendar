@@ -61,25 +61,36 @@
 .lead[data-db="2"] > li:nth-child(2) { --dx: -50cqw; --dy: 0%; }
 @keyframes fromLead { from { transform: translate3d(var(--dx), var(--dy), 0) rotateZ(-10deg) rotateY(180deg); } }
 
-/* 2. sáv: a kéz kártya, teljes szélességű asztalon */
-.fan { --step: 17.2cqw; --w: 23cqw; margin: clamp(3rem, 7vw, 6.5rem) 0 !important; padding: clamp(2.5rem, 5vw, 5rem) var(--margin) clamp(4.5rem, 11.5vw, 13rem) !important; background: var(--cellar); grid-template-columns: 1fr; }
-.fan[data-db="4"] { --step: 20cqw; --w: 25cqw; }
-.fan[data-db="3"] { --step: 24cqw; --w: 29cqw; }
-.fan > li { grid-area: 1 / 1; justify-self: center; width: var(--w); aspect-ratio: 5 / 7; --lift: calc(var(--k) * var(--k) * 1.55cqw); transform: translate(calc(var(--k) * var(--step)), var(--lift)) rotate(calc(var(--k) * 5.5deg)); transition: transform 420ms var(--ease-out); }
-.fan .face { border: clamp(5px, 0.7vw, 10px) solid #d8cfc0; background: #d8cfc0; }
-.fan > li:has(.card:hover), .fan > li:has(.card:focus-visible) { z-index: 3; transform: translate(calc(var(--k) * var(--step)), calc(var(--lift) - 2.4cqw)) rotate(calc(var(--k) * 1.5deg)) scale(1.07); }
+/* 2. sáv: az asztalra kiterített lapok, akkorák és olyan alakúak, mint a képek (--ratio: a betöltött kép oldalaránya, AlbumTable).
+   --k: hányadik a sor közepétől, --r: dőlés, --w: a fekvő lap szélessége, --deck: innen osztódnak (a pakli az asztal közepén) */
+.fan { margin: clamp(3rem, 7vw, 6.5rem) 0 !important; padding: clamp(3rem, 6vw, 6rem) var(--margin) !important; background: var(--cellar); grid-template-columns: 1fr; row-gap: 3cqw; }
+.fan > li { --w: 33cqw; --step: 32cqw; --deck: 14cqw; grid-column: 1; grid-row: 1; justify-self: center; align-self: center; height: calc(var(--w) * 0.75); width: calc(var(--w) * 0.75 * clamp(0.7, var(--ratio, 1.3333), 1.5)); transform: translateX(calc(var(--k) * var(--step))) rotate(var(--r)); transition: transform 420ms var(--ease-out); }
+.fan > li:nth-child(1) { --k: -1; --r: -3.2deg; }
+.fan > li:nth-child(2) { --k: 0; --r: 1.4deg; }
+.fan > li:nth-child(3) { --k: 1; --r: 3.4deg; }
+.fan > li:nth-child(4) { --k: -0.5; --r: 2.2deg; }
+.fan > li:nth-child(5) { --k: 0.5; --r: -2.4deg; }
+.fan > li:nth-child(n + 4), .fan[data-db="4"] > li { --w: 41cqw; --step: 42cqw; }
+.fan > li:nth-child(n + 4) { grid-row: 2; --deck: -14cqw; }
+.fan[data-db="4"] > li:nth-child(1) { --k: -0.5; }
+.fan[data-db="4"] > li:nth-child(2) { --k: 0.5; }
+.fan[data-db="4"] > li:nth-child(n + 3) { grid-row: 2; --deck: -14cqw; }
+.fan[data-db="4"] > li:nth-child(3) { --k: -0.5; --r: 2.4deg; }
+.fan[data-db="4"] > li:nth-child(4) { --k: 0.5; --r: -2.8deg; }
+.fan .face { border: clamp(5px, 0.7vw, 10px) solid #d8cfc0; background-color: #d8cfc0; }
+.fan > li:has(.card:hover), .fan > li:has(.card:focus-visible) { z-index: 3; transform: translateX(calc(var(--k) * var(--step))) translateY(-1cqw) rotate(calc(var(--r) * 0.25)) scale(1.05); }
 .fan .card:hover .face img { transform: none; }
 
-/* 3. sáv: a záró páros, a második széles */
-.close { grid-template-columns: 3fr 5fr; }
-.close > li { aspect-ratio: auto; height: 33.5cqw; }
-.close[data-db="1"] { grid-template-columns: 1fr; margin-top: var(--gap) !important; }
-.close[data-db="1"] > li { height: 46cqw; }
+/* 3. sáv: a záró páros, vágás nélkül */
+.close { grid-template-columns: 1fr 1fr; }
+.close > li { aspect-ratio: 4 / 3; }
+.close[data-db="1"] { grid-template-columns: 1fr; }
+.close[data-db="1"] > li { aspect-ratio: 16 / 9; }
 .lead + .close { margin-top: var(--gap) !important; }
 
 /* --- Osztás: a képernyő alatti sávok lapjai lefordítva várnak, majd a helyükre fordulnak (data-pakli, AlbumTable) --- */
 .band[data-pakli] .card { transition: transform var(--dur) var(--ease-out) calc(var(--i) * 110ms); }
-.fan[data-pakli="var"] > li { transform: translateY(10cqw) rotate(calc(var(--k) * 1.2deg)); }
+.fan[data-pakli="var"] > li { transform: translateY(var(--deck)) rotate(calc(var(--r) * 0.6)); }
 .fan[data-pakli] > li { transition: transform var(--dur) var(--ease-out) calc(var(--i) * 90ms); }
 .fan[data-pakli] > li:has(.card:hover) { transition: transform 420ms var(--ease-out); }
 .band[data-pakli="var"] .card { transform: rotateY(180deg); }
@@ -102,15 +113,14 @@
   .lead > li:nth-child(3) { --dx: -25cqw; --dy: -140%; }
   .lead[data-db="2"] { grid-template-columns: 1fr; }
   .lead[data-db="2"] > li { grid-column: 1; }
-  /* két sor: öt lap egymáson telefonon alig látszana */
-  .fan, .fan[data-db="4"], .fan[data-db="3"] { --step: 29cqw; --w: 39cqw; row-gap: 7cqw; padding-bottom: 4.5rem !important; }
-  .fan > li:nth-child(-n + 3) { --k: calc(var(--i) - 1) !important; }
-  .fan > li:nth-child(n + 4) { grid-row: 2; --k: calc(var(--i) - 3.5) !important; --step: 41cqw; --w: 48cqw; }
-  .fan[data-db="4"] > li { --step: 41cqw; --w: 48cqw; }
-  .fan[data-db="4"] > li:nth-child(-n + 2) { --k: calc(var(--i) - 0.5) !important; }
-  .fan[data-db="4"] > li:nth-child(n + 3) { grid-row: 2; --k: calc(var(--i) - 2.5) !important; }
+  /* kettő, középen egy nagyobb, megint kettő */
+  .fan { row-gap: 5cqw; }
+  .fan > li, .fan[data-db="4"] > li { --w: 52cqw; --step: 46cqw; }
+  .fan > li:nth-child(-n + 2) { --k: calc(var(--i) - 0.5); --deck: 44cqw; }
+  .fan:not([data-db="4"]) > li:nth-child(3) { grid-row: 2; --k: 0; --r: 1.6deg; --w: 70cqw; --deck: 0cqw; }
+  .fan:not([data-db="4"]) > li:nth-child(n + 4) { grid-row: 3; --k: calc(var(--i) - 3.5); --w: 52cqw; --step: 46cqw; --deck: -44cqw; }
   .close { grid-template-columns: 1fr; }
-  .close > li, .close[data-db="1"] > li { height: auto; aspect-ratio: 4 / 3; }
+  .close > li, .close[data-db="1"] > li { aspect-ratio: 4 / 3; }
 }
 
 @media (prefers-reduced-motion: reduce) {

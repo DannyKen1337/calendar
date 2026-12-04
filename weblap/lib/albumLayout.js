@@ -1,4 +1,4 @@
-// Az album képeinek elrendezése. 10 képre tervezve: egy nagy és két kisebb, utána öt lap legyezőben, végül a záró páros.
+// Az album képeinek elrendezése. 10 képre tervezve: egy nagy és két kisebb, utána öt kiterített lap, végül a záró páros.
 // Kevesebb képnél a sávok rövidülnek; 10-nél több képet a tartalom sémája (ALBUM_MAX_PICTURES) nem enged.
 const PLANS = { 0: [], 1: [['lead', 1]], 2: [['lead', 2]], 3: [['lead', 3]], 4: [['lead', 3], ['close', 1]], 5: [['lead', 3], ['close', 2]], 6: [['lead', 3], ['fan', 3]], 7: [['lead', 3], ['fan', 4]], 8: [['lead', 3], ['fan', 3], ['close', 2]], 9: [['lead', 3], ['fan', 4], ['close', 2]], 10: [['lead', 3], ['fan', 5], ['close', 2]] };
 
