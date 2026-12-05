@@ -263,7 +263,7 @@ Ha a szerződés megkötésére a fogyasztó tett ajánlatot, a fogyasztót a sz
 
 ### Elállási nyilatkozat, a fogyasztót megillető elállási jog gyakorlása
 
-A fogyasztó a 45/2014. (II. 26.) Korm. rendelet 20. §-ban biztosított jogát az erre vonatkozó egyértelmű nyilatkozat útján (például e-mailben a info@tavern.hu címre), vagy a lent található nyilatkozat-minta felhasználásával gyakorolhatja.
+A fogyasztó a 45/2014. (II. 26.) Korm. rendelet 20. §-ban biztosított jogát az erre vonatkozó egyértelmű nyilatkozat útján (például e-mailben az info@tavern.hu címre), vagy a lent található nyilatkozat-minta felhasználásával gyakorolhatja.
 
 ### A fogyasztó elállási nyilatkozatának érvényessége
 

@@ -15,7 +15,7 @@ Az Adatkezelő adatvédelmi tisztviselőt nem jelölt ki.
 
 Az Adatkezelő üzemelteti mindhárom boltot, a Tavern Debrecent (4024 Debrecen, Kossuth utca 7., Gambrinus köz), a JátékCéhet (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolcot (3525 Miskolc, Nagy Imre utca 17.).
 
-Az adatkezeléssel kapcsolatos kérdéseit és kérelmeit a info@tavern.hu címre küldheti.
+Az adatkezeléssel kapcsolatos kérdéseit és kérelmeit az info@tavern.hu címre küldheti.
 
 ## 2. Az Adatkezelő tevékenysége
 
@@ -48,7 +48,7 @@ Az adatkezelés jogalapja a GDPR 6. cikk (1) bekezdés f) pontja alapján az Ada
 
 Az Adatkezelő jogos érdeke az üzlethelyiségben tartózkodó személyek biztonságának, valamint az üzlethelyiségben található árukészlet, berendezések és egyéb vagyontárgyak védelme, a jogsértő cselekmények megelőzése, továbbá az esetlegesen bekövetkező káresemények és rendkívüli események dokumentálása.
 
-Az Adatkezelő a kamerás megfigyeléssel összefüggő adatkezelés vonatkozásában érdekmérlegelési tesztet végzett, amelynek eredményeként megállapította, hogy a kamerarendszer üzemeltetéséhez fűződő jogos érdeke elsőbbséget élvez az Érintettek személyes adataik védelméhez fűződő érdekeivel, jogaival és szabadságaival szemben. Az érdekmérlegelési teszt az Érintettek számára az Adatkezelőnél hozzáférhető a info@tavern.hu e-mail címre küldendő elektronikus levélben történő igényléssel.
+Az Adatkezelő a kamerás megfigyeléssel összefüggő adatkezelés vonatkozásában érdekmérlegelési tesztet végzett, amelynek eredményeként megállapította, hogy a kamerarendszer üzemeltetéséhez fűződő jogos érdeke elsőbbséget élvez az Érintettek személyes adataik védelméhez fűződő érdekeivel, jogaival és szabadságaival szemben. Az érdekmérlegelési teszt az Érintettek számára az Adatkezelőnél hozzáférhető az info@tavern.hu e-mail címre küldendő elektronikus levélben történő igényléssel.
 
 ### 3.4. Az adatkezelés időtartama
 
@@ -147,7 +147,7 @@ A Galériában a boltok eseményein készült fotók jelennek meg, amelyeken a r
 Kezelt adatok: a fényképen szereplő személyek képmása.
 Cél: a klub eseményeinek bemutatása.
 Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához. Az eseményeken a fotózásról tájékoztatást adunk. Csoportképnél és a rendezvényről készült, a résztvevőket tömegben ábrázoló felvételnél (Ptk. 2:48. § (2) bekezdés) a felvételhez és közzétételéhez nem kell külön hozzájárulás; ha valaki egyedül vagy jól kivehetően szerepel egy fotón, és nem szeretné, hogy az megjelenjen, kérésére a fotót eltávolítjuk, és a fotózáskor is jelezheti ezt.
-Időtartam: amíg a szerkesztő le nem veszi; a levett fotó a tárhelyről is törlődik, legkésőbb 10 napon belül. Eseményenként legfeljebb 10 fotót teszünk közzé. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon a info@tavern.hu címre, és a fotót késedelem nélkül eltávolítjuk.
+Időtartam: amíg a szerkesztő le nem veszi; a levett fotó a tárhelyről is törlődik, legkésőbb 10 napon belül. Eseményenként legfeljebb 10 fotót teszünk közzé. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon az info@tavern.hu címre, és a fotót késedelem nélkül eltávolítjuk.
 
 ### 4.11. Hírek a boltok Facebook-oldaláról
 

@@ -468,7 +468,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A fogyasztó a 45/2014. (II. 26.) Korm. rendelet 20. §-ban biztosított jogát az erre vonatkozó egyértelmű nyilatkozat útján (például e-mailben a info@tavern.hu címre), vagy a lent található nyilatkozat-minta felhasználásával gyakorolhatja."
+    "text": "A fogyasztó a 45/2014. (II. 26.) Korm. rendelet 20. §-ban biztosított jogát az erre vonatkozó egyértelmű nyilatkozat útján (például e-mailben az info@tavern.hu címre), vagy a lent található nyilatkozat-minta felhasználásával gyakorolhatja."
    },
    {
     "t": "h3",
@@ -683,7 +683,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Az adatkezeléssel kapcsolatos kérdéseit és kérelmeit a info@tavern.hu címre küldheti."
+    "text": "Az adatkezeléssel kapcsolatos kérdéseit és kérelmeit az info@tavern.hu címre küldheti."
    },
    {
     "t": "h2",
@@ -747,7 +747,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "Az Adatkezelő a kamerás megfigyeléssel összefüggő adatkezelés vonatkozásában érdekmérlegelési tesztet végzett, amelynek eredményeként megállapította, hogy a kamerarendszer üzemeltetéséhez fűződő jogos érdeke elsőbbséget élvez az Érintettek személyes adataik védelméhez fűződő érdekeivel, jogaival és szabadságaival szemben. Az érdekmérlegelési teszt az Érintettek számára az Adatkezelőnél hozzáférhető a info@tavern.hu e-mail címre küldendő elektronikus levélben történő igényléssel."
+    "text": "Az Adatkezelő a kamerás megfigyeléssel összefüggő adatkezelés vonatkozásában érdekmérlegelési tesztet végzett, amelynek eredményeként megállapította, hogy a kamerarendszer üzemeltetéséhez fűződő jogos érdeke elsőbbséget élvez az Érintettek személyes adataik védelméhez fűződő érdekeivel, jogaival és szabadságaival szemben. Az érdekmérlegelési teszt az Érintettek számára az Adatkezelőnél hozzáférhető az info@tavern.hu e-mail címre küldendő elektronikus levélben történő igényléssel."
    },
    {
     "t": "h3",
@@ -871,7 +871,7 @@ export const LEGAL = {
    },
    {
     "t": "p",
-    "text": "A Galériában a boltok eseményein készült fotók jelennek meg, amelyeken a résztvevők felismerhetők lehetnek.\nKezelt adatok: a fényképen szereplő személyek képmása.\nCél: a klub eseményeinek bemutatása.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához. Az eseményeken a fotózásról tájékoztatást adunk. Csoportképnél és a rendezvényről készült, a résztvevőket tömegben ábrázoló felvételnél (Ptk. 2:48. § (2) bekezdés) a felvételhez és közzétételéhez nem kell külön hozzájárulás; ha valaki egyedül vagy jól kivehetően szerepel egy fotón, és nem szeretné, hogy az megjelenjen, kérésére a fotót eltávolítjuk, és a fotózáskor is jelezheti ezt.\nIdőtartam: amíg a szerkesztő le nem veszi; a levett fotó a tárhelyről is törlődik, legkésőbb 10 napon belül. Eseményenként legfeljebb 10 fotót teszünk közzé. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon a info@tavern.hu címre, és a fotót késedelem nélkül eltávolítjuk."
+    "text": "A Galériában a boltok eseményein készült fotók jelennek meg, amelyeken a résztvevők felismerhetők lehetnek.\nKezelt adatok: a fényképen szereplő személyek képmása.\nCél: a klub eseményeinek bemutatása.\nJogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához. Az eseményeken a fotózásról tájékoztatást adunk. Csoportképnél és a rendezvényről készült, a résztvevőket tömegben ábrázoló felvételnél (Ptk. 2:48. § (2) bekezdés) a felvételhez és közzétételéhez nem kell külön hozzájárulás; ha valaki egyedül vagy jól kivehetően szerepel egy fotón, és nem szeretné, hogy az megjelenjen, kérésére a fotót eltávolítjuk, és a fotózáskor is jelezheti ezt.\nIdőtartam: amíg a szerkesztő le nem veszi; a levett fotó a tárhelyről is törlődik, legkésőbb 10 napon belül. Eseményenként legfeljebb 10 fotót teszünk közzé. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon az info@tavern.hu címre, és a fotót késedelem nélkül eltávolítjuk."
    },
    {
     "t": "h3",
