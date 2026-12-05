@@ -9,13 +9,13 @@ Adatkezelő neve: TAVERN DB Játékszervező Korlátolt Felelősségű Társasá
 Székhely: 4024 Debrecen, Vígkedvű Mihály utca 41.
 Cégjegyzékszám: 09-09-028414
 Adószám: 25820070-2-09
-E-mail cím: taverndebrecen@gmail.com
+E-mail cím: info@tavern.hu
 Weboldal: https://www.tavern.hu
 Az Adatkezelő adatvédelmi tisztviselőt nem jelölt ki.
 
 Az Adatkezelő üzemelteti mindhárom boltot, a Tavern Debrecent (4024 Debrecen, Kossuth utca 7., Gambrinus köz), a JátékCéhet (4024 Debrecen, Batthyány utca 1.) és a Tavern Miskolcot (3525 Miskolc, Nagy Imre utca 17.).
 
-Az adatkezeléssel kapcsolatos kérdéseit és kérelmeit a taverndebrecen@gmail.com címre küldheti.
+Az adatkezeléssel kapcsolatos kérdéseit és kérelmeit a info@tavern.hu címre küldheti.
 
 ## 2. Az Adatkezelő tevékenysége
 
@@ -48,7 +48,7 @@ Az adatkezelés jogalapja a GDPR 6. cikk (1) bekezdés f) pontja alapján az Ada
 
 Az Adatkezelő jogos érdeke az üzlethelyiségben tartózkodó személyek biztonságának, valamint az üzlethelyiségben található árukészlet, berendezések és egyéb vagyontárgyak védelme, a jogsértő cselekmények megelőzése, továbbá az esetlegesen bekövetkező káresemények és rendkívüli események dokumentálása.
 
-Az Adatkezelő a kamerás megfigyeléssel összefüggő adatkezelés vonatkozásában érdekmérlegelési tesztet végzett, amelynek eredményeként megállapította, hogy a kamerarendszer üzemeltetéséhez fűződő jogos érdeke elsőbbséget élvez az Érintettek személyes adataik védelméhez fűződő érdekeivel, jogaival és szabadságaival szemben. Az érdekmérlegelési teszt az Érintettek számára az Adatkezelőnél hozzáférhető a taverndebrecen@gmail.com e-mail címre küldendő elektronikus levélben történő igényléssel.
+Az Adatkezelő a kamerás megfigyeléssel összefüggő adatkezelés vonatkozásában érdekmérlegelési tesztet végzett, amelynek eredményeként megállapította, hogy a kamerarendszer üzemeltetéséhez fűződő jogos érdeke elsőbbséget élvez az Érintettek személyes adataik védelméhez fűződő érdekeivel, jogaival és szabadságaival szemben. Az érdekmérlegelési teszt az Érintettek számára az Adatkezelőnél hozzáférhető a info@tavern.hu e-mail címre küldendő elektronikus levélben történő igényléssel.
 
 ### 3.4. Az adatkezelés időtartama
 
@@ -121,11 +121,11 @@ Időtartam: a foglalás napja után 2 hónapig, utána automatikusan törlődik.
 
 ### 4.7. Kapcsolatfelvétel és levelezés
 
-A weboldal „Írj nekünk” és „Kérdésed van?” űrlapján küldött üzenet e-mailben a boltok postafiókjába (tavern.naptar@gmail.com) érkezik; az e-mailben küldött levelek ugyanígy.
+A weboldal „Írj nekünk” és „Kérdésed van?” űrlapján küldött üzenet e-mailben a boltok postafiókjába (info@tavern.hu) érkezik; az e-mailben küldött levelek ugyanígy, a versenyekkel kapcsolatos levelezés (jelentkezés, várólista, a jelentkezőknek írt üzenetek) az organized.play@tavern.hu postafiókba.
 Kezelt adatok: név, e-mail cím, az üzenet tartalma és mellékletei (például kép, PDF), a levelezés adatai (feladó, címzett, időpont, tárgy).
 Cél: a megkeresés megválaszolása.
 Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a megkeresések megválaszolásához; ha a megkeresés szerződéshez kapcsolódik, b) pont.
-Időtartam: a leveleket a mellékletekkel együtt a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek. A postafiókból a 12 hónapnál régebbi levelek (a beérkezettek és az elküldöttek is) hetente automatikusan a Kukába kerülnek, ahonnan a Gmail 30 nap múlva véglegesen törli őket.
+Időtartam: a leveleket a mellékletekkel együtt a rendszer beolvassa a szervezői felületre, ahol 12 hónap után automatikusan törlődnek. A postafiókokból a 12 hónapnál régebbi levelek (a beérkezettek és az elküldöttek is) hetente automatikusan véglegesen törlődnek.
 
 ### 4.8. Üzenetek a szervezőktől
 
@@ -147,7 +147,7 @@ A Galériában a boltok eseményein készült fotók jelennek meg, amelyeken a r
 Kezelt adatok: a fényképen szereplő személyek képmása.
 Cél: a klub eseményeinek bemutatása.
 Jogalap: GDPR 6. cikk (1) bekezdés f) pont, az Adatkezelő jogos érdeke a klubélet bemutatásához. Az eseményeken a fotózásról tájékoztatást adunk. Csoportképnél és a rendezvényről készült, a résztvevőket tömegben ábrázoló felvételnél (Ptk. 2:48. § (2) bekezdés) a felvételhez és közzétételéhez nem kell külön hozzájárulás; ha valaki egyedül vagy jól kivehetően szerepel egy fotón, és nem szeretné, hogy az megjelenjen, kérésére a fotót eltávolítjuk, és a fotózáskor is jelezheti ezt.
-Időtartam: amíg a szerkesztő le nem veszi; a levett fotó a tárhelyről is törlődik, legkésőbb 10 napon belül. Eseményenként legfeljebb 10 fotót teszünk közzé. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon a taverndebrecen@gmail.com címre, és a fotót késedelem nélkül eltávolítjuk.
+Időtartam: amíg a szerkesztő le nem veszi; a levett fotó a tárhelyről is törlődik, legkésőbb 10 napon belül. Eseményenként legfeljebb 10 fotót teszünk közzé. Ha nem szeretné, hogy egy fotó a weboldalon maradjon, írjon a info@tavern.hu címre, és a fotót késedelem nélkül eltávolítjuk.
 
 ### 4.11. Hírek a boltok Facebook-oldaláról
 
@@ -197,7 +197,8 @@ A weboldal működéséhez az alábbi szolgáltatókat vesszük igénybe. Ők az
 
 - Vercel Inc. (440 N Barranca Avenue #4133, Covina, CA 91723, USA): a weboldal tárhelye és futtatása, a feltöltött képek (események, Galéria, hírek) és a biztonsági mentések (4.15. pont) tárolása; a szerver és a tárhelyek Frankfurtban vannak. A kérések technikai naplója (például IP-cím) rövid ideig nála marad.
 - MongoDB Inc. (MongoDB Atlas), a Microsoft Azure hollandiai adatközpontjában: az adatbázis, amely a 4. pontban felsorolt adatokat tárolja.
-- Google Ireland Limited / Google LLC: Gmail (a levelek küldése és fogadása), Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).
+- DomainTank Informatikai Kft. (Magyarország): a levelezés, az info@tavern.hu és az organized.play@tavern.hu postafiók (a levelek küldése, fogadása és tárolása).
+- Google Ireland Limited / Google LLC: Google Térkép (a boltok térképe; csak ha Ön megnyitja, ekkor a Google látja az IP-címét).
 - Meta Platforms Ireland Ltd.: a boltok Facebook-posztjainak lekérése (4.11. pont); a látogatókról nem kap adatot.
 - Stripe Payments Europe Ltd.: az online fizetés (4.5. pont).
 

@@ -29,7 +29,7 @@ try {
     }));
     ok(res.status() === 200 && info.h1 === pg.title && info.title.startsWith(pg.title), `${pg.path}: betölt, a címe „${info.h1}”`);
     ok(info.text.includes(pg.text) && (!pg.also || info.text.includes(pg.also)), `${pg.path}: a szöveg megvan („${pg.text.slice(0, 40)}…”${pg.also ? `, „${pg.also}”` : ''})`);
-    ok(info.mail.includes('mailto:taverndebrecen@gmail.com'), `${pg.path}: az e-mail cím kattintható`);
+    ok(info.mail.includes('mailto:info@tavern.hu'), `${pg.path}: az e-mail cím kattintható`);
     ok(info.foot.join(',') === '/aszf,/adatkezeles,/impresszum', `${pg.path}: alul a három jogi link (${info.foot.join(', ')})`);
     if (pg.toc) {
       const missing = await p.evaluate((hrefs) => hrefs.filter(h => !document.getElementById(h.slice(1))), info.toc);

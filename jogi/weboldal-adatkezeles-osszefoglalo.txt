@@ -34,9 +34,9 @@ Az adatokat a weboldal ugyanaz az adatkezelő kezeli (TAVERN DB Kft.), ha a hár
 - Megőrzés: a foglalás napja után 2 hónapig, utána automatikusan törlődik.
 
 6. KAPCSOLATFELVÉTEL („Írj nekünk”, „Kérdésed van?”)
-- Adatok: név, e-mail cím, az üzenet szövege. Nem a weboldal adatbázisába kerül, hanem e-mailben a bolt postafiókjába megy (tavern.naptar@gmail.com).
+- Adatok: név, e-mail cím, az üzenet szövege. Nem a weboldal adatbázisába kerül, hanem e-mailben a bolt postafiókjába megy (info@tavern.hu; a versenyekkel kapcsolatos levelek: organized.play@tavern.hu).
 - A postafiók leveleit a rendszer beolvassa a szervezői felületre („Beérkezett levelek”), ott a jogosult szervezők látják és válaszolhatnak.
-- Megőrzés: a beolvasott levelek 12 hónap után automatikusan törlődnek a rendszerből (a Gmail-fiókban a Gmail beállításai szerint maradnak).
+- Megőrzés: a beolvasott levelek 12 hónap után automatikusan törlődnek a rendszerből (a postafiókokból is: a 12 hónapnál régebbi levelek hetente véglegesen törlődnek).
 
 7. ÜZENETEK A SZERVEZŐKTŐL
 - A szervező a jelentkezőknek és az előrendelőknek a rendszeren keresztül írhat e-mailt (a szervező a címet nem látja). A válaszok a postafiókba érkeznek.
@@ -70,7 +70,8 @@ Az adatokat a weboldal ugyanaz az adatkezelő kezeli (TAVERN DB Kft.), ha a hár
 13. KÜLSŐ SZOLGÁLTATÓK (ADATFELDOLGOZÓK), AKIKNÉL AZ ADATOK MEGFORDULNAK
 - Vercel Inc. (USA): a weboldal tárhelye és futtatása, a feltöltött képek és a mentések tárolása (a szerver és a tárhelyek Frankfurtban). A kérések technikai naplója (pl. IP-cím) rövid ideig nála marad.
 - MongoDB Inc. – MongoDB Atlas, a Microsoft Azure hollandiai adatközpontjában: az adatbázis (minden fenti adat).
-- Google LLC / Google Ireland: Gmail (az e-mailek küldése és fogadása, tavern.naptar@gmail.com), Google Térkép (a boltok térképe, csak ha a látogató megnyitja).
+- DomainTank Informatikai Kft. (Magyarország): a levelezés (info@tavern.hu, organized.play@tavern.hu).
+- Google LLC / Google Ireland: Google Térkép (a boltok térképe, csak ha a látogató megnyitja).
 - Meta Platforms: a Facebook-posztok megjelenítése (a weboldal a boltok saját oldalainak posztjait olvassa; a látogatóról a Meta csak az IP-címet látja a képek betöltésekor).
 - Stripe: a „Megveszem most” fizetés.
 - Riftbound (RGN) eseményoldal: a külső oldalon jelentkezők nevét a rendszer naponta átveszi a létszám és a liga miatt.
