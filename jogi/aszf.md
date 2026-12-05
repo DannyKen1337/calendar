@@ -14,7 +14,7 @@ Ez az ÁSZF a www.tavern.hu weboldalon elérhető szolgáltatásokra vonatkozik.
 Név: TAVERN DB Játékszervező Korlátolt Felelősségű Társaság
 Székhely: 4024 Debrecen, Vígkedvű Mihály utca 41.
 Cégjegyzékszám: 09-09-028414
-E-mail cím: taverndebrecen@gmail.com
+E-mail cím: info@tavern.hu
 Telefon: +36 70 543 0443
 Nyilvántartó kamara: Debreceni Kereskedelmi és Iparkamara
 Adószám: 25820070-2-09
@@ -168,7 +168,7 @@ A fogyasztó a termékkel vagy az Eladó tevékenységével kapcsolatos fogyaszt
 
 Telefon: +36 70 543 0443
 Internet cím: https://www.tavern.hu
-E-mail: taverndebrecen@gmail.com
+E-mail: info@tavern.hu
 
 A fogyasztó szóban vagy írásban közölheti a vállalkozással a panaszát, amely a vállalkozásnak, illetve a vállalkozás érdekében vagy javára eljáró személynek az áru fogyasztók részére történő forgalmazásával, illetve értékesítésével közvetlen kapcsolatban álló magatartására, tevékenységére vagy mulasztására vonatkozik.
 
@@ -263,7 +263,7 @@ Ha a szerződés megkötésére a fogyasztó tett ajánlatot, a fogyasztót a sz
 
 ### Elállási nyilatkozat, a fogyasztót megillető elállási jog gyakorlása
 
-A fogyasztó a 45/2014. (II. 26.) Korm. rendelet 20. §-ban biztosított jogát az erre vonatkozó egyértelmű nyilatkozat útján (például e-mailben a taverndebrecen@gmail.com címre), vagy a lent található nyilatkozat-minta felhasználásával gyakorolhatja.
+A fogyasztó a 45/2014. (II. 26.) Korm. rendelet 20. §-ban biztosított jogát az erre vonatkozó egyértelmű nyilatkozat útján (például e-mailben az info@tavern.hu címre), vagy a lent található nyilatkozat-minta felhasználásával gyakorolhatja.
 
 ### A fogyasztó elállási nyilatkozatának érvényessége
 
@@ -306,7 +306,7 @@ Az Eladó kifejezetten felhívja az Ön figyelmét, hogy Ön nem gyakorolhatja e
 
 (csak a szerződéstől való elállási szándék esetén töltse ki és juttassa vissza)
 
-Címzett: TAVERN DB Játékszervező Kft., 4024 Debrecen, Vígkedvű Mihály utca 41., e-mail: taverndebrecen@gmail.com
+Címzett: TAVERN DB Játékszervező Kft., 4024 Debrecen, Vígkedvű Mihály utca 41., e-mail: info@tavern.hu
 Alulírott/ak kijelentem/kijelentjük, hogy gyakorlom/gyakoroljuk elállási jogomat/jogunkat az alábbi termék/ek adásvételére irányuló szerződés tekintetében:
 A termék(ek) megnevezése:
 Szerződéskötés időpontja / átvétel időpontja:

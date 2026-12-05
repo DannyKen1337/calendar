@@ -13,7 +13,7 @@ Adószám: 25820070-2-09
 Közösségi adószám: HU25820070
 Bankszámlaszám: 10403428-50526753-82521005
 Számlavezető bank: Kereskedelmi és Hitelbank Zrt.
-E-mail cím: taverndebrecen@gmail.com
+E-mail cím: info@tavern.hu
 Telefon: +36 70 543 0443
 
 ## A boltok
