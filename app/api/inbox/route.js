@@ -4,7 +4,7 @@ import { getTavernDb } from '@/lib/mongodb';
 import { verifyAdmin } from '@/lib/auth';
 import { hasFeature } from '@/lib/permissions';
 import { consumeRateLimit } from '@/lib/rateLimit';
-import { appUrl, isMailConfigured, sendMail } from '@/lib/mailer';
+import { appUrl, isMailConfigured, sendMail, mailAccount, mailAccounts } from '@/lib/mailer';
 import { contactRecipient } from '@/lib/contactMail';
 import { replyRecipient, buildReply, fromNameFor, REPLY_MAX } from '@/lib/inboxReply';
 import { INBOX, syncMailbox, mailboxStatus } from '@/lib/mailboxSync';
@@ -31,7 +31,7 @@ export async function GET(request) {
       return NextResponse.json({ mail: { ...publicMail(m, true), replyTo: m.replyTo || null, replyToAddress: replyRecipient(m, ownAddresses())?.address || null, canSend: isMailConfigured(), replies: (m.replies || []).map(r => ({ at: r.at, by: r.byName || r.by, to: r.to, text: r.text })) } });
     }
     after(() => syncMailbox(db, appUrl(request), { minGapMs: 30000 }).catch(() => {}));
-    const mails = await col.find({}, { projection: { text: { $substrCP: ['$text', 0, 160] }, from: 1, to: 1, subject: 1, date: 1, attachments: 1, tooBig: 1, threadId: 1, storedAt: 1, readBy: 1, replies: { $size: { $ifNull: ['$replies', []] } } } }).sort({ date: -1 }).limit(200).toArray();
+    const mails = await col.find({}, { projection: { text: { $substrCP: ['$text', 0, 160] }, box: 1, from: 1, to: 1, subject: 1, date: 1, attachments: 1, tooBig: 1, threadId: 1, storedAt: 1, readBy: 1, replies: { $size: { $ifNull: ['$replies', []] } } } }).sort({ date: -1 }).limit(200).toArray();
     return NextResponse.json({ mails: mails.map(m => ({ ...publicMail(m, false), unread: isUnreadInbox(m, session.id) })), status: await mailboxStatus(db), me: session.displayName || session.username });
   } catch (error) {
     console.error('inbox GET error:', error);
@@ -41,7 +41,7 @@ export async function GET(request) {
 }
 
 // A rendszer saját címei: ezekre nem megy válasz (pl. az előrendelő oldal kérdéseit a rendszer küldi magának, ott a Reply-To a kérdezőé)
-const ownAddresses = () => [process.env.SMTP_USER, contactRecipient(), (String(process.env.MAIL_FROM || '').match(/<([^<>]+)>/) || [])[1] || process.env.MAIL_FROM];
+const ownAddresses = () => [process.env.SMTP_USER, process.env.SMTP_OP_USER, contactRecipient(), (String(process.env.MAIL_FROM || '').match(/<([^<>]+)>/) || [])[1] || process.env.MAIL_FROM];
 
 // Válasz egy levélre: a rendszer postafiókjából, a belépett felhasználó aláírásával; a levélnél megjegyezzük (replies)
 export async function POST(request) {
@@ -67,7 +67,7 @@ export async function POST(request) {
 
     const signer = session.displayName || session.username; // a teljes név, ha meg van adva
     const reply = buildReply({ text, username: signer, original: m });
-    await sendMail({ to: to.address, subject: reply.subject, html: reply.html, text: reply.text, fromName: fromNameFor(signer), ...(m.messageId && { inReplyTo: m.messageId, references: m.messageId }) });
+    await sendMail({ to: to.address, subject: reply.subject, html: reply.html, text: reply.text, fromName: fromNameFor(signer), account: m.box || 'info', ...(m.messageId && { inReplyTo: m.messageId, references: m.messageId }) });
     const entry = { at: new Date(), by: session.username, byName: signer, to: to.address, text };
     await col.updateOne({ _id: m._id }, { $push: { replies: entry } });
     await db.collection('audit_logs').insertOne({ adminName: session.username, action: 'LEVÉL VÁLASZ', details: `Válasz: ${to.address} – ${reply.subject}`, date: new Date() });
@@ -79,8 +79,9 @@ export async function POST(request) {
   }
 }
 
+// box: melyik postafiókba jött (csak ha több van), a címe
 const publicMail = (m, full) => ({
-  id: m._id, from: m.from || {}, to: m.to || [], subject: m.subject || '', date: m.date,
+  id: m._id, ...(mailAccounts().length > 1 && { box: mailAccount(m.box || 'info').user }), from: m.from || {}, to: m.to || [], subject: m.subject || '', date: m.date,
   attachments: (m.attachments || []).map(({ filename, size }) => ({ filename, size })), tooBig: !!m.tooBig, reply: !!m.threadId, ...(!full && { answered: (m.replies || 0) > 0 }),
   ...(full ? { text: m.text || '' } : { snippet: String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 140) }),
 });

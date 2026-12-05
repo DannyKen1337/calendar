@@ -32,7 +32,7 @@ async function findMail(db, session, q) {
 async function ready(db, mail, store, needContent) {
   if (filesReady(mail, !!store) && !(needContent && !store)) return { mail, files: null };
   if (!mailboxOn()) return { mail, files: null, offline: true };
-  const client = await connectImap();
+  const client = await connectImap(mail.box || 'info');
   try {
     const res = await loadAttachments(db, INBOX, mail, { client, store });
     return { mail: await db.collection(INBOX).findOne({ _id: mail._id }), files: res.attachments };

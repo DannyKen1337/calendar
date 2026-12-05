@@ -95,6 +95,7 @@ export default function InboxAdmin() {
               <span style={{ color: '#9a8a8c', fontSize: 12, whiteSpace: 'nowrap' }}>{when(m.date)}</span>
             </span>
             <span className="flex items-center gap-2" style={{ color: '#baaaac', fontSize: 13, minWidth: 0 }}>
+              {m.box && <Tag style={{ margin: 0, fontSize: 11 }} data-postafiok={m.box}>{m.box.split('@')[0]}</Tag>}
               {m.reply && <Tag color="gold" style={{ margin: 0, fontSize: 11 }}>Válasz szervezőnek</Tag>}
               {m.answered && <Tag color="green" style={{ margin: 0, fontSize: 11 }} data-megvalaszolva>Megválaszolva</Tag>}
               {m.attachments.length > 0 && <PaperClipOutlined aria-label="Mellékletes" />}

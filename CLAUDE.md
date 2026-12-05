@@ -49,7 +49,7 @@ Rövid összefoglaló a munkához. **A részletek témánként a `docs/jegyzet/`
 - Levélmellékletek élesben (2026-12-04): a felhasználó visszajelzésére vár, hogy a valódi Gmaillel is megnyílnak-e.
 - Esemény oldal telefonon: a leírásba írt hosszú link (pl. Facebook-csoport) kilóg a keretből (az élő oldalon látszott, 2026-12-04), javítandó.
 - A régi pokemon-debrecen.vercel.app prerelease oldal átirányítása a www.tavern.hu/pokemon/prerelease-debrecen címre, élesítés után (a felhasználó teszi; `nyilvanos-naptar.md` › „Pokémon prerelease oldalak”).
-- Levelezés saját domainre (a felhasználó szerdára tervezi, DTank vagy más): SPF / DKIM / DMARC a tavern.hu-hoz, `SMTP_*` / `IMAP_*` átállítás, utána mindent kipróbálni. Mit kell kérdezni a DTanktól: `levelezes-ertesitesek.md` › „Levélmellékletek”. Ettől várható az is, hogy kevesebb levél megy spambe.
+- Levelezés saját domainre (a felhasználó szerdára tervezi, DTank vagy más): SPF / DKIM / DMARC a tavern.hu-hoz, két postafiók: info@ és organized.play@ (a kód kész, `SMTP_OP_*`), `SMTP_*` / `IMAP_*` átállítás, az adatkezelési tájékoztatóban a cím, utána mindent kipróbálni. Mit kell kérdezni a DTanktól: `levelezes-ertesitesek.md` › „Levélmellékletek”. Ettől várható az is, hogy kevesebb levél megy spambe.
 - A `taverncalendar.vercel.app` domain törlése (a felhasználó szavára).
 - Search Console: az oldaltérkép beküldése (a felhasználó teszi), később a keresési adatok átnézése.
 - Ajánlott, még nem kérte: nevezési díj mező az eseményekhez (a Google `offers.price`-hoz), emlékeztető a jelentkezőknek a verseny előtti napon (a levelezésváltás után), a napi telítettség modul bekapcsolása (előtte kipróbálni), a JátékCéh Facebook-oldalához jogosultság.
