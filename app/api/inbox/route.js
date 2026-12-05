@@ -41,7 +41,7 @@ export async function GET(request) {
 }
 
 // A rendszer saját címei: ezekre nem megy válasz (pl. az előrendelő oldal kérdéseit a rendszer küldi magának, ott a Reply-To a kérdezőé)
-const ownAddresses = () => [process.env.SMTP_USER, process.env.SMTP_OP_USER, contactRecipient(), (String(process.env.MAIL_FROM || '').match(/<([^<>]+)>/) || [])[1] || process.env.MAIL_FROM];
+const ownAddresses = () => [process.env.SMTP_USER, process.env.SMTP_INFO_USER, process.env.SMTP_OP_USER, contactRecipient(), (String(process.env.MAIL_FROM || '').match(/<([^<>]+)>/) || [])[1] || process.env.MAIL_FROM];
 
 // Válasz egy levélre: a rendszer postafiókjából, a belépett felhasználó aláírásával; a levélnél megjegyezzük (replies)
 export async function POST(request) {
