@@ -154,7 +154,7 @@ export async function sendPromotedMail(request, db, tournament, reg) {
       <p>Ha mégsem tudsz jönni, kérlek, iratkozz le, hogy a helyedet más kaphassa meg:</p>
       ${mailButton(cancelLink(request, token), 'Leiratkozás')}
     `);
-    await sendMail({ to: reg.email, subject: `Felkerültél: ${tournament.name}`, html });
+    await sendMail({ to: reg.email, subject: `Felkerültél: ${tournament.name}`, html, account: 'op' });
     await db.collection('registrations').updateOne({ _id: reg._id }, { $set: { promotedMailAt: new Date() } });
   } catch (err) {
     console.error('promoted mail error:', err);
@@ -208,7 +208,7 @@ export async function sendJoinMail(request, { email, name, tournament, isQueue, 
     <p>Ha mégsem tudsz jönni, vagy nem te jelentkeztél, itt leiratkozhatsz:</p>
     ${mailButton(cancelLink(request, token), 'Leiratkozás')}
   `);
-  await sendMail({ to: email, subject: `Jelentkezés: ${tournament.name}`, html });
+  await sendMail({ to: email, subject: `Jelentkezés: ${tournament.name}`, html, account: 'op' });
 }
 
 export async function sendUnsubscribeMail(request, { email, reg, token }) {
@@ -217,5 +217,5 @@ export async function sendUnsubscribeMail(request, { email, reg, token }) {
     <p>A leiratkozáshoz kattints az alábbi gombra. Ha nem te kérted, hagyd figyelmen kívül ezt a levelet – a jelentkezésed megmarad.</p>
     ${mailButton(cancelLink(request, token), 'Leiratkozás megerősítése')}
   `);
-  await sendMail({ to: email, subject: `Leiratkozás megerősítése: ${reg.tournamentName}`, html });
+  await sendMail({ to: email, subject: `Leiratkozás megerősítése: ${reg.tournamentName}`, html, account: 'op' });
 }
